@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault></PropertyGroup><ItemGroup>
+<ProjectReference Include="../WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
+<ProjectReference Include="../WolvenKit.Application/WolvenKit.Application.csproj" />
+<PackageReference Include="Avalonia" Version="12.1.6" /><PackageReference Include="Avalonia.Skia" Version="12.1.6" /><PackageReference Include="Avalonia.HarfBuzz" Version="12.1.6" /><PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+</ItemGroup><ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))"><PackageReference Include="Avalonia.Native" Version="12.1.6" /></ItemGroup>
+<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))"><PackageReference Include="Avalonia.Win32" Version="12.1.6" /></ItemGroup>
+<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))"><PackageReference Include="Avalonia.X11" Version="12.1.6" /></ItemGroup>
+<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))"><DefineConstants>$(DefineConstants);WK_MACOS</DefineConstants><RuntimeIdentifier>osx-arm64</RuntimeIdentifier><SelfContained>false</SelfContained></PropertyGroup>
+<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))"><DefineConstants>$(DefineConstants);WK_WINDOWS</DefineConstants></PropertyGroup>
+</Project>

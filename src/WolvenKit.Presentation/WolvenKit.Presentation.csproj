@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../WolvenKit.Contracts/WolvenKit.Contracts.csproj" /><PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" /><ProjectReference Include="../WolvenKit.Application/WolvenKit.Application.csproj" /><ProjectReference Include="../WolvenKit.Projects/WolvenKit.Projects.csproj" /></ItemGroup></Project>

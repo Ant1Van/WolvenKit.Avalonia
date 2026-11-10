@@ -1,0 +1,129 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:vm="using:WolvenKit.Presentation" xmlns:models="using:WolvenKit.Contracts" xmlns:app="using:WolvenKit.Application"
+ x:Class="WolvenKit.Desktop.MainWindow" x:DataType="vm:WorkbenchViewModel"
+ Title="WolvenKit Avalonia" Width="1400" Height="900" MinWidth="1060" MinHeight="650" Background="#25272C">
+ <Window.Styles>
+  <Style Selector="TextBlock"><Setter Property="Foreground" Value="#ECEEF1" /></Style>
+  <Style Selector="TextBlock.secondary"><Setter Property="Foreground" Value="#AEB5C0" /><Setter Property="FontSize" Value="12" /></Style>
+  <Style Selector="Button"><Setter Property="MinHeight" Value="32" /><Setter Property="Padding" Value="10,5" /></Style>
+  <Style Selector="ListBoxItem"><Setter Property="Padding" Value="10,6" /></Style>
+ </Window.Styles>
+ <Grid RowDefinitions="56,2,Auto,*,36">
+  <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="12,0" VerticalAlignment="Center">
+   <Button Click="AddArchive" IsEnabled="{Binding CanOperate}" Content="Add Archive…" AutomationProperties.Name="Add Archive" Background="#3C78C7" Foreground="White" />
+   <Button Grid.Column="1" Margin="8,0" Click="NewProject" IsEnabled="{Binding CanOperate}" Content="New Project…" />
+   <Button Grid.Column="2" Click="OpenProject" IsEnabled="{Binding CanOperate}" Content="Open Project…" />
+   <Button Grid.Column="3" Margin="8,0" Command="{Binding CancelCommand}" Content="Cancel" />
+   <TextBlock Grid.Column="5" Classes="secondary" VerticalAlignment="Center" Text="Game resources · read-only" />
+  </Grid>
+  <ProgressBar Grid.Row="1" Height="2" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+  <Border Grid.Row="2" Background="#472E35" Padding="12,8" IsVisible="{Binding HasError}">
+   <TextBlock Text="{Binding Error}" Foreground="#FFE3E6" TextWrapping="Wrap" MaxHeight="100" />
+  </Border>
+  <Grid Grid.Row="3" ColumnDefinitions="340,5,*">
+   <TabControl Background="#2C2F35">
+    <TabItem Header="Archives">
+     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="10">
+      <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding CanOperate}">
+       <ComboBox ItemsSource="{Binding Archives}" SelectedItem="{Binding SelectedArchive,Mode=OneWay}" SelectionChanged="ArchiveSelected" HorizontalAlignment="Stretch" AutomationProperties.Name="Connected archives">
+        <ComboBox.ItemTemplate><DataTemplate x:DataType="app:ArchiveDescriptor"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+       </ComboBox>
+       <Button Grid.Column="1" Margin="6,0,0,0" Click="CloseArchive" Content="Remove" />
+      </Grid>
+      <TextBox Grid.Row="1" Margin="0,8,0,6" Text="{Binding Filter}" PlaceholderText="Name, path, hash, or h:123" AutomationProperties.Name="Search resources" />
+      <Grid Grid.Row="2" ColumnDefinitions="90,6,*" Margin="0,0,0,6">
+       <TextBox Text="{Binding Extension}" PlaceholderText=".ent" AutomationProperties.Name="File extension" />
+       <TextBox Grid.Column="2" Text="{Binding KnownRootType}" PlaceholderText="Cached root type" AutomationProperties.Name="Known root type" />
+      </Grid>
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+       <CheckBox IsChecked="{Binding SearchAllArchives}" Content="All Archives" />
+       <Button Grid.Column="1" Click="ApplySearch" IsEnabled="{Binding CanOperate}" Content="Search" />
+      </Grid>
+      <Grid Grid.Row="4" RowDefinitions="2*,5,3*">
+       <TreeView ItemsSource="{Binding ArchiveFolders}" SelectionChanged="FolderSelected" AutomationProperties.Name="Archive tree" IsEnabled="{Binding CanOperate}">
+        <TreeView.ItemTemplate><TreeDataTemplate x:DataType="vm:FolderNode" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></TreeDataTemplate></TreeView.ItemTemplate>
+       </TreeView>
+       <GridSplitter Grid.Row="1" ResizeDirection="Rows" HorizontalAlignment="Stretch" Background="#3B3E45" />
+       <ListBox Grid.Row="2" ItemsSource="{Binding Resources}" SelectionChanged="ResourceSelected" Background="Transparent" IsEnabled="{Binding CanOperate}" AutomationProperties.Name="Resources">
+        <ListBox.ItemTemplate><DataTemplate x:DataType="app:WorkspaceResource">
+         <StackPanel Spacing="3"><TextBlock Text="{Binding DisplayName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding DisplayPath}" Classes="secondary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayPath}" />
+          <TextBlock Text="{Binding Entry.SizeLabel}" Classes="secondary" />
+         </StackPanel>
+        </DataTemplate></ListBox.ItemTemplate>
+       </ListBox>
+      </Grid>
+      <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,8,0,0" IsEnabled="{Binding CanOperate}">
+       <Button Click="PreviousPage" Content="Previous" /><TextBlock Grid.Column="1" Text="{Binding PageStatus}" Classes="secondary" HorizontalAlignment="Center" VerticalAlignment="Center" />
+       <Button Grid.Column="2" Click="NextPage" Content="Next" /><Button Grid.Column="3" Click="ResetArchiveTree" Content="Reset Tree" ToolTip.Tip="Reset the directory tree" Margin="4,0,0,0" />
+      </Grid>
+     </Grid>
+    </TabItem>
+    <TabItem Header="Project">
+     <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" Margin="12" IsEnabled="{Binding CanOperate}">
+      <TextBlock Text="{Binding ProjectName}" FontWeight="SemiBold" FontSize="16" />
+      <TextBlock Grid.Row="1" Text="{Binding ProjectLocation}" Classes="secondary" Margin="0,5,0,10" />
+      <TextBox Grid.Row="2" Text="{Binding ModName}" PlaceholderText="Mod name" AutomationProperties.Name="Mod name" Margin="0,0,0,6" IsEnabled="{Binding HasProject}" />
+      <TextBox Grid.Row="3" Text="{Binding Author}" PlaceholderText="Author" AutomationProperties.Name="Project author" Margin="0,0,0,6" IsEnabled="{Binding HasProject}" />
+      <TextBox Grid.Row="4" Text="{Binding Version}" PlaceholderText="Version" AutomationProperties.Name="Project version" Margin="0,0,0,6" IsEnabled="{Binding HasProject}" />
+      <TextBox Grid.Row="5" Text="{Binding Description}" PlaceholderText="Description" AutomationProperties.Name="Project description" Margin="0,0,0,8" IsEnabled="{Binding HasProject}" />
+      <WrapPanel Grid.Row="6" Orientation="Horizontal" IsEnabled="{Binding HasProject}">
+       <Button Click="SaveProject" Content="Save Metadata" /><Button Click="RefreshProject" Content="Refresh" Margin="6,0,0,0" /><Button Click="CloseProject" Content="Close" Margin="0,6,0,0" />
+      </WrapPanel>
+      <TextBlock Grid.Row="7" Text="{Binding ProjectWarnings}" Classes="secondary" TextWrapping="Wrap" Margin="0,8" />
+      <TreeView Grid.Row="8" ItemsSource="{Binding ProjectFolders}" SelectionChanged="FolderSelected" AutomationProperties.Name="Project files">
+       <TreeView.ItemTemplate><TreeDataTemplate x:DataType="vm:FolderNode" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></TreeDataTemplate></TreeView.ItemTemplate>
+      </TreeView>
+     </Grid>
+    </TabItem>
+   </TabControl>
+   <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="#3B3E45" />
+   <Grid Grid.Column="2" RowDefinitions="44,Auto,Auto,Auto,*,Auto" Margin="14,8,12,8">
+    <Grid ColumnDefinitions="*,Auto">
+     <ListBox ItemsSource="{Binding Documents}" SelectedItem="{Binding SelectedDocument,Mode=OneWay}" SelectionChanged="DocumentSelected" Background="Transparent" AutomationProperties.Name="Open documents" IsEnabled="{Binding CanOperate}" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+      <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+      <ListBox.ItemTemplate><DataTemplate x:DataType="app:ReadOnlyDocument"><TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Name}" /></DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <Button Grid.Column="1" Click="CloseDocument" Content="Close Document" IsEnabled="{Binding CanOperate}" />
+    </Grid>
+    <TextBlock Grid.Row="1" Text="{Binding DocumentTitle}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,8,0,5" ToolTip.Tip="{Binding DocumentTitle}" />
+    <TextBlock Grid.Row="2" Text="{Binding DocumentInfo}" Classes="secondary" TextWrapping="Wrap" />
+    <TextBlock Grid.Row="3" Text="{Binding ClassHierarchy}" Classes="secondary" TextTrimming="CharacterEllipsis" Margin="0,4,0,10" />
+    <TabControl Grid.Row="4">
+     <TabItem Header="Properties">
+      <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="0,8,0,0">
+       <Grid ColumnDefinitions="*,Auto,Auto"><TextBox Text="{Binding PropertySearch}" PlaceholderText="Name, RED type, or value" AutomationProperties.Name="Search properties" /><Button Grid.Column="1" Margin="6,0" Click="FindProperties" Content="Find Properties" /><Button Grid.Column="2" Click="ShowRoot" Content="Back to Root" /></Grid>
+       <ListBox Grid.Row="1" ItemsSource="{Binding PropertyHits}" SelectionChanged="SearchPropertySelected" MaxHeight="150" AutomationProperties.Name="Property search results">
+        <ListBox.ItemTemplate><DataTemplate x:DataType="models:PropertyNode"><TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" /></DataTemplate></ListBox.ItemTemplate>
+       </ListBox>
+       <TreeView Grid.Row="2" ItemsSource="{Binding Properties}" SelectionChanged="PropertySelected" ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="CR2W properties">
+        <TreeView.ItemTemplate><TreeDataTemplate x:DataType="models:PropertyNode" ItemsSource="{Binding Children}">
+         <Grid ColumnDefinitions="240,210,*" MinHeight="27">
+          <TextBlock Text="{Binding Name}" MaxWidth="230" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}" />
+          <TextBlock Grid.Column="1" Text="{Binding Type}" MaxWidth="200" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Classes="secondary" FontFamily="Menlo" VerticalAlignment="Center" ToolTip.Tip="{Binding Type}" />
+          <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" MinWidth="180" FontFamily="Menlo" FontSize="12" VerticalAlignment="Center" ToolTip.Tip="{Binding Value}" />
+         </Grid>
+        </TreeDataTemplate></TreeView.ItemTemplate>
+       </TreeView>
+       <TextBlock Grid.Row="3" Text="{Binding NodeDetails}" Classes="secondary" TextWrapping="Wrap" MaxHeight="80" Margin="0,8,0,0" />
+      </Grid>
+     </TabItem>
+     <TabItem Header="Dependencies">
+      <Grid RowDefinitions="Auto,*"><TextBlock Text="Nonzero references reported by RED4. Select a reference to find the resource in the connected archives." Classes="secondary" TextWrapping="Wrap" Margin="0,8" />
+       <ListBox Grid.Row="1" ItemsSource="{Binding Imports}" SelectionChanged="DependencySelected" IsEnabled="{Binding CanOperate}">
+        <ListBox.ItemTemplate><DataTemplate x:DataType="models:ImportMetadata"><StackPanel><TextBlock Text="{Binding Path}" TextWrapping="Wrap" /><TextBlock Text="{Binding Hash}" Classes="secondary" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
+       </ListBox>
+      </Grid>
+     </TabItem>
+     <TabItem Header="Buffers">
+      <ListBox ItemsSource="{Binding Buffers}">
+       <ListBox.ItemTemplate><DataTemplate x:DataType="models:BufferMetadata"><StackPanel Spacing="3"><TextBlock Text="{Binding Index,StringFormat='Buffer {0}'}" /><TextBlock Text="{Binding MemorySize,StringFormat='Memory bytes: {0}'}" /><TextBlock Text="{Binding DiskSize,StringFormat='Disk bytes: {0}'}" /><TextBlock Text="{Binding Flags,StringFormat='Flags: {0}'}" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+     </TabItem>
+    </TabControl>
+    <TextBlock Grid.Row="5" Text="{Binding Diagnostics}" Classes="secondary" TextWrapping="Wrap" MaxHeight="80" Margin="0,8,0,0" />
+   </Grid>
+  </Grid>
+  <Border Grid.Row="4" Background="#202227" Padding="12,8"><TextBlock Text="{Binding Status}" Classes="secondary" TextTrimming="CharacterEllipsis" /></Border>
+ </Grid>
+</Window>

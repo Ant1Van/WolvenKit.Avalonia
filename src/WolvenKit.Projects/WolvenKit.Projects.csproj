@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ProjectManagement/CP77Mod.cs" Link="Upstream/CP77Mod.cs" />
+    <Reference Include="WolvenKit.Core"><HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

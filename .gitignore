@@ -1,0 +1,69 @@
+**/bin/
+**/obj/
+artifacts/
+packages/
+.http-cache/
+.DS_Store
+__pycache__/
+*.pyc
+
+# Historical/local evidence and build caches stay on disk, outside version control.
+evidence/
+**/CMakeFiles/
+**/CMakeCache.txt
+TestResults/
+.nuget/
+.cache/
+logs/
+tmp/
+temp/
+
+# User-specific IDE settings.
+.idea/
+.vs/
+.vscode/
+*.iml
+*.user
+*.suo
+*.DotSettings.user
+
+# Compiled native/managed outputs, including the early boundary probe.
+*.dll
+*.dylib
+*.so
+*.so.*
+*.exe
+*.pdb
+*.o
+*.a
+native/boundary-red
+
+# Upstream fragments are generated locally from the pinned sibling checkout.
+src/WolvenKit.Projects/Upstream/Cp77ProjectState.g.cs
+
+# Local credentials and environment files.
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+
+# Additional secrets and local configuration
+.envrc
+*.pem
+*.p8
+*.snk
+*.secrets.json
+secrets/
+
+# Local development overrides
+*.local.props
+*.local.targets
+
+# Local crash, game, and manually staged macOS output.
+*.app/
+*.dSYM/
+*.crash
+*.archive
+*.cpmodproj

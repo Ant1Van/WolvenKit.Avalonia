@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup>
+<ProjectReference Include="../WolvenKit.Adapters/WolvenKit.Adapters.csproj" />
+<ProjectReference Include="../WolvenKit.Application/WolvenKit.Application.csproj" />
+</ItemGroup></Project>
