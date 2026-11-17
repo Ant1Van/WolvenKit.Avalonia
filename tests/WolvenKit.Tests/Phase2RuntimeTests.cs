@@ -1,3 +1,4 @@
+using WolvenKit.Sandbox;
 using WolvenKit.Application;
 using WolvenKit.Contracts;
 using Xunit;
@@ -9,7 +10,7 @@ public class Phase2RuntimeTests
     public async Task ResolvedInlineBuffersAreIncludedInDocumentMetadata()
     {
         var worker = Environment.GetEnvironmentVariable("WK_TEST_WORKER")!; var game = Environment.GetEnvironmentVariable("WK_GAME_ROOT")!;
-        await using var service = new WorkerClient(worker);
+        await using var service = new WorkerClient(DeploymentValidator.CreateCurrent(worker), SandboxPlatformFactory.CreateCurrent());
         var path = Path.Combine(game, "content/basegame_2_mainmenu.archive"); await service.QueryAsync(path, new(Limit: 1), CancellationToken.None);
         var doc = await service.ReadAsync(path, 16119896865554321166UL, CancellationToken.None);
         Assert.True(doc.Metadata!.Buffers.Count > 0, $"Resolved buffer count={doc.BufferCount}; header metadata buffers={doc.Metadata.Buffers.Count}; imports={doc.Metadata.Imports.Count}");
@@ -19,7 +20,7 @@ public class Phase2RuntimeTests
     {
         var worker = Environment.GetEnvironmentVariable("WK_TEST_WORKER") ?? throw new InvalidOperationException("WK_TEST_WORKER required");
         var game = Environment.GetEnvironmentVariable("WK_GAME_ROOT") ?? throw new InvalidOperationException("WK_GAME_ROOT required");
-        await using var workspace = new ArchiveWorkspace(new WorkerClient(worker));
+        await using var workspace = new ArchiveWorkspace(new WorkerClient(DeploymentValidator.CreateCurrent(worker), SandboxPlatformFactory.CreateCurrent()));
         var a = await workspace.AddAsync(Path.Combine(game, "content/basegame_2_mainmenu.archive"));
         var b = await workspace.AddAsync(Path.Combine(game, "ep1/lang_en_text.archive"));
         Assert.Equal(53, a.EntryCount); Assert.Equal(717, b.EntryCount);

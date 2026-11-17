@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WolvenKit.Presentation"
+        x:Class="WolvenKit.Desktop.ProjectSettingsDialog" x:DataType="vm:ProjectSettingsDraft"
+        Title="Project Settings" Width="540" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel x:Name="Form" Margin="20" Spacing="10">
+    <TabControl>
+      <TabItem Header="General">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10" Margin="0,12,0,0" MinHeight="305">
+          <Label Content="Project Name" Target="{Binding #ProjectNameField}" />
+          <TextBox x:Name="ProjectNameField" Grid.Column="1" Text="{Binding Name, Mode=OneWay}" IsReadOnly="True" />
+          <Label Grid.Row="1" Content="Mod Name" Target="{Binding #ModNameField}" />
+          <TextBox x:Name="ModNameField" Grid.Row="1" Grid.Column="1" Text="{Binding ModName}" />
+          <Label Grid.Row="2" Content="Description" Target="{Binding #DescriptionField}" />
+          <TextBox x:Name="DescriptionField" Grid.Row="2" Grid.Column="1" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="125" />
+          <Label Grid.Row="3" Content="Author" Target="{Binding #AuthorField}" />
+          <TextBox x:Name="AuthorField" Grid.Row="3" Grid.Column="1" Text="{Binding Author}" />
+          <Label Grid.Row="4" Content="Email" Target="{Binding #EmailField}" />
+          <TextBox x:Name="EmailField" Grid.Row="4" Grid.Column="1" Text="{Binding Email}" />
+          <Label Grid.Row="5" Content="Version" Target="{Binding #VersionField}" />
+          <TextBox x:Name="VersionField" Grid.Row="5" Grid.Column="1" Text="{Binding Version}" />
+        </Grid>
+      </TabItem>
+      <TabItem Header="mod.io">
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="10" Margin="0,12,0,0" MinHeight="305">
+          <Label Content="ID" Target="{Binding #IdField}" />
+          <TextBox x:Name="IdField" Grid.Column="1" Text="{Binding ModIoId}" />
+          <Label Grid.Row="1" Content="Logo" Target="{Binding #LogoField}" />
+          <TextBox x:Name="LogoField" Grid.Row="1" Grid.Column="1" Text="{Binding ModIoLogo}" />
+        </Grid>
+      </TabItem>
+    </TabControl>
+    <SelectableTextBlock x:Name="SaveError" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" IsCancel="True" Click="Cancel" />
+      <Button Content="Save" IsDefault="True" Click="Save" />
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using WolvenKit.Contracts;
 namespace WolvenKit.Application;
 
@@ -10,6 +11,13 @@ public static class DocumentNavigation
             p.Value.Contains(query, StringComparison.OrdinalIgnoreCase) || (p.Metadata?.RedType.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)).Take(limit).ToArray();
     }
     public static PropertyNode? Find(IEnumerable<PropertyNode> roots, string nodeId) => Flatten(roots).FirstOrDefault(p => p.NodeId == nodeId);
+    public static bool TryGetChild(IReadOnlyList<PropertyNode> siblings, string nodeId, int index,
+        [NotNullWhen(true)] out PropertyNode? node)
+    {
+        node = index >= 0 && index < siblings.Count ? siblings[index] : null;
+        return node?.NodeId == nodeId;
+    }
+
     public static IEnumerable<PropertyNode> Flatten(IEnumerable<PropertyNode> roots)
     {
         var stack = new Stack<PropertyNode>(roots.Reverse()); var visited = 0;

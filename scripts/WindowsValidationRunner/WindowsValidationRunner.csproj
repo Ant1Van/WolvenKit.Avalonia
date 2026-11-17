@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Run-Windows-Tests</AssemblyName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(WindowsW6Runner)' == 'true'">
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Run-Windows-W6</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WindowsW6Runner)' == 'true'">
+    <Compile Remove="Program.cs" />
+    <Compile Include="../../src/WolvenKit.Sandbox/Windows/WindowsVerifiedPayload.cs" Link="WindowsVerifiedPayload.cs" />
+    <EmbeddedResource Include="$(WindowsW6PayloadManifest)" LogicalName="W6.Payload.SHA256SUMS" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WindowsW6Runner)' != 'true'">
+    <Compile Remove="W6DesktopRunner.cs" />
+  </ItemGroup>
+</Project>

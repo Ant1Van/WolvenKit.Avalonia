@@ -1,0 +1,106 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+using WolvenKit.Application;
+using WolvenKit.Presentation;
+
+namespace WolvenKit.Desktop;
+
+public partial class MainWindow
+{
+    private sealed record TreeAnchor(ScrollViewer Scroll, ScrollContentPresenter Viewport, FolderNode Node, double Y, long Intent);
+    private TreeAnchor? archiveAnchor;
+    private long treeScrollIntent;
+    private ResourceKey? archiveFileSelection;
+
+    private void ConnectArchivePresentation()
+    {
+        ArchiveTree.AddHandler(PointerWheelChangedEvent, (_, _) => treeScrollIntent++, RoutingStrategies.Tunnel);
+        ArchiveTree.AddHandler(PointerPressedEvent, (_, _) => treeScrollIntent++, RoutingStrategies.Tunnel);
+        ArchiveTree.AddHandler(KeyDownEvent, (_, _) => treeScrollIntent++, RoutingStrategies.Tunnel);
+        ArchiveTree.AddHandler(PointerMovedEvent, (_, e) =>
+        {
+            if (e.GetCurrentPoint(ArchiveTree).Properties.IsLeftButtonPressed) treeScrollIntent++;
+        }, RoutingStrategies.Tunnel);
+        viewModel.ArchiveTreeUpdating += CaptureArchiveTreeAnchor;
+        viewModel.ArchiveTreeUpdated += RestoreArchiveTreeAnchor;
+        viewModel.ArchiveFilesUpdating += () => archiveFileSelection = (ResourceList.SelectedItem as WorkspaceResource)?.Key;
+        viewModel.ArchiveFilesUpdated += () =>
+        {
+            if (ResourceList.SelectedItem is not null || archiveFileSelection is not { } key) return;
+            ResourceList.SelectedItem = viewModel.Resources.FirstOrDefault(file => file.Key == key) ??
+                viewModel.Resources.FirstOrDefault(file => file.Key.Hash == key.Hash);
+        };
+    }
+
+    private IEnumerable<Grid> VisibleArchiveHeaders() =>
+        ArchiveTree.GetVisualDescendants().OfType<Grid>()
+            .Where(header => header.Name == "ArchiveNodeHeader" && header.IsEffectivelyVisible);
+
+    private void CaptureArchiveTreeAnchor()
+    {
+        archiveAnchor = null;
+        if (!ArchiveTree.IsEffectivelyVisible) return;
+        var scroll = ArchiveTree.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+        var viewport = scroll?.GetVisualDescendants().OfType<ScrollContentPresenter>().FirstOrDefault();
+        if (scroll is null || viewport is null) return;
+        foreach (var header in VisibleArchiveHeaders())
+        {
+            if (header.DataContext is not FolderNode { IsDirectory: true } node ||
+                header.TranslatePoint(default, viewport) is not { } point ||
+                point.Y + header.Bounds.Height <= 0 || point.Y >= viewport.Bounds.Height) continue;
+            if (archiveAnchor is null || point.Y < archiveAnchor.Y)
+                archiveAnchor = new(scroll, viewport, node, point.Y, treeScrollIntent);
+        }
+    }
+
+    private void RestoreArchiveTreeAnchor()
+    {
+        var anchor = archiveAnchor;
+        if (anchor is null) return;
+        var restored = false;
+        void RestoreAfterLayout(object? sender, EventArgs args)
+        {
+            if (restored) return;
+            restored = true;
+            ArchiveTree.LayoutUpdated -= RestoreAfterLayout;
+            if (!ReferenceEquals(archiveAnchor, anchor) || anchor.Intent != treeScrollIntent || !ArchiveTree.IsEffectivelyVisible) return;
+            archiveAnchor = null;
+            var header = VisibleArchiveHeaders().FirstOrDefault(item => ReferenceEquals(item.DataContext, anchor.Node));
+            if (header?.TranslatePoint(default, anchor.Viewport) is not { } point) return;
+            var delta = point.Y - anchor.Y;
+            if (Math.Abs(delta) < 0.5) return;
+            var offset = anchor.Scroll.Offset;
+            anchor.Scroll.Offset = new Vector(offset.X, Math.Clamp(offset.Y + delta, 0,
+                Math.Max(0, anchor.Scroll.Extent.Height - anchor.Scroll.Viewport.Height)));
+        }
+        ArchiveTree.LayoutUpdated += RestoreAfterLayout;
+        // Batches that only change coverage may leave the geometry untouched.
+        RequestAnimationFrame(_ => RequestAnimationFrame(_ => RestoreAfterLayout(null, EventArgs.Empty)));
+    }
+
+    private async void OpenSelectedResource(object? sender, RoutedEventArgs e) => await OpenResourceSelectionAsync();
+
+    private async void OpenDoubleTappedResource(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Visual visual &&
+            (visual is ListBoxItem || visual.GetVisualAncestors().OfType<ListBoxItem>().Any()))
+            await OpenResourceSelectionAsync();
+    }
+
+    private async void OpenResourceOnEnter(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        await OpenResourceSelectionAsync();
+    }
+
+    private async Task OpenResourceSelectionAsync()
+    {
+        if (!viewModel.IsBusy && ResourceList.SelectedItem is WorkspaceResource file)
+            await MeasureAssetBrowserAsync("open-resource", () => viewModel.OpenResourceAsync(file));
+    }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WolvenKit.WindowsSandboxHarness</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <Import Project="../WindowsCoreRed4Smoke/OriginalRed4.props" />
+  <ItemGroup>
+    <ProjectReference Include="../WindowsCoreRed4Smoke/WindowsCoreRed4Smoke.csproj" />
+    <ProjectReference Include="../../src/WolvenKit.Sandbox/WolvenKit.Sandbox.csproj" />
+    <ProjectReference Include="../../src/WolvenKit.Codec/WolvenKit.Codec.csproj" />
+  </ItemGroup>
+</Project>

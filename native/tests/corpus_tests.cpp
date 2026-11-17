@@ -1,5 +1,11 @@
 #include "boundary.h"
+#ifdef __APPLE__
 #include <CommonCrypto/CommonDigest.h>
+#else
+#include <cstddef>
+// OpenSSL 3 exposes this stable C ABI in the Linux runtime library.
+extern "C" unsigned char* SHA256(const unsigned char* data, std::size_t size, unsigned char* digest);
+#endif
 #include <vector>
 #include <cstring>
 #include <string>
@@ -9,7 +15,19 @@
 #include <cstdio>
 #include <thread>
 #include <atomic>
-static std::string digest(const std::vector<uint8_t>& data){unsigned char h[32];CC_SHA256(data.data(),(CC_LONG)data.size(),h);char out[65];for(int i=0;i<32;i++)snprintf(out+2*i,3,"%02X",h[i]);return out;}
+static std::string digest(const std::vector<uint8_t>& data)
+{
+    unsigned char hash[32];
+#ifdef __APPLE__
+    assert(CC_SHA256(data.data(), static_cast<CC_LONG>(data.size()), hash));
+#else
+    assert(SHA256(data.data(), data.size(), hash));
+#endif
+    char text[65];
+    for (int index = 0; index < 32; ++index)
+        snprintf(text + 2 * index, 3, "%02X", hash[index]);
+    return text;
+}
 int main(int argc,char**argv){
  if(argc!=3){fputs("usage: corpus-tests segments.tsv archive-root\n",stderr);return 2;}
  std::ifstream manifest(argv[1]);assert(manifest);

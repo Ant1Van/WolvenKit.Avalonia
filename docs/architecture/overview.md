@@ -99,7 +99,7 @@ The project does **not** compile the original WPF shell or simply convert XAML f
 - Archive catalog paging, cache bounds and multi-archive identity.
 - Bounded read-only document projections and workspace operations.
 - IPC orchestration, worker lifecycle and desktop integration.
-- A project-owned native decoding boundary and macOS sandbox launch integration.
+- A project-owned native decoding boundary and platform worker launchers.
 
 This division is intentional. Rewriting already validated parsers would create compatibility and maintenance drift. Copying the original large WPF ViewModels directly would import platform-specific services and complex side effects.
 
@@ -109,11 +109,14 @@ For source paths, pinned commits and redistribution questions, see [Dependencies
 
 ### Multiple archives and resource identity
 
-The workbench can register **up to eight archives**. Each archive is tracked independently. A resource identity includes both its **archive ID** and its **resource hash**, so equal hashes from different archives do not silently become one record.
+The workbench discovers archives from the selected game installation and can additionally
+register up to eight individual archives. Each resource identity includes both its
+archive ID and its resource hash. The Asset Browser uses distinct Game, Mods, All Sources
+and single-source search scopes.
 
-There is one active worker for the currently selected archive. When the selected path changes, the existing process is terminated and a new worker is started with access to the newly selected file. Registering multiple archives does **not** grant one worker broad read access to all of them.
-
-This model is suitable for explicit inspection, but it is **not an implementation of upstream mod load order or resource precedence**.
+One active Worker is scoped to its assigned archive. A Worker request for a different
+archive terminates the previous session and starts one with the newly selected file.
+ArchiveWorkspace serves ready scoped metadata independently of that Worker.
 
 ### Catalogs, folders and search
 
@@ -122,6 +125,11 @@ The catalog adapter uses original archive/index and path APIs while exposing pag
 The root-type filter is based on **types learned from resources already opened** in this workspace. It is not a complete classification of every unread archive entry.
 
 The catalog is designed to avoid loading CR2W payloads merely to display directory results. Resource payloads are read when a document is opened.
+
+The macOS ARM64/APFS path can restore authenticated metadata snapshots into the existing
+CatalogIndex after restart. A restored row grants no archive access. See [archive
+projections](archive-projections.md) for lifecycle, validation limits and platform status. See [Stage 3
+scheduling](worker-scheduling.md#stage-3-scheduling-contract) for command and Worker lifetime analysis.
 
 ## 6. Read-only documents and typed metadata
 
@@ -168,11 +176,11 @@ Requests include archive open/query/read operations. Application validates reque
 
 ### Lifecycle and failure handling
 
-The worker can be stopped on cancellation, timeout, explicit release or application shutdown. Current Application code includes a periodic resident-memory watchdog and attempts process-tree termination. The current macOS behavior was previously regression-tested, but cleanup under **abrupt parent death**, arbitrary descendant processes and completely malicious inputs is not proven by those tests.
+Application calls a platform-neutral launcher and owns its returned worker session. The session owns IPC streams, bounded diagnostics, process identity and teardown. Application serializes requests, includes startup in the operation deadline and samples aggregate RSS while a request is active. Cancellation, timeout, release and graceful application shutdown tear down the active session. Failure to establish the sandbox or account for the process tree fails the request.
 
-The broader owned-session / cross-platform launcher refactor belongs to a future sandbox stage; it has **not** been implemented merely because it was specified.
+## 8. Platform sandboxes
 
-## 8. macOS sandbox: current security boundary
+### macOS ARM64
 
 The validated macOS ARM64 path uses `/usr/bin/sandbox-exec` and a deny-default profile. It permits the chosen archive as a read input and the necessary trusted worker/runtime/system access. Filesystem writes and network access are denied by the current policy.
 
@@ -182,15 +190,27 @@ Important qualifications:
 - The sandbox requires trusted deployment directories. If secrets or an unrelated archive are placed inside an allowlisted runtime directory, that placement weakens the intended isolation.
 - A soft memory watchdog does not impose a hard kernel memory quota.
 - A read-only sandbox does not prove the decoder is free from memory safety bugs.
-- The existing `sandbox-exec` mechanism is macOS-specific; this architecture must not treat it as a Linux/Windows implementation.
+- The abrupt host-exit probe observed a surviving worker. The probe terminated its own worker after recording the result. The unchanged policy also prevented creation of a descendant for the descendant-accounting test.
 
-Tests should verify permitted access and forbidden reads/writes/network operations **inside** the actual sandbox, with positive controls demonstrating that the denied resources really existed and would otherwise have been accessible.
+### Ubuntu ARM64
+
+The Linux bridge opens the selected archive read-only with `openat2` and rejects symlinks. It starts Bubblewrap with stdio, one bootstrap status FD and one selected archive FD. Bubblewrap mounts the selected inode at `/input/selected.archive`. The original reader still opens a path inside the sandbox. The trusted worker and .NET deployment directories and individual system libraries are mounted read-only. The policy creates private namespaces, clears inherited environment variables and denies nested user namespaces.
+
+The launcher verifies the namespace init and identifies the actual managed worker using the host PID, process start time, executable and namespace membership. The RSS watchdog adds resident memory across the sandbox tree, conservatively counting shared pages in each process. It is a periodic limit check. Linux terminates the namespace init and supervisor with pidfds and waits for teardown. The Ubuntu VM probe also verified that the worker tree terminated after abrupt host exit.
+
+### Windows x64
+
+**W3 Diagnostic Prototype — COMPLETED.** The Phase 2.5 harness exercised Standard AppContainer on physical Windows 10 x64 build 19045.6456 with a dedicated package SID, zero additional capabilities, a detached process, an owned Job with kill-on-close and resource limits, allowlisted IPC handles, and minimal file grants. Its synthetic tests covered .NET startup, uncompressed Core/RED4 parsing, file and IPC controls, and cleanup after cancellation, timeout, broker exit, and a native fault. Both UNC and local runs recorded 23 PASS, 0 FAIL, and 20 BLOCKED for the candidate. The production launcher returns `UnsupportedPlatform` before starting a worker. Production archive access and Windows native decoding remain pending.
+
+The diagnostic scope accepts residual read access when an existing ACL grants `ALL APPLICATION PACKAGES` and the other Windows access checks permit the operation. App-owned private data must remain private. The broker must grant only the access required for selected files and keep file operations tied to explicit user selection. It must validate file identity and reject reparse points and alternate data streams. Shared resources may remain readable under their existing ACLs. Review this exposure again for the production file broker and before accepting third-party archives.
+
+Before enabling a production worker, `WINDOWS_NETWORK_ISOLATION_VERIFICATION` requires evidence from the actual launch configuration. Check the effective capabilities and loopback exceptions, use controlled positive network tests, and attribute denials to the applicable WFP policy or equivalent enforcement evidence. The diagnostic network results establish observed restrictions on the tested paths. Full production network isolation remains unverified.
 
 ## 9. Native decoder and memory boundary
 
 The current ARM64 codec uses decoder-only source derived from a pinned Kraken candidate and a project-owned C++ wrapper. The wrapper is intended to protect against known decoder write behavior beyond a *logical* output length by using padded/guarded buffers, checked sizes and controlled copy-out.
 
-The original Core/RED4 managed parsing remains intact. The codec is loaded only in the worker. The current setup is **not** an all-platform codec: the macOS library is a Mach-O ARM64 binary, the upstream Linux library seen in the audit is x86-64, and a Windows-specific safe boundary is still an engineering task.
+The original Core/RED4 managed parsing remains intact. The codec is loaded only in the worker. The codec factory uses a Mach-O ARM64 library on macOS and an ARM64 ELF library on Linux. The Windows codec remains unsupported.
 
 Native tests, ASan and repeated decoding provide measured coverage for selected inputs, not a general proof against every malformed resource. The [Dependencies](../dependencies.md) guide also documents licensing/provenance review requirements for the generated source.
 
@@ -269,11 +289,11 @@ Use [Development workflow](../development/workflow.md) to rerun checks. Distingu
 6. Run original Core/RED4/HashService and resource regression on real approved inputs.
 7. Only then declare a platform runtime pass and document exact limitations.
 
-For Linux/Windows planning, see [Roadmap](../roadmap.md). These steps do not imply that the backends already exist.
+For platform commands and scope, see the [worker build and validation guide](../building/worker-platforms.md).
 
 ## 14. Known limitations and future direction
 
-The current application is intentionally **read-only for game resources**, lacks the original editor suite and does not reproduce the full WPF UI/UX. Its Linux/Windows runtime and platform sandbox implementations remain unverified; macOS retains specific sandbox/residual native risks.
+The current application is intentionally **read-only for game resources**, lacks the original editor suite and does not reproduce the full WPF UI/UX. Linux validation covers the headless worker on Ubuntu 26.04 ARM64. Windows runtime remains unverified. macOS retains the abrupt host-exit cleanup gap and native-code risk.
 
 The longer-term direction favors sharing upstream Core/RED4 and progressively extracting reusable services, with eventual UI parity considered separately. Such work can make future upstream collaboration easier, but no first-party integration or release is guaranteed.
 

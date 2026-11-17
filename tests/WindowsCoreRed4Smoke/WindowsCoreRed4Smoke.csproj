@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WolvenKit.WindowsCoreRed4Smoke</AssemblyName>
+  </PropertyGroup>
+  <Import Project="OriginalRed4.props" />
+  <ItemGroup>
+    <Compile Include="../../src/WolvenKit.Adapters/ArchivePreflight.cs" Link="ArchivePreflight.cs" />
+    <InternalsVisibleTo Include="WolvenKit.WindowsSandboxHarness" />
+    <None Update="Fixtures/windows-smoke.*" Link="%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

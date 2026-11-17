@@ -1,0 +1,16 @@
+--- a/kraken.cpp
++++ b/kraken.cpp
+@@ -2855,12 +2855,7 @@
+ 
+ 
+ EXPORT int Kraken_Compress(uint8* src, size_t src_len, byte* dst, int level) {
+-
+-    int outbytes = CompressBlock_Kraken(src, dst, src_len, level, 0, 0, 0);
+-
+-    if (outbytes < 0) error("compress failed");
+-
+-    return outbytes;
++    return CompressBlock_Kraken(src, dst, src_len, level, 0, 0, 0);
+ }
+ 
+ 

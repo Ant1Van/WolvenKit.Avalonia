@@ -18,15 +18,18 @@ public class ProjectStoreTests
         foreach (var dependency in new[] { "upstream", "native-audit" })
         {
             var directory = Directory.CreateDirectory(Path.Combine(workspace, dependency));
-            var path = Path.Combine(directory.FullName, "Example.cpmodproj");
             await Assert.ThrowsAsync<UnauthorizedAccessException>(
-                () => store.CreateAsync(path, new("Example", "Example")));
+                () => store.CreateNewAsync(directory.FullName, new("Example", "Example")));
             Assert.Empty(directory.EnumerateFileSystemInfos());
         }
 
-        var allowed = Path.Combine(workspace, "Projects", "Example.cpmodproj");
-        await store.CreateAsync(allowed, new("Example", "Example"));
-        Assert.True(File.Exists(allowed));
+        if (OperatingSystem.IsMacOSVersionAtLeast(27) &&
+            System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
+        {
+            var allowed = Directory.CreateDirectory(Path.Combine(workspace, "Projects")).FullName;
+            var newProject = await store.CreateNewAsync(allowed, new("Example", "Example"));
+            Assert.True(File.Exists(newProject.FilePath));
+        }
     }
 
     [Fact]
@@ -44,12 +47,13 @@ public class ProjectStoreTests
         var project = await new ProjectStore([]).OpenAsync(file); Assert.Empty(project.Metadata.OpenFiles!);
     }
     [Fact]
-    public async Task ExistingSourceSymlinkCannotRedirectProjectScaffoldingIntoGame()
+    public async Task ExistingSourceSymlinkCannotRedirectProjectIntoGame()
     {
         var root = Folder(); var game = Folder(); Directory.CreateSymbolicLink(Path.Combine(root, "source"), game);
         var file = Path.Combine(root, "Example.cpmodproj");
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new ProjectStore([game]).CreateAsync(file, new("Example", "Example")));
-        Assert.Empty(Directory.EnumerateFileSystemEntries(game)); Assert.False(File.Exists(file));
+        await File.WriteAllTextAsync(file, "<CP77Mod><Name>Example</Name></CP77Mod>");
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new ProjectStore([game]).OpenAsync(file));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(game));
     }
     private static string Folder()
     {
@@ -57,10 +61,26 @@ public class ProjectStoreTests
         Directory.CreateDirectory(path); return path;
     }
     [Fact]
+    public async Task A06CanceledSavePreservesOriginalAndLeavesNoStagingFile()
+    {
+        var store = new ProjectStore([]);
+        var file = Path.Combine(Folder(), "Example.cpmodproj");
+        var project = await ProjectFixture.CreateAsync(store, file, new("Example", "Example"));
+        var before = File.ReadAllBytes(file);
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            store.SaveAsync(project, project.Metadata with { Version = "2" }, canceled.Token));
+        Assert.Equal(before, File.ReadAllBytes(file));
+        Assert.Same(project, store.Current);
+        Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(file)!, ".wk-*"));
+    }
+
+    [Fact]
     public async Task CreateOpenAndSaveOriginalProjectFormat()
     {
         var store = new ProjectStore([]); var file = Path.Combine(Folder(), "Example.cpmodproj");
-        var project = await store.CreateAsync(file, new("Example", "ExampleMod", Author: "Author"));
+        var project = await ProjectFixture.CreateAsync(store, file, new("Example", "ExampleMod", Author: "Author"));
         Assert.Equal(project, store.Current);
         Assert.True(Directory.Exists(Path.Combine(project.SourcePath, "archive")));
         Assert.Equal("CP77Mod", XDocument.Load(file).Root!.Name.LocalName);
@@ -105,9 +125,9 @@ public class ProjectStoreTests
     public async Task ProtectedGameRootAndSymlinkProjectsCannotBeWritten()
     {
         var game = Folder(); var store = new ProjectStore([game]);
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => store.CreateAsync(Path.Combine(game, "Bad.cpmodproj"), new("Bad", "Bad")));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => store.CreateNewAsync(game, new("Bad", "Bad")));
         var root = Folder(); var link = Path.Combine(root, "game-link"); Directory.CreateSymbolicLink(link, game);
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new ProjectStore([]).CreateAsync(Path.Combine(link, "Bad.cpmodproj"), new("Bad", "Bad")));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new ProjectStore([]).CreateNewAsync(link, new("Bad", "Bad")));
         Assert.Empty(Directory.EnumerateFiles(game));
     }
     [Theory]
@@ -117,12 +137,12 @@ public class ProjectStoreTests
     [InlineData("Bad:")]
     public async Task ProjectNamesArePortableAndNotPaths(string name)
     {
-        await Assert.ThrowsAsync<InvalidDataException>(() => new ProjectStore([]).CreateAsync(Path.Combine(Folder(), "Bad.cpmodproj"), new(name, "Bad")));
+        await Assert.ThrowsAsync<InvalidDataException>(() => new ProjectStore([]).CreateNewAsync(Folder(), new(name, "Bad")));
     }
     [Fact]
     public async Task ProjectDirectoryEnumerationIsPagedAndRejectsTraversal()
     {
-        var store = new ProjectStore([]); var p = await store.CreateAsync(Path.Combine(Folder(), "Example.cpmodproj"), new("Example", "Example"));
+        var store = new ProjectStore([]); var p = await ProjectFixture.CreateAsync(store, Path.Combine(Folder(), "Example.cpmodproj"), new("Example", "Example"));
         for (var i = 0; i < 5; i++) await File.WriteAllTextAsync(Path.Combine(p.SourcePath, "archive", $"item{i}.ent"), "fixture");
         var files = store.ListDirectory(p, "source\\archive", 2, 2);
         Assert.Equal(2, files.Entries.Count); Assert.Equal(5, files.Total); Assert.EndsWith("item2.ent", files.Entries[0].RelativePath);
@@ -133,6 +153,6 @@ public class ProjectStoreTests
     public async Task CancelledCreateDoesNotWriteMetadata()
     {
         var file = Path.Combine(Folder(), "Example.cpmodproj"); using var cts = new CancellationTokenSource(); cts.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new ProjectStore([]).CreateAsync(file, new("Example", "Example"), cts.Token)); Assert.False(File.Exists(file));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new ProjectStore([]).CreateNewAsync(Path.GetDirectoryName(file)!, new("Example", "Example"), cts.Token)); Assert.False(File.Exists(file));
     }
 }

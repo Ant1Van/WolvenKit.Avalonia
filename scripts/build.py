@@ -56,15 +56,17 @@ def native_regression(game):
     run("native-asan-regression", "env", "ASAN_OPTIONS=detect_leaks=0", asan / "corpus-tests", CORPUS, game)
 
 
-def build_upstream(stage):
+def build_upstream(stage, prepare=None, log_prefix="upstream"):
     work = stage / "upstream"
     work.mkdir()
     archive = stage / "upstream.tar"
-    run("upstream-source-export", "git", "-C", UPSTREAM, "archive", "--output", archive, UPSTREAM_REVISION,
+    run(f"{log_prefix}-source-export", "git", "-C", UPSTREAM, "archive", "--output", archive, UPSTREAM_REVISION,
         *UPSTREAM_BUILD_INPUTS)
-    run("upstream-source-extract", "tar", "-xf", archive, "-C", work)
+    run(f"{log_prefix}-source-extract", "tar", "-xf", archive, "-C", work)
     (work / ".wk-source-revision").write_text(UPSTREAM_REVISION + "\n", encoding="utf-8")
-    run("upstream-red4-build", "dotnet", "build", work / "WolvenKit.RED4/WolvenKit.RED4.csproj",
+    if prepare is not None:
+        prepare(work)
+    run(f"{log_prefix}-red4-build", "dotnet", "build", work / "WolvenKit.RED4/WolvenKit.RED4.csproj",
         "-c", "Release", "-m:1", "-nodeReuse:false")
     return work
 
@@ -79,6 +81,7 @@ def build_bundle(stage, upstream, native):
     codec.parent.mkdir(parents=True)
     shutil.copy2(native / "libwkcodec.dylib", codec)
     run("desktop-final-build", "dotnet", "build", "src/WolvenKit.Desktop/WolvenKit.Desktop.csproj", *common, "-o", app)
+    shutil.copy2(native / "wk-macos-supervisor", app)
     shutil.copytree(worker, app / "worker")
 
     for name, output in {"SandboxProbe": "sandbox", "CrashWorker": "crash", "HangWorker": "hang"}.items():

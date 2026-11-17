@@ -117,8 +117,8 @@ The build may use configured NuGet sources, a fully populated local cache or a l
 | Target | Current native/runtime situation |
 | --- | --- |
 | macOS ARM64 | Verified development path with native decoder and a worker launched through `sandbox-exec` |
-| Linux ARM64 | A Linux-native decoder and verified `bubblewrap` worker remain implementation/validation work; the bundled upstream x86-64 `.so` cannot run natively on ARM64 |
-| Windows x64 | Upstream Windows Kraken/Oodle binaries exist as candidates, but the project's bounded native backend, AppContainer/file-source model and actual runtime have **not** been verified |
+| Ubuntu 26.04 ARM64 | Linux ARM64 Kraken ELF and the Bubblewrap worker have been exercised with the original managed reader. See the [worker guide](building/worker-platforms.md) for the tested system libraries |
+| Windows x64 | The Standard AppContainer prototype exercised pinned Core/RED4 with uncompressed synthetic data on physical Windows 10 x64. The production file source and bounded Windows native decoder remain unverified |
 
 A successful managed cross-compile is **not** equivalent to a successful sandboxed native runtime. See [Roadmap](roadmap.md).
 

@@ -1,10 +1,44 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault></PropertyGroup><ItemGroup>
+<ProjectReference Include="../WolvenKit.Sandbox/WolvenKit.Sandbox.csproj" />
 <ProjectReference Include="../WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
 <ProjectReference Include="../WolvenKit.Application/WolvenKit.Application.csproj" />
+<ProjectReference Include="../WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
 <PackageReference Include="Avalonia" Version="12.1.6" /><PackageReference Include="Avalonia.Skia" Version="12.1.6" /><PackageReference Include="Avalonia.HarfBuzz" Version="12.1.6" /><PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
-</ItemGroup><ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))"><PackageReference Include="Avalonia.Native" Version="12.1.6" /></ItemGroup>
-<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))"><PackageReference Include="Avalonia.Win32" Version="12.1.6" /></ItemGroup>
-<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))"><PackageReference Include="Avalonia.X11" Version="12.1.6" /></ItemGroup>
-<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))"><DefineConstants>$(DefineConstants);WK_MACOS</DefineConstants><RuntimeIdentifier>osx-arm64</RuntimeIdentifier><SelfContained>false</SelfContained></PropertyGroup>
-<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))"><DefineConstants>$(DefineConstants);WK_WINDOWS</DefineConstants></PropertyGroup>
+</ItemGroup>
+<PropertyGroup>
+  <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</RuntimeIdentifier>
+  <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('osx-'))">macOS</DesktopPlatform>
+  <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('win-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows')))">Windows</DesktopPlatform>
+  <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('linux-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux')))">Linux</DesktopPlatform>
+</PropertyGroup>
+<ItemGroup Condition="'$(DesktopPlatform)' == 'macOS'"><PackageReference Include="Avalonia.Native" Version="12.1.6" /></ItemGroup>
+<ItemGroup Condition="'$(DesktopPlatform)' == 'Windows'"><PackageReference Include="Avalonia.Win32" Version="12.1.6" /></ItemGroup>
+<ItemGroup Condition="'$(DesktopPlatform)' == 'Linux'"><PackageReference Include="Avalonia.X11" Version="12.1.6" /></ItemGroup>
+<PropertyGroup Condition="'$(DesktopPlatform)' == 'macOS'"><DefineConstants>$(DefineConstants);WK_MACOS</DefineConstants></PropertyGroup>
+<PropertyGroup Condition="'$(DesktopPlatform)' == 'Windows'"><DefineConstants>$(DefineConstants);WK_WINDOWS</DefineConstants></PropertyGroup>
+<PropertyGroup Condition="'$(EnableGuiLab)' == 'true'">
+  <DefineConstants>$(DefineConstants);WK_GUI_LAB</DefineConstants>
+</PropertyGroup>
+<PropertyGroup Condition="'$(WindowsW6Diagnostic)' == 'true'">
+  <DefineConstants>$(DefineConstants);WK_WINDOWS_W6_DIAGNOSTIC</DefineConstants>
+  <AssemblyName>WolvenKit.Desktop.W6</AssemblyName>
+</PropertyGroup>
+<ItemGroup Condition="'$(WindowsW6Diagnostic)' == 'true'">
+  <EmbeddedResource Include="$(WindowsW6WorkerManifest)" LogicalName="W6.Worker.SHA256SUMS" />
+</ItemGroup>
+<Target Name="ValidateWindowsW6Diagnostic" BeforeTargets="PrepareForBuild"
+        Condition="'$(WindowsW6Diagnostic)' == 'true' and ('$(RuntimeIdentifier)' != 'win-x64' or '$(SelfContained)' != 'true')">
+  <Error Text="W6 diagnostics require a self-contained win-x64 Desktop build." />
+</Target>
+<PropertyGroup Condition="'$(EnableEncoderIpc)' == 'true' and '$(DesktopPlatform)' == 'macOS'">
+  <DefineConstants>$(DefineConstants);WK_ENCODER_IPC</DefineConstants>
+</PropertyGroup>
+<ItemGroup Condition="'$(EnableEncoderIpc)' == 'true' and '$(DesktopPlatform)' == 'macOS'">
+  <ProjectReference Include="$(WolvenKitBinaryRoot)/WolvenKit.RED4/WolvenKit.RED4.csproj" />
+  <ProjectReference Include="$(WolvenKitBinaryRoot)/WolvenKit.Core/WolvenKit.Core.csproj" />
+  <EmbeddedResource Include="$(EncoderDigestFile)" LogicalName="Encoder.SHA256" />
+</ItemGroup>
+<PropertyGroup Condition="'$(EnableEncoderIpc)' == 'true' and '$(DesktopPlatform)' == 'macOS' and '$(EncoderIpcValidation)' == 'true'">
+  <DefineConstants>$(DefineConstants);WK_ENCODER_IPC_VALIDATION</DefineConstants>
+</PropertyGroup>
 </Project>

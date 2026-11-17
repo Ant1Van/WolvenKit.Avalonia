@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:vm="using:WolvenKit.Presentation" x:Class="WolvenKit.Desktop.ProjectExplorerView"
+ x:DataType="vm:ProjectExplorerViewModel">
+ <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+  <WrapPanel Margin="0,0,0,6" ItemSpacing="4">
+   <Button Click="CreateFolder" Content="New Folder…" />
+   <Button Click="CreateFile" Content="New File…" />
+   <ToggleButton IsChecked="{Binding ListMode}" Content="List view" />
+  </WrapPanel>
+  <TextBlock Grid.Row="1" Text="{Binding CurrentFolder}" TextTrimming="CharacterEllipsis" Classes="secondary" Margin="0,0,0,6" />
+  <TextBlock Grid.Row="2" Text="{Binding Warning}" TextWrapping="Wrap" Classes="secondary" />
+  <TreeView Grid.Row="3" x:Name="FilesTree" IsVisible="{Binding !ListMode}" ItemsSource="{Binding Roots}"
+    SelectedItem="{Binding SelectedTree, Mode=TwoWay}" AutomationProperties.Name="Project tree" DragDrop.AllowDrop="True">
+   <TreeView.Styles>
+    <Style Selector="TreeViewItem" x:DataType="vm:FolderNode">
+     <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+   </TreeView.Styles>
+   <TreeView.ItemTemplate>
+    <TreeDataTemplate x:DataType="vm:FolderNode" ItemsSource="{Binding Children}">
+     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+    </TreeDataTemplate>
+   </TreeView.ItemTemplate>
+  </TreeView>
+  <ListBox Grid.Row="3" x:Name="FilesList" IsVisible="{Binding ListMode}" ItemsSource="{Binding Entries}"
+    SelectedItem="{Binding SelectedList, Mode=TwoWay}" AutomationProperties.Name="Project files" DragDrop.AllowDrop="True">
+   <ListBox.ItemTemplate>
+    <DataTemplate x:DataType="vm:FolderNode">
+     <Grid ColumnDefinitions="44,*">
+      <TextBlock IsVisible="{Binding IsDirectory}" Classes="secondary" Text="Folder" />
+      <TextBlock IsVisible="{Binding !IsDirectory}" Classes="secondary" Text="File" />
+      <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+     </Grid>
+    </DataTemplate>
+   </ListBox.ItemTemplate>
+  </ListBox>
+  <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding ListMode}" Margin="0,6,0,0">
+   <Button Content="Up" Click="Up" />
+   <TextBlock Grid.Column="1" Text="{Binding Page}" Classes="secondary" VerticalAlignment="Center" HorizontalAlignment="Center" />
+   <Button Grid.Column="2" Content="Previous" Click="Previous" />
+   <Button Grid.Column="3" Content="Next" Click="Next" />
+  </Grid>
+ </Grid>
+</UserControl>

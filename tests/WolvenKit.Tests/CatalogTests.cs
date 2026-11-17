@@ -25,6 +25,28 @@ public class CatalogTests
     [InlineData("a.ent", 1)]
     public void SearchUsesOriginalPathNormalizationAndHashSemantics(string query, int expected)
         => Assert.Equal(expected, Index().Query(new(Text: query)).MatchCount);
+    [Theory]
+    [InlineData(@"path:base/characters > r:\.ent$", 2)]
+    [InlineData("base characters a|b > !nested", 2)]
+    [InlineData("archive:content/basegame > hash:10", 1)]
+    public void AdvancedGrammarUsesStablePages(string query, int expected)
+    {
+        var index = new CatalogIndex(Index().Query(new()).Entries, "basegame");
+        var first = index.Query(new(Text: query, Limit: 1, SourcePath: "archive/Mac/content/basegame.archive"));
+        Assert.Equal(expected, first.MatchCount);
+        var second = index.Query(new(Text: query, Offset: 1, Limit: 1, SourcePath: "archive/Mac/content/basegame.archive"));
+        Assert.Equal(expected - 1, second.Entries.Count);
+        if (expected > 1) Assert.NotEqual(first.Entries[0].Hash, second.Entries[0].Hash);
+    }
+
+    [Fact]
+    public void InvalidRegexAndRegexTimeoutAreDistinct()
+    {
+        Assert.Throws<InvalidDataException>(() => Index().Query(new(Text: "r:[")));
+        var index = new CatalogIndex([new(1, new string('a', 500) + "!", 1, "")]);
+        Assert.Throws<TimeoutException>(() => index.Query(new(Text: "r:^(a+)+$")));
+    }
+
     [Fact]
     public void SupportsExtensionAndKnownTypeHashFiltersWithoutParsingAllCr2w()
     {

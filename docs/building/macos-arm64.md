@@ -2,7 +2,7 @@
 
 This guide is for developers who want to build **WolvenKit Avalonia from source** on an Apple Silicon Mac. It covers the required sibling source checkouts, SDK/toolchain, package restore, local build/run, validation and common setup failures.
 
-The current macOS ARM64 application is experimental. **Linux and Windows instructions are intentionally not presented as verified build/run procedures.** See the [Roadmap](../roadmap.md) for their actual status.
+The current macOS ARM64 application is experimental. See the [worker build and validation guide](worker-platforms.md) for Linux headless testing and the Windows harness.
 
 ## What this guide does and does not require
 

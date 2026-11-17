@@ -6,7 +6,7 @@ WolvenKit Avalonia is an independent work-in-progress frontend and application l
 
 The currently demonstrated application can browse local game archives, inspect parsed CR2W resources and manage the metadata of WolvenKit projects. It deliberately prioritizes working functionality, reuse of upstream code and process isolation over reproducing the original interface.
 
-> **Development status:** Experimental. The working desktop/runtime path has been validated on **macOS ARM64**. Linux and Windows support are development goals, **not tested or supported runtime targets at this stage**. Do not rely on this application for production mod editing.
+> **Development status:** Experimental. The desktop has been validated on **macOS ARM64**. A headless sandboxed worker has been tested on **Ubuntu 26.04 ARM64**. The Windows x64 Standard AppContainer diagnostic prototype was validated on physical Windows 10. The production launcher remains fail-closed. See the [worker build and validation guide](docs/building/worker-platforms.md) for the scope of each result.
 
 ## Relationship to the original WolvenKit
 
@@ -38,7 +38,7 @@ The following features should **not** be inferred from the ability to open or in
 - 3D, texture, material, graph or other full editor views.
 - The full original asset-browser search syntax, file watchers and project resource workflows.
 - Dockable workspaces, full UI/UX parity, undo/redo or complete WPF ViewModel migration.
-- Verified Linux or Windows desktop/runtime operation.
+- A verified Linux or Windows desktop.
 
 These are possible future areas, not release promises. The [Roadmap](docs/roadmap.md) distinguishes current work from investigation and longer-term goals.
 
@@ -47,8 +47,8 @@ These are possible future areas, not release promises. The [Roadmap](docs/roadma
 | Environment | Status | Notes |
 | --- | --- | --- |
 | Apple Silicon / macOS ARM64 | **Validated development target** | .NET 10, Avalonia 12.1.6, native decoder and a sandboxed worker |
-| Linux ARM64 | **Investigation / planned implementation** | Worker isolation, ARM64 native decoder and real-input validation still required |
-| Windows x64 | **Investigation / planned implementation** | Windows sandbox and archive file-source access are unresolved |
+| Ubuntu 26.04 ARM64 | **Headless worker validated** | Bubblewrap isolation, native Kraken and real Core/RED4 reads |
+| Windows x64 | **W3 diagnostic prototype completed** | Standard AppContainer verified on Windows 10 x64 with synthetic inputs. Production archive reads fail closed. Native decoding remains pending |
 | Other operating systems and architectures | **Not tested** | A portable .NET codebase alone does not establish runtime compatibility |
 
 The current macOS developer bundle declares **macOS 27.0** as its minimum. This records the bundle configuration and validation environment; it is **not** evidence that earlier macOS releases were tested.

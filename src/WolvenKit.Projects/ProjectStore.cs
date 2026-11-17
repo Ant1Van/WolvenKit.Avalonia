@@ -10,7 +10,7 @@ namespace WolvenKit.Projects;
 /// <summary>Only explicit metadata saves and new-project scaffolding write files; open/enumeration never do.</summary>
 public sealed class ProjectStore(IEnumerable<string> protectedRoots)
 {
-    private const int MaxMetadataBytes = 1024 * 1024;
+    internal const int MaxMetadataBytes = 1024 * 1024;
     private readonly List<string> readOnlyRoots = protectedRoots.Select(Path.GetFullPath).ToList();
     private static readonly XmlSerializer Serializer = new(typeof(OriginalMetadata));
     private readonly SemaphoreSlim ioGate = new(1, 1);
@@ -36,37 +36,102 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
         return store;
     }
 
-    public void ProtectDirectory(string path) => readOnlyRoots.Add(Path.GetFullPath(path));
+    public void ProtectDirectory(string path)
+    {
+        lock (readOnlyRoots)
+            readOnlyRoots.Add(Path.GetFullPath(path));
+    }
 
     public void ProtectArchive(string path)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
-        readOnlyRoots.Add(directory);
-        for (var parent = new DirectoryInfo(directory); parent is not null; parent = parent.Parent)
-            if (parent.Name.Equals("archive", StringComparison.OrdinalIgnoreCase) && parent.Parent is not null)
-            { readOnlyRoots.Add(parent.Parent.FullName); break; }
+        lock (readOnlyRoots)
+        {
+            readOnlyRoots.Add(directory);
+            for (var parent = new DirectoryInfo(directory); parent is not null; parent = parent.Parent)
+                if (parent.Name.Equals("archive", StringComparison.OrdinalIgnoreCase) && parent.Parent is not null)
+                { readOnlyRoots.Add(parent.Parent.FullName); break; }
+        }
     }
 
-    public async Task<ProjectSession> CreateAsync(string file, ProjectMetadata metadata, CancellationToken token = default)
+    private static readonly string[] SourceFolders = ["archive", "raw", "resources"];
+    private static readonly byte[] InitialTreeState = System.Text.Encoding.UTF8.GetBytes("{}" + Environment.NewLine);
+
+    public static string PreviewNewProjectPath(string parent, string name)
+    {
+        name = name.Trim();
+        ProjectPaths.ValidateName(name);
+        if (!Path.IsPathFullyQualified(parent))
+            throw new InvalidDataException("Select an absolute parent directory.");
+        parent = Path.GetFullPath(parent);
+        ProjectPaths.RejectLinks(parent);
+        if (!Directory.Exists(parent))
+            throw new DirectoryNotFoundException("Select an existing parent directory.");
+        return Path.Combine(parent, name, name + ".cpmodproj");
+    }
+
+    public Task<ProjectSession> CreateNewAsync(string parent, ProjectMetadata metadata, CancellationToken token = default) =>
+        CreateNewAsync(parent, metadata, token, beforePublish: null);
+
+    internal async Task<ProjectSession> CreateNewAsync(string parent, ProjectMetadata metadata, CancellationToken token,
+        Action? beforePublish)
     {
         await ioGate.WaitAsync(token);
         try
         {
-            token.ThrowIfCancellationRequested(); file = ValidateFile(file); Validate(metadata);
-            if (File.Exists(file)) throw new IOException("The project already exists. Choose a new filename to create a project.");
+            token.ThrowIfCancellationRequested();
+            metadata = metadata with { Name = metadata.Name.Trim(), ModName = metadata.ModName.Trim() };
+            Validate(metadata);
+            var file = PreviewNewProjectPath(parent, metadata.Name);
             var root = Path.GetDirectoryName(file)!;
-            if (Directory.Exists(Path.Combine(root, metadata.Name)))
-                throw new InvalidDataException("A legacy directory with this project name already exists. Choose a separate folder for the new project.");
-            foreach (var child in new[] { "archive", "raw", "resources" })
-                ProjectPaths.RejectLinks(Path.Combine(root, "source", child));
-            Directory.CreateDirectory(root);
-            foreach (var child in new[] { "archive", "raw", "resources" })
-                Directory.CreateDirectory(Path.Combine(root, "source", child));
+            ValidateWorkspacePath(root, protectsDescendants: true);
             var bytes = Serialize(metadata, null);
-            await WriteAtomicAsync(file, bytes, false, token);
-            return Current = Read(file);
+            var fileName = Path.GetFileName(file);
+            using var fileSystem = ProjectFileSystem.Open(Path.GetDirectoryName(root)!, 0);
+            ValidateWorkspacePath(Path.Combine(fileSystem.RootPath, metadata.Name), protectsDescendants: true);
+
+            return Current = await Task.Run(() => fileSystem.PublishProject(metadata.Name, (candidate, path) =>
+            {
+                ProjectFileSystem.WriteProjectFile(candidate, fileName, bytes);
+                using var source = ProjectFileSystem.CreateProjectDirectory(candidate, "source");
+                foreach (var folder in SourceFolders)
+                {
+                    token.ThrowIfCancellationRequested();
+                    using var child = ProjectFileSystem.CreateProjectDirectory(source, folder);
+                }
+                using var state = ProjectFileSystem.CreateProjectDirectory(candidate, ".projectFiles");
+                ProjectFileSystem.WriteProjectFile(state, "fileTreeState.json", InitialTreeState);
+                VerifyScaffold(Read(Path.Combine(path, fileName)), path, fileName, bytes);
+            }, published =>
+            {
+                var publishedFile = ValidateFile(Path.Combine(published, fileName));
+                return VerifyScaffold(Read(publishedFile), published, fileName, bytes);
+            }, token, beforePublish), token);
         }
         finally { ioGate.Release(); }
+    }
+
+    private static ProjectSession VerifyScaffold(ProjectSession session, string root, string fileName, byte[] bytes)
+    {
+        var source = Path.Combine(root, "source");
+        var state = Path.Combine(root, ".projectFiles");
+        if (session.FilePath != Path.Combine(root, fileName) || session.RootPath != root ||
+            session.SourcePath != source || session.Fingerprint != Fingerprint(bytes) ||
+            !HasExactEntries(root, [".projectFiles", fileName, "source"]) ||
+            !HasExactEntries(source, SourceFolders) ||
+            SourceFolders.Any(folder => !HasExactEntries(Path.Combine(source, folder), [])) ||
+            !HasExactEntries(state, ["fileTreeState.json"]) ||
+            !ReadBounded(Path.Combine(state, "fileTreeState.json")).AsSpan().SequenceEqual(InitialTreeState))
+            throw new IOException("The new project does not match its expected XML or file structure.");
+        return session;
+    }
+
+    private static bool HasExactEntries(string folder, string[] names)
+    {
+        ProjectPaths.RejectLinks(folder);
+        var entries = new DirectoryInfo(folder).EnumerateFileSystemInfos().Take(names.Length + 1).ToArray();
+        return entries.All(entry => (entry.Attributes & FileAttributes.ReparsePoint) == 0) &&
+            entries.Select(entry => entry.Name).Order(StringComparer.Ordinal).SequenceEqual(names.Order(StringComparer.Ordinal));
     }
 
     public async Task<ProjectSession> OpenAsync(string file, CancellationToken token = default)
@@ -76,23 +141,43 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
         finally { ioGate.Release(); }
     }
 
-    public async Task<ProjectSession> SaveAsync(ProjectSession project, ProjectMetadata metadata, CancellationToken token = default)
+    public Task<ProjectSession> SaveAsync(ProjectSession project, ProjectMetadata metadata, CancellationToken token = default) =>
+        SaveCoreAsync(project, metadata, null, token);
+
+    // Diagnostic hooks inject faults into the same writer exercised by SaveAsync.
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    internal Task<ProjectSession> SaveWindowsDiagnosticAsync(ProjectSession project, ProjectMetadata metadata,
+        Action<string>? beforeWrite = null, CancellationToken token = default, Action? afterFirstWrite = null) =>
+        SaveCoreAsync(project, metadata, new WindowsProjectFileSave(beforeWrite, afterFirstWrite), token);
+
+    private async Task<ProjectSession> SaveCoreAsync(ProjectSession project, ProjectMetadata metadata,
+        WindowsProjectFileSave? diagnosticWriter, CancellationToken token)
     {
         await ioGate.WaitAsync(token);
         try
         {
             token.ThrowIfCancellationRequested(); var file = ValidateFile(project.FilePath); Validate(metadata);
             if (!File.Exists(file)) throw new FileNotFoundException("The project file is missing.", file);
-            if (Fingerprint(ReadBounded(file)) != project.Fingerprint) throw new IOException("Another process changed the metadata. Reopen the project before saving.");
+            if (!OperatingSystem.IsWindows() && Fingerprint(ReadBounded(file)) != project.Fingerprint) throw new IOException("Another process changed the metadata. Reopen the project before saving.");
             if (project.RootPath != Path.GetDirectoryName(file) && metadata.Name != project.Metadata.Name)
                 throw new InvalidDataException("Renaming a legacy project requires a separate directory migration.");
-            await WriteAtomicAsync(file, Serialize(metadata, project.OriginalXml), true, token);
+            var bytes = Serialize(metadata, project.OriginalXml, project.Metadata.OpenFiles);
+            if (OperatingSystem.IsWindows())
+            {
+                // Run the same parser and project validation before touching the current XML.
+                var prepared = Read(file, bytes) with { WindowsIdentity = project.WindowsIdentity };
+                var writer = diagnosticWriter ?? new WindowsProjectFileSave(null, null);
+                writer.Save(file, project.WindowsIdentity, project.Fingerprint, bytes, token);
+                return Current = prepared;
+            }
+            await WriteAtomicAsync(file, bytes, true, token);
             return Current = Read(file);
         }
         finally { ioGate.Release(); }
     }
 
-    public ProjectDirectoryPage ListDirectory(ProjectSession project, string relative, int offset = 0, int limit = 100)
+    public ProjectDirectoryPage ListDirectory(ProjectSession project, string relative, int offset = 0, int limit = 100,
+        Func<string, bool, bool>? visible = null, string? revealName = null)
     {
         if (offset < 0 || limit is < 1 or > 200) throw new ArgumentOutOfRangeException(nameof(limit));
         var directory = ProjectPaths.ResolveRelative(project.RootPath, relative);
@@ -100,9 +185,46 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
         var children = new DirectoryInfo(directory).EnumerateFileSystemInfos("*", new EnumerationOptions { RecurseSubdirectories = false, AttributesToSkip = FileAttributes.ReparsePoint })
             .Take(10001).ToArray();
         if (children.Length > 10000) throw new InvalidDataException("The directory contains more than 10,000 items. Listing stopped.");
-        var page = children.OrderByDescending(p => p is DirectoryInfo).ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
-            .Skip(offset).Take(limit).Select(p => new ProjectEntry(p.Name, Path.GetRelativePath(project.RootPath, p.FullName).Replace('\\', '/'), p is DirectoryInfo, p is FileInfo f ? f.Length : 0)).ToArray();
+        if (visible is not null) children = children.Where(entry => visible(entry.Name, entry is DirectoryInfo)).ToArray();
+        var sorted = children.OrderByDescending(p => p is DirectoryInfo).ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(p => p.Name, StringComparer.Ordinal).ToArray();
+        if (revealName is not null)
+        {
+            var index = Array.FindIndex(sorted, entry => entry.Name == revealName);
+            if (index < 0) return new([], sorted.Length, offset);
+            offset = index / limit * limit;
+        }
+        var page = sorted.Skip(offset).Take(limit).Select(p => new ProjectEntry(p.Name, Path.GetRelativePath(project.RootPath, p.FullName).Replace('\\', '/'), p is DirectoryInfo, p is FileInfo f ? f.Length : 0)).ToArray();
         return new(page, children.Length, offset);
+    }
+
+    public ProjectFileOperations OpenFileOperations()
+    {
+        var project = Current ?? throw new InvalidOperationException("Open a project before planning workspace changes.");
+        return new ProjectFileOperations(project, () => ReferenceEquals(Current, project), ValidateWorkspacePath);
+    }
+
+    public ProjectWorkspaceStateStore OpenWorkspaceState(ProjectSession project)
+    {
+        if (!ReferenceEquals(Current, project)) throw new InvalidOperationException("The project session changed.");
+        return new ProjectWorkspaceStateStore(project, ValidateWorkspacePath);
+    }
+
+    public ProjectLegacyMigration OpenLegacyMigration()
+    {
+        var project = Current ?? throw new InvalidOperationException("Open a project before previewing migration.");
+        ValidateWorkspacePath(project.RootPath, false);
+        return new ProjectLegacyMigration(project, () => ReferenceEquals(Current, project), ValidateWorkspacePath);
+    }
+
+    private void ValidateWorkspacePath(string path, bool protectsDescendants)
+    {
+        lock (readOnlyRoots)
+        {
+            if (readOnlyRoots.Any(root => ProjectPaths.IsWithin(path, root) ||
+                (protectsDescendants && ProjectPaths.IsWithin(root, path))))
+                throw new UnauthorizedAccessException("The workspace operation would touch a protected game or source directory.");
+        }
     }
 
     public void Close() => Current = null;
@@ -117,7 +239,16 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
 
     private ProjectSession Read(string file)
     {
-        var bytes = ReadBounded(file);
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var bytes = ReadBounded(stream);
+        return Read(file, bytes) with
+        {
+            WindowsIdentity = OperatingSystem.IsWindows() ? WindowsProjectFileAccess.TryReadIdentity(stream.SafeFileHandle) : null
+        };
+    }
+
+    private ProjectSession Read(string file, byte[] bytes)
+    {
         try
         {
             using var memory = new MemoryStream(bytes);
@@ -126,15 +257,17 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
             using var xmlReader = xml.CreateReader(); var dto = Serializer.Deserialize(xmlReader) as OriginalMetadata ?? throw new InvalidDataException("The project format is invalid.");
             if (string.IsNullOrWhiteSpace(dto.Name)) throw new InvalidDataException("The project is missing its Name field.");
             var metadata = new ProjectMetadata(dto.Name, dto.ModName ?? dto.Name, dto.Author, dto.Email, dto.Description, dto.Version, dto.ModIoId, dto.ModIoLogo,
-                dto.OpenProjectFiles?.Where(p => !string.IsNullOrWhiteSpace(p)).ToArray() ?? []);
+                dto.OpenProjectFiles?.Where(path => path is not null).ToArray() ?? []);
             Validate(metadata);
-            var folder = Path.GetDirectoryName(file)!; var legacy = Path.Combine(folder, dto.Name);
-            var root = Directory.Exists(legacy) ? legacy : folder; ProjectPaths.RejectLinks(root);
+            var (root, source) = ProjectLegacyLayout.ResolveRoots(file, dto.Name);
             if (readOnlyRoots.Any(protectedRoot => ProjectPaths.IsWithin(root, protectedRoot)))
                 throw new UnauthorizedAccessException("The project root points inside a protected game or source directory.");
-            var source = Directory.Exists(Path.Combine(root, "files")) ? Path.Combine(root, "files") : Path.Combine(root, "source");
-            ProjectPaths.RejectLinks(source);
-            return new(file, root, source, metadata, Fingerprint(bytes), Directory.Exists(source) ? [] : ["The source directory is missing. Opening the project leaves it unchanged."]) { OriginalXml = xml };
+            var warnings = new List<string>();
+            if (!Directory.Exists(source))
+                warnings.Add("The source directory is missing. Opening the project leaves it unchanged.");
+            if (metadata.OpenFiles!.Any(path => !IsRelativeDocumentPath(path)))
+                warnings.Add("This project contains unsupported document history paths. The entries are preserved without opening them.");
+            return new(file, root, source, metadata, Fingerprint(bytes), warnings) { OriginalXml = xml };
         }
         catch (Exception ex) when (ex is XmlException or InvalidOperationException) { throw new InvalidDataException("Could not read the project metadata XML.", ex); }
     }
@@ -142,19 +275,30 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
     private static byte[] ReadBounded(string file)
     {
         using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return ReadBounded(stream);
+    }
+
+    private static byte[] ReadBounded(FileStream stream)
+    {
         if (stream.Length > MaxMetadataBytes) throw new InvalidDataException("Project metadata exceeds 1 MiB.");
         var bytes = new byte[(int)stream.Length]; stream.ReadExactly(bytes); return bytes;
     }
 
     private static void Validate(ProjectMetadata metadata)
     {
-        ProjectPaths.ValidateName(metadata.Name); ProjectPaths.ValidateName(metadata.ModName);
-        foreach (var path in metadata.OpenFiles ?? [])
-            if (string.IsNullOrWhiteSpace(path) || Path.IsPathRooted(path) || path.StartsWith('\\') || path.Replace('\\', '/').Split('/').Any(p => p is "." or ".." || p.Contains(':')))
-                throw new InvalidDataException("OpenProjectFiles can contain only paths relative to the project.");
+        ProjectPaths.ValidateName(metadata.Name);
+        if (string.IsNullOrWhiteSpace(metadata.ModName))
+            throw new InvalidDataException("Enter a mod name.");
     }
 
-    private static byte[] Serialize(ProjectMetadata metadata, XDocument? previous)
+    // OpenProjectFiles are inert metadata. Any future document opener must validate
+    // containment again when ultimately resolving a supported local document.
+    private static bool IsRelativeDocumentPath(string? path) =>
+        !string.IsNullOrWhiteSpace(path) && !Path.IsPathRooted(path) && !path.StartsWith('\\') &&
+        path.IndexOf('\0') < 0 && !path.Replace('\\', '/').Split('/').Any(p => p is "." or ".." || p.Contains(':'));
+
+    private static byte[] Serialize(ProjectMetadata metadata, XDocument? previous,
+        IReadOnlyList<string>? previousHistory = null)
     {
         var state = new Cp77Project("", metadata.Name, metadata.ModName)
         {
@@ -170,6 +314,14 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
         var xml = XDocument.Load(stream);
         if (previous?.Root is { } old)
         {
+            var history = old.Elements(nameof(OriginalMetadata.OpenProjectFiles)).ToArray();
+            var newHistory = xml.Root!.Elements(nameof(OriginalMetadata.OpenProjectFiles));
+            // Preserve duplicate, nil and annotated upstream entries on metadata-only edits.
+            if (previousHistory is not null && previousHistory.SequenceEqual(metadata.OpenFiles ?? []))
+            {
+                newHistory.Remove();
+                xml.Root.Add(history.Select(item => new XElement(item)));
+            }
             var names = typeof(OriginalMetadata).GetProperties().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
             foreach (var element in old.Elements().Where(e => e.Name.NamespaceName != "" || !names.Contains(e.Name.LocalName))) xml.Root!.Add(new XElement(element));
             foreach (var attribute in old.Attributes().Where(a => !a.IsNamespaceDeclaration && xml.Root!.Attribute(a.Name) is null)) xml.Root!.SetAttributeValue(attribute.Name, attribute.Value);

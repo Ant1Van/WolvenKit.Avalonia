@@ -61,9 +61,63 @@ secrets/
 *.local.props
 *.local.targets
 
+
 # Local crash, game, and manually staged macOS output.
 *.app/
 *.dSYM/
 *.crash
 *.archive
+!/tests/WindowsCoreRed4Smoke/Fixtures/windows-smoke.archive
 *.cpmodproj
+
+# Nested test output and runtime diagnostics.
+**/TestResults/
+*.trx
+*.coverage
+*.coveragexml
+*.log
+*.dmp
+*.core
+*.ips
+
+# Local databases, Resources downloads and recovery products.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+red.kark
+*.stage
+*.download
+*.restore
+*.rejected-*
+
+# Distribution packages and temporary editor files.
+*.zip
+*.7z
+*.tar.gz
+*.tgz
+*.dmg
+*.pkg
+*.msi
+*.msix
+*.nupkg
+*.snupkg
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# Intentional, source-controlled test fixtures remain eligible for tracking.
+!tests/**/Fixtures/*.db
+!tests/**/Fixtures/*.sqlite
+!tests/**/Fixtures/*.sqlite3
+!tests/**/Fixtures/*.zip
+
+# Local agent instructions.
+AGENTS.md
