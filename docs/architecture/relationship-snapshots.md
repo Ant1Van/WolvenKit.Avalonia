@@ -18,11 +18,32 @@ flowchart LR
 
 ## Query and trust contract
 
-- Find Uses reads outgoing edges from the selected origin. Find Using returns
-  incoming source origins. The Inspector uses the document as operand and the
-  current Asset Browser scope to map results. Textual using: and used_by:
-  compose with existing filters. Single-archive used_by: resolves its origin
-  within the selected archive.
+- The Asset Browser context commands **Find used files** and **Find files
+  using this** take the selected catalogue row. The existing Inspector
+  commands take its open document. Both use the authenticated official
+  Resources database when available. Find Uses reads outgoing edges by
+  selected archive basename, source kind and hash. Find Using reads distinct
+  incoming owner hashes from the reverse index. A successful query with no
+  matches ends the lookup, including for a mod with no outgoing Resources row.
+- Published hits go to the main list. Both directions map hashes against the
+  entire connected catalogue, following the pinned upstream Asset Browser.
+  The result keeps the winning catalogue row and its archive identity. A
+  ready catalogue needs no Worker. A cold catalogue can use exact-hash
+  metadata queries or bounded hash batches. The Resources route does not run
+  the Worker's relationship commands or build a local snapshot.
+- [Pinned ArchiveManager](https://github.com/WolvenKit/WolvenKit/blob/c6065b22f70cb0a53913f5440d112ab1b7dd00a4/WolvenKit.Modkit/Managers/ArchiveManager.cs)
+  adds EP1, Base, REDmods, then legacy mods. Game groups use prefix rank and
+  ordinal path. REDmod folders retain directory enumeration order and their
+  archives are descending ordinal. Legacy archives are ascending ordinal.
+  Pinned DynamicData 9.1.1 replaces a row with the next occurrence of its
+  hash in that load sequence. Avalonia applies the same selection to a
+  freshly scanned inventory, with manually connected archives in connection
+  order afterwards. The regular catalogue keeps its own precedence.
+- A Resources query failure and an absent Resources product have separate
+  diagnostics. Both allow the existing bounded lookup with the local
+  snapshot or Worker. **Retry live** explicitly bypasses both SQLite products.
+  The text operators using: and used_by: retain their existing scope and
+  composition rules, including the single-archive used_by: operand.
 - Locally generated coverage binds the game archive basename (or the absolute
   path for mods/manual origins), source kind, native
   version, absolute path and Reader semantics version. This is exact local
@@ -32,26 +53,25 @@ flowchart LR
   remain incomplete. Incoming queries reuse the confirmed edges for an exact
   enumerated snapshot and report Partial where readers omitted data. Retry
   live explicitly invalidates the relevant in-memory dependency results and
-  invokes the current bounded Worker scan. Changed or
-  uncovered sources invoke it automatically. Failed resources are not
+  invokes the current bounded Worker scan. In the local/textual path, changed
+  or uncovered sources invoke it automatically. Failed resources are not
   reparsed on every ordinary reverse request. Repeated requests retain
   bounded stamp-keyed outgoing and reverse results.
-- Resources 2.3.0 has no exact source-version manifest. Its rows can be shown
-  as historical suggestions, separately from confirmed matches. The suggestions
-  use ready current catalogue data, do not supply grants, and cannot displace
-  confirmed results in the main list. Missing historical rows carry no claim
-  about current coverage. A mod cannot inherit a Base relationship via hash.
+- Resources answers describe the released database. Exact evidence of the
+  current installation remains tied to local coverage. The textual route
+  can show historical suggestions separately. Opening a Resources hit uses
+  the current catalogue and the normal document grant. Database rows supply
+  no filesystem path or access authority.
 - Text origin resolution uses ready projections in precedence order. For an
   uncatalogued archive, a Worker exact-hash query reads the archive index and
   resolves at most one entry. Full archive projection, normal resource naming,
   GuessFileType and LXRS handling remain available. Payload operations always
   enforce the existing Worker rules.
-- A signed SQLite INTEGER preserves all 64 hash bits. The supplier query
-  orders by owner ID within a snapshot. Final presentation uses the current
-  catalogue and scope, including origin-preserving All Sources. Incoming SQL
-  is bounded to 32,000 owners per target for each product. SQL and host filter
-  ceilings yield Partial. The host-only relationship filter accepts up to
-  32,000 hashes. Existing IPC filter and frame limits remain in place.
+- A signed SQLite INTEGER preserves all 64 hash bits. The local and textual
+  route retains owner identity and its 32,000-owner limit. Published reverse
+  lookup applies its 32,000-hash limit after SQL deduplication. The host
+  reports a reached SQL limit as Partial. Existing IPC filter and frame
+  limits remain in place.
   SQLite work runs off Avalonia's dispatcher. Its native progress handler
   observes cancellation.
 
@@ -156,8 +176,8 @@ supervisor, WK_TEST_WORKER, WK_GAME_ROOT and the A04 fixture. See [validation](#
 
 ## Validation
 
-**Implementation candidate on macOS ARM64/APFS.** A05's previous accepted live
-behavior is the fallback. Full SQLite acceptance remains open.
+This section records the initial SQLite candidate on macOS ARM64/APFS.
+The current owner result is in [Resources Parity acceptance](#physical-owner-acceptance-of-resources-parity).
 
 | Checkpoint | Result |
 | --- | --- |
@@ -165,7 +185,7 @@ behavior is the fallback. Full SQLite acceptance remains open.
 | B · lifecycle | Verified ZIP acquisition path, decoded release install, indexed atomic publication, repeat local build and offline reopening. Real ZIP → KARK → mapped DB → indexed SQLite preparation is built in. |
 | C · A05 integration | SQLite and Worker use the existing Asset Browser and Inspector. Exact local snapshot, historical Resources suggestions and explicit Partial are separate outcomes. |
 | D · parity fixes | Single-archive textual used_by scope regression, exact-hash cold lookup, bounded versioned reuse, and origin-preserving joins verified. |
-| E · platform and GUI | macOS package and real-data validation below. Physical owner GUI acceptance pending. Windows x64 and Linux ARM64 cross-builds passed. Both runtimes remain NOT TESTED. |
+| E · platform and GUI | macOS package and real-data validation below. Owner GUI acceptance was open at this checkpoint. Windows x64 and Linux ARM64 cross-builds passed. Both runtimes remain NOT TESTED. |
 | F · documentation | Architecture, ADR, audit pointers, roadmap, platform matrix and existing A05 record updated. |
 
 ### Results on the physical Mac
@@ -255,9 +275,9 @@ reverse-fallback behavior. Windows/Linux runtime remains NOT TESTED.
 
 ## A05 completion validation
 
-**IMPLEMENTED on macOS ARM64/APFS, owner GUI acceptance pending.** The earlier
-partial-candidate figures are retained above. They are not the result of the
-full installation coverage build.
+This section records the local-coverage candidate on macOS ARM64/APFS.
+The earlier partial-candidate figures and the full installation coverage
+build are separate validation runs.
 
 The production download/import path was executed against the official HTTPS
 release in a disposable private profile. ZIP download, SHA-256 validation,
@@ -423,7 +443,11 @@ All Sources and Game each displayed 100 rows. Payload opens still use the
 Worker. The warm sequence's mesh and rig open use two Worker sessions, separate
 from the zero-launch relationship lookups.
 
-### Physical owner acceptance
+### Physical owner acceptance of the prior SQLite completion
+
+The procedure below records the earlier local-coverage candidate. Use the
+[Resources parity procedure](#physical-owner-acceptance-of-resources-parity)
+for the current GUI commands.
 
 The development bundle is at
 `artifacts/phase3a/a05-resources-complete-macos-arm64/WolvenKit A05.app`.
@@ -465,11 +489,52 @@ Rescan and completed without error.
 
 Windows/Linux managed cross-builds passed with zero warnings. Runtime remains
 NOT TESTED, authenticated storage is disabled, and Windows production Worker
-is BLOCKED. Owner physical GUI acceptance of this SQLite completion is pending.
+is BLOCKED. Owner GUI acceptance was open at this checkpoint.
 Residual work includes incomplete Reader coverage, runtime/dynamic relationships,
 real REDmod acceptance, bounded live fallback limits and orphan maintenance.
 A07/A08 and the previously recorded unrelated backlog remain OPEN.
 
+### Physical owner acceptance of Resources parity
+
+**ACCEPTED on macOS ARM64/APFS in the verified scope.** On 27 November 2026,
+the owner reported that all **8/8** physical GUI scenarios passed.
+
+To reproduce the documented Resources workflow, use the macOS ARM64 package
+and the separate five-archive profile prepared with official Resources 2.3.0.
+Open Asset Browser, select **All Sources**, and
+search for `h:2671184550619933470`. Right-click the result and choose **Find
+files using this**. Expect five primary rows. Double-click a CR2W result and
+check the Inspector uses its listed archive.
+
+Repeat the hash search. Choose **Find used files** and expect the single
+`4250160790755555453` result from `basegame_4_appearance.archive`. Open it
+and verify the Inspector retains that archive identity. Repeat the commands
+from the original mesh's Dependencies tab. The result status identifies
+WolvenKit Resources. On `h:17346902777860759867` in the mainmenu archive,
+**Find used files** should finish with an empty primary list. Quit, reopen
+with the same profile, and repeat a lookup offline. **Retry live** exercises
+the existing Worker path on demand.
+
+The packaged A05 target suite passed 27/27, the native boundary passed in
+Release and under ASan, the native corpus passed 1,025/1,025, and the stock
+bundle verifier passed. The separate standard regression suite recorded
+184 passed, one existing Inspector failure and 26 skipped.
+
+#### Open backlog
+
+- **Windows and Linux runtime validation.** A05 runtime remains **NOT TESTED**
+  on both platforms. [Platform matrix](../building/worker-platforms.md#a05-relationship-data)
+- **Reload Mods parity.** Pinned WPF uses DynamicData cache slots again after
+  removing and re-adding mods. The slot order can change which archive wins a
+  duplicate hash. Avalonia uses its fresh-load order.
+- **Inspector regression.** `OriginalTwoArchiveCatalogsAndTypedDocumentsWorkWithinUnchangedSandbox`
+  fails its `VerifiedNavigationPaths > 0` assertion on the base and parity packages.
+- **Cold-catalogue diagnostic.** `MeasuresColdArchiveReadsOnSteamInstallation`
+  fails to find the expected cold archive row on the base and parity packages.
+- **Full-installation search performance without prepared catalogues.** On
+  the 69-archive Steam installation, the first Herrera Find Using took 15.45 s
+  with 273 metadata requests and 69 Worker starts. Find Uses took 6.49 s with
+  36 metadata requests and 36 starts. Both used Resources for relationships.
 
 
 ### Reproduction and trust boundaries

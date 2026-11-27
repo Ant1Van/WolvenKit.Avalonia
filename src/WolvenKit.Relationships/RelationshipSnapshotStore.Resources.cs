@@ -53,7 +53,7 @@ public sealed partial class RelationshipSnapshotStore
             await decoder.DecodeAsync(kark, raw, token);
             progress?.Invoke("Verifying SQLite and preparing the reverse index…");
             await ImportPublishedAsync(raw, token);
-            progress?.Invoke("WolvenKit Resources installed. Historical coverage is available offline.");
+            progress?.Invoke("WolvenKit Resources installed for offline dependency lookup.");
         }
         finally
         {

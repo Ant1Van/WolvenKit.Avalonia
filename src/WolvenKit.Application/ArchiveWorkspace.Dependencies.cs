@@ -13,18 +13,15 @@ public sealed partial class ArchiveWorkspace
     private readonly Dictionary<(ResourceKey Key, string Stamp), DependencyImports> dependencyImports = [];
 
     public Task<WorkspacePage> BrowseDocumentDependenciesAsync(Guid id, long version, DependencyDirection direction,
-        int offset = 0, CancellationToken token = default, ArchiveBrowserScope? scope = null, string? archiveId = null, bool liveOnly = false) => Locked(async () =>
+        int offset = 0, CancellationToken token = default, ArchiveBrowserScope? scope = null, string? archiveId = null, bool liveOnly = false) => ForegroundAsync(null, async () =>
     {
         var document = CurrentTree(id, version);
-        return await WithSearchDeadline(new(Text: "dependencies", Offset: offset), token,
-            search => BrowseDependenciesAsync(scope == ArchiveBrowserScope.Archive ? archiveId ?? document.Key.ArchiveId : null,
-                new(Offset: offset), null, [(direction, document.Key.Hash.ToString(CultureInfo.InvariantCulture))], document, search,
-                scope == ArchiveBrowserScope.Archive ? null : scope, liveOnly: liveOnly));
+        return await BrowseSelectedDependenciesAsync(document.Key, document, direction, offset, scope, archiveId, liveOnly, token);
     }, token);
 
     private async Task<WorkspacePage> BrowseDependenciesAsync(string? id, ArchiveQuery query, string? rootType,
         IReadOnlyList<(DependencyDirection Direction, string Operand)> terms, ReadOnlyDocument? document, CancellationToken token,
-        ArchiveBrowserScope? browser = null, string? searchIdentity = null, bool liveOnly = false)
+        ArchiveBrowserScope? browser = null, string? searchIdentity = null, bool liveOnly = false, ResourceKey? selectedResource = null)
     {
         if (query.Limit is < 1 or > 200 || query.Offset is < 0 or > 100_000)
             throw new ArgumentOutOfRangeException(nameof(query));
@@ -44,7 +41,7 @@ public sealed partial class ArchiveWorkspace
         var completed = true;
         var hasData = true;
         var installationVersion = InstallationVersion;
-        using var snapshot = liveOnly ? null : await OpenRelationshipsAsync(notices, token);
+        using var snapshot = liveOnly ? null : await OpenRelationshipsAsync(notices, token, includePublished: selectedResource is null);
         var historical = new Dictionary<string, IReadOnlyList<ulong>>();
         var sqliteOrigins = new HashSet<string>(StringComparer.Ordinal);
         var observed = new Dictionary<(string Id, ulong Hash), RelationshipMatches>();
@@ -123,7 +120,7 @@ public sealed partial class ArchiveWorkspace
             IReadOnlyList<ulong>? historicalTargets = null;
             if (direction == DependencyDirection.UsedBy)
             {
-                ResourceKey? key = document?.Key ?? await ResolveDependencyOriginAsync(hash, archiveIds, worker, token);
+                ResourceKey? key = selectedResource ?? await ResolveDependencyOriginAsync(hash, archiveIds, worker, token);
                 if (key is null) return Empty(DependencyAvailability.NoData, "The dependency source is missing from the connected archives.");
                 await EnsureStamp(key.ArchiveId, token);
                 if (document is not null && document.Content is null)
@@ -226,12 +223,12 @@ public sealed partial class ArchiveWorkspace
             new(0, query.Offset, [], [], 0, new(status, scope, detail));
     }
 
-    private async Task<IRelationshipSnapshot?> OpenRelationshipsAsync(List<string> notices, CancellationToken token)
+    private async Task<IRelationshipSnapshot?> OpenRelationshipsAsync(List<string> notices, CancellationToken token, bool includePublished)
     {
         if (relationships is null) return null;
         try
         {
-            var snapshot = await relationships.OpenAsync(token);
+            var snapshot = await relationships.OpenAsync(token, includePublished);
             if (relationships.Diagnostic is { Length: > 0 } diagnostic) notices.Add(diagnostic);
             return snapshot;
         }

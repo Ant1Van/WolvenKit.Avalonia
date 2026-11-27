@@ -10,3 +10,6 @@ Platform limits and the evidence for that scope are recorded in the
 - [0003 · Retain the single-archive Worker grant](0003-retain-the-single-archive-worker-grant.md)
 - [0004 · Validate native source identity](0004-validate-native-source-identity.md)
 - [0005 · Separate catalogue and payload operations](0005-separate-catalogue-and-payload-operations.md)
+
+[0006 · Versioned SQLite relationships with live archive fallback](0006-versioned-relationship-snapshots.md)
+records A05 Resources Parity acceptance on macOS ARM64/APFS.

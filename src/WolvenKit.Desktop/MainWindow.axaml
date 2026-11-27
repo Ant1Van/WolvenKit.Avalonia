@@ -83,6 +83,12 @@
        </TreeView>
        <GridSplitter Grid.RowSpan="2" Grid.Column="1" ResizeDirection="Columns" Background="#3B3E45" />
        <ListBox Grid.Row="1" Grid.Column="2" Margin="6,0,0,0" ItemsSource="{Binding Resources}" DoubleTapped="OpenDoubleTappedResource" KeyDown="OpenResourceOnEnter" Background="Transparent" IsEnabled="{Binding CanOperate}" AutomationProperties.Name="Resources" AutomationProperties.AutomationId="wk.Results" x:Name="ResourceList">
+        <ListBox.ContextMenu>
+         <ContextMenu Opening="ResourceMenuOpening">
+          <MenuItem Header="Find used files" Click="FindCatalogUses" />
+          <MenuItem Header="Find files using this" Click="FindCatalogUsing" />
+         </ContextMenu>
+        </ListBox.ContextMenu>
         <ListBox.ItemTemplate><DataTemplate x:DataType="app:WorkspaceResource">
          <Grid ColumnDefinitions="18,*">
           <PathIcon Data="M3,1 L10,1 L14,5 L14,15 L3,15 Z M10,1 L10,5 L14,5" Width="13" Height="13" VerticalAlignment="Top" />

@@ -55,12 +55,15 @@ and [platform matrix](building/worker-platforms.md#asset-browser-disk-cache-stag
   commands run independently of the Worker. Interactive Worker requests take priority
   over queued indexing. Open-document pause stays enabled. [Stage 3 validation](architecture/worker-scheduling.md#stage-3-validation-record)
 
-A05 SQLite completion is **IMPLEMENTED, local macOS validation passed, owner acceptance pending**. Resources
-ZIP/KARK decode, indexed SQLite preparation and incremental local coverage use
-the existing A05/Worker path. The real installation processed 69/69 origins
-and 712,067 resources. Incomplete reads remain explicit Partial. Owner GUI
-acceptance and Windows/Linux runtime
-remain open. [Relationship snapshots](architecture/relationship-snapshots.md)
+**A05 Resources Parity — ACCEPTED on macOS ARM64/APFS in the verified scope.**
+On 27 November 2026, the owner confirmed **8/8** physical GUI scenarios.
+Asset Browser and Inspector use official Resources 2.3.0 SQLite for the
+primary dependency results. Local coverage and explicit live lookup remain
+available. Windows and Linux A05 runtime validation is open. The open backlog
+also includes WPF Reload Mods slot reuse, the existing Inspector regression
+and cold-catalogue diagnostic failures, and full-installation search
+performance without prepared catalogues.
+[Acceptance and open backlog](architecture/relationship-snapshots.md#physical-owner-acceptance-of-resources-parity)
 
 A07 and A08 remain **OPEN** for their uncovered scope. Comparable WPF performance
 remains unverified.

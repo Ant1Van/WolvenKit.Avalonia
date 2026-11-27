@@ -22,6 +22,7 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
     private int cachedBytes;
     private readonly List<string> sourceOrder = [];
     private readonly List<string> manualOrder = [];
+    private IReadOnlyList<string> redModLoadOrder = [];
     private readonly HashSet<string> pendingArchiveReloads = [];
     private readonly object installationGate = new();
     private readonly Func<string, ArchiveLayout?, CancellationToken, Task<InstallationSources>> scanInstallation;
@@ -117,7 +118,8 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
             if (SupportsCatalogSnapshots && Installation == sources.Installation && InstallationWarnings.SequenceEqual(sources.Warnings) &&
                 current.Length == stamps.Length && current.Zip(stamps).All(pair =>
                     pair.First.Path == pair.Second.Source.Path && pair.First.Source == pair.Second.Source.Kind &&
-                    pair.First.SourcePath == pair.Second.Source.RelativePath && pair.First.Stamp == pair.Second.Stamp))
+                    pair.First.SourcePath == pair.Second.Source.RelativePath && pair.First.Stamp == pair.Second.Stamp) &&
+                redModLoadOrder.SequenceEqual(sources.RedModLoadOrder))
             {
                 remember?.Invoke(sources.Installation);
                 Interlocked.Increment(ref scopeScanEpoch);
@@ -182,6 +184,7 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
                     sourceOrder.Clear();
                     sourceOrder.AddRange(descriptors.Select(item => item.Id));
                     sourceOrder.AddRange(manualOrder.Where(id => !installedIds.Contains(id)));
+                    redModLoadOrder = sources.RedModLoadOrder;
                     Installation = sources.Installation;
                     InstallationWarnings = sources.Warnings;
                     scanCoverage = null;

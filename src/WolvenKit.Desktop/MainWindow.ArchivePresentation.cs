@@ -4,6 +4,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using System.ComponentModel;
 using WolvenKit.Application;
 using WolvenKit.Presentation;
 
@@ -18,6 +19,7 @@ public partial class MainWindow
 
     private void ConnectArchivePresentation()
     {
+        ResourceList.AddHandler(ContextRequestedEvent, SelectContextResource, RoutingStrategies.Tunnel);
         ArchiveTree.AddHandler(PointerWheelChangedEvent, (_, _) => treeScrollIntent++, RoutingStrategies.Tunnel);
         ArchiveTree.AddHandler(PointerPressedEvent, (_, _) => treeScrollIntent++, RoutingStrategies.Tunnel);
         ArchiveTree.AddHandler(KeyDownEvent, (_, _) => treeScrollIntent++, RoutingStrategies.Tunnel);
@@ -35,6 +37,27 @@ public partial class MainWindow
                 viewModel.Resources.FirstOrDefault(file => file.Key.Hash == key.Hash);
         };
     }
+
+    private void SelectContextResource(object? sender, ContextRequestedEventArgs e)
+    {
+        if (!e.TryGetPosition(ResourceList, out _) || e.Source is not Visual visual) return;
+        var row = visual as ListBoxItem ?? visual.GetVisualAncestors().OfType<ListBoxItem>().FirstOrDefault();
+        ResourceList.SelectedItem = row?.DataContext as WorkspaceResource;
+    }
+
+    private void ResourceMenuOpening(object? sender, CancelEventArgs e) =>
+        e.Cancel = viewModel.IsBusy || ResourceList.SelectedItem is not WorkspaceResource;
+
+    private async void FindCatalogUses(object? sender, RoutedEventArgs e) =>
+        await FindCatalogRelationshipsAsync(DependencyDirection.UsedBy);
+
+    private async void FindCatalogUsing(object? sender, RoutedEventArgs e) =>
+        await FindCatalogRelationshipsAsync(DependencyDirection.Using);
+
+    private Task FindCatalogRelationshipsAsync(DependencyDirection direction) =>
+        ResourceList.SelectedItem is WorkspaceResource resource
+            ? MeasureAssetBrowserAsync("catalog-dependencies", () => viewModel.FindCatalogDependenciesAsync(resource, direction))
+            : Task.CompletedTask;
 
     private IEnumerable<Grid> VisibleArchiveHeaders() =>
         ArchiveTree.GetVisualDescendants().OfType<Grid>()

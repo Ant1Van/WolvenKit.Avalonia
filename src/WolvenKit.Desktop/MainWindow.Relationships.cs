@@ -26,7 +26,7 @@ public partial class MainWindow
             await viewModel.RunRelationshipMaintenanceAsync(async token =>
             {
                 await store.ImportResourceFileAsync(path, ResourcesDecoder(), text => ReportRelationshipProgress(text), token);
-                return "WolvenKit Resources installed and indexed. Build local coverage to confirm current archive relationships. " + store.RecoveryNotice;
+                return "WolvenKit Resources installed and indexed for offline dependency lookup. " + store.RecoveryNotice;
             });
         }
         catch (Exception error) { viewModel.ReportError(error.Message); }

@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using WolvenKit.Application;
 using SQLitePCL;
 
 namespace WolvenKit.Relationships;
@@ -215,6 +216,24 @@ public sealed class RelationshipDatabase : IDisposable
             rows.Add(new(reader.GetString(0), reader.GetString(1), unchecked((ulong)reader.GetInt64(2))));
         }
         return new RelationshipPage(rows, false);
+    });
+
+    internal PublishedRelationshipResult PublishedIncoming(ulong target, CancellationToken token) => Run(token, () =>
+    {
+        // Upstream projects owner hashes before matching them against loaded archives.
+        using var command = Command("""
+            SELECT DISTINCT f.Hash FROM RedFileUse u INDEXED BY IX_RedFileUse_Hash_RedFileId
+            JOIN Files f ON f.Id=u.RedFileId WHERE u.Hash=$hash ORDER BY f.Hash LIMIT $limit;
+            """, ("$hash", unchecked((long)target)), ("$limit", MaxOrigins + 1));
+        using var reader = command.ExecuteReader();
+        var hashes = new List<ulong>();
+        while (reader.Read())
+        {
+            token.ThrowIfCancellationRequested();
+            if (hashes.Count == MaxOrigins) return new PublishedRelationshipResult(hashes, true);
+            hashes.Add(unchecked((ulong)reader.GetInt64(0)));
+        }
+        return new PublishedRelationshipResult(hashes, false);
     });
 
     internal T Run<T>(CancellationToken token, Func<T> operation)

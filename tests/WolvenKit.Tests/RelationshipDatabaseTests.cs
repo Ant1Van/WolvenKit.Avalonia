@@ -252,9 +252,11 @@ public sealed class RelationshipDatabaseTests : IDisposable
         var codec = Environment.GetEnvironmentVariable("WK_TEST_RESOURCES_CODEC")!;
         var source = Environment.GetEnvironmentVariable("WK_TEST_RESOURCES_ZIP")!;
         var store = new RelationshipSnapshotStore(temporary.FullName, new byte[32]);
+        var mesh = new RelationshipArchive("basegame_4_appearance.archive", "Base", null);
         var progress = new List<string>();
         var transport = new ResourcesTransport(source);
         using var client = new HttpClient(transport);
+        Assert.Null(await store.QueryPublishedAsync(mesh, 2671184550619933470UL, DependencyDirection.Using, default));
         await store.InstallResourcesAsync(client, new ResourcesKarkDecoder(codec), progress.Add, default);
         transport.Offline = true;
         var cached = await store.DownloadPublishedAsync(client, default);
@@ -264,6 +266,31 @@ public sealed class RelationshipDatabaseTests : IDisposable
         using var snapshot = Assert.IsAssignableFrom<IRelationshipSnapshot>(await store.OpenAsync(default));
         Assert.Contains(3297851158410536662UL, snapshot.Incoming(
             new RelationshipArchive("basegame_2_mainmenu.archive", "Base", null), 17346902777860759867UL, default)!.Hashes);
+        var outgoing = Assert.IsType<PublishedRelationshipResult>(
+            await store.QueryPublishedAsync(mesh, 2671184550619933470UL, DependencyDirection.UsedBy, default));
+        Assert.Equal([4250160790755555453UL], outgoing.Hashes);
+        Assert.False(outgoing.HasMore);
+        var incoming = (await store.QueryPublishedAsync(mesh, 2671184550619933470UL, DependencyDirection.Using, default))!;
+        Assert.Equal(5, incoming.Hashes.Count);
+        Assert.False(incoming.HasMore);
+        var shared = (await store.QueryPublishedAsync(mesh, 17346902777860759867UL, DependencyDirection.Using, default))!;
+        Assert.Equal(2, shared.Hashes.Count);
+        var hot = (await store.QueryPublishedAsync(mesh, 12170793212650619943UL, DependencyDirection.Using, default))!;
+        Assert.Equal(31_342, hot.Hashes.Count);
+        Assert.False(hot.HasMore);
+        var empty = (await store.QueryPublishedAsync(mesh with { Source = "LegacyMod" }, 2671184550619933470UL, DependencyDirection.UsedBy, default))!;
+        Assert.Empty(empty.Hashes);
+        Assert.False(empty.HasMore);
+
+        var reopened = new RelationshipSnapshotStore(temporary.FullName, new byte[32]);
+        Assert.Equal(outgoing.Hashes, (await reopened.QueryPublishedAsync(mesh, 2671184550619933470UL, DependencyDirection.UsedBy, default))!.Hashes);
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            reopened.QueryPublishedAsync(mesh, 2671184550619933470UL, DependencyDirection.Using, canceled.Token));
+        var wrongKey = new RelationshipSnapshotStore(temporary.FullName, Enumerable.Repeat((byte)1, 32).ToArray());
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            wrongKey.QueryPublishedAsync(mesh, 2671184550619933470UL, DependencyDirection.Using, default));
         Assert.Empty(temporary.GetFiles("*.raw"));
         Assert.Empty(temporary.GetFiles("*.kark"));
         var invalid = Path.Combine(temporary.FullName, "invalid.kark");

@@ -5,6 +5,23 @@ namespace WolvenKit.Relationships;
 
 public sealed partial class RelationshipSnapshotStore
 {
+    public Task<PublishedRelationshipResult?> QueryPublishedAsync(RelationshipArchive source, ulong hash,
+        DependencyDirection direction, CancellationToken token) => Task.Run<PublishedRelationshipResult?>(async () =>
+    {
+        try
+        {
+            using var database = await OpenSlotAsync(Published, token);
+            if (database is null) return null;
+            if (direction == DependencyDirection.Using) return database.PublishedIncoming(hash, token);
+            var outgoing = database.Outgoing(source.Name, source.Source, hash, token);
+            return new(outgoing.Hashes, outgoing.HasMore);
+        }
+        catch (SqliteException error)
+        {
+            throw new InvalidDataException("WolvenKit Resources query failed.", error);
+        }
+    }, token);
+
     private sealed class Reader(RelationshipDatabase? local, RelationshipDatabase? published) : IRelationshipSnapshot
     {
         private readonly Dictionary<ulong, RelationshipPage> localIncoming = new();

@@ -55,7 +55,12 @@ def verify(evidence):
             require("arm64" in output and "x86_64" not in output, "The native codec is not ARM64-only.")
         if command[0] == 'nm':
             symbols = {line.split()[-1] for line in output.splitlines() if line.split()}
-            require(symbols == {"_Kraken_Decompress", "_WK_LiveAllocationBytes", "_WK_LastError"},
+            require(symbols == {
+                "_Kraken_Decompress",
+                "_WK_LiveAllocationBytes",
+                "_WK_LastError",
+                "_WK_ResourcesDecompress",
+            },
                     f"Unexpected codec exports: {sorted(symbols)}")
         lines.append('$ ' + ' '.join(command) + '\n' + output.rstrip())
     lines.append(f'PASS native binary SHA256={sha256(binary)}')

@@ -43,6 +43,7 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
         CancellationToken token) => workspace.GenerateRelationshipsAsync(archiveId, begin, save, progress, token);
 
     private DependencyCoverage? catalogDependencyCoverage;
+    private (WorkspaceResource Source, DependencyDirection Direction)? catalogDependencySearch;
     private ArchiveCoverage? catalogCoverage;
     private bool hasMoreCatalog;
     [ObservableProperty] private ArchiveBrowserScope browserScope = ArchiveBrowserScope.Archive;
@@ -280,6 +281,12 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
     public Task NextPageAsync() => selectedCatalogFolder is { } folder ? PageCachedFolderAsync(folder, 1) : Run(async token =>
     {
         if (!hasMoreCatalog && offset + Resources.Count >= MatchCount) return;
+        if (catalogDependencySearch is { } search)
+        {
+            var start = hasMoreCatalog && Resources.Count < 100 ? offset : offset + 100;
+            await RefreshCatalogDependenciesAsync(search.Source, search.Direction, start, token);
+            return;
+        }
         var continueCold = catalogCoverage?.CanContinue == true && Resources.Count < 100;
         if (Resources.Count == 100) offset += 100;
         await Refresh(token, allowCold: continueCold);
@@ -287,6 +294,11 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
 
     public Task PreviousPageAsync() => selectedCatalogFolder is { } folder ? PageCachedFolderAsync(folder, -1) : Run(async token =>
     {
+        if (catalogDependencySearch is { } search)
+        {
+            await RefreshCatalogDependenciesAsync(search.Source, search.Direction, Math.Max(0, offset - 100), token);
+            return;
+        }
         offset = Math.Max(0, offset - 100);
         await Refresh(token);
     });
@@ -344,6 +356,7 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
     public void ResetArchiveTree() { if (IsBusy) return; InvalidateArchiveFolderView(); ArchiveFolders.Clear(); RebuildArchiveRoots(); }
     private void ClearCatalogResults()
     {
+        catalogDependencySearch = null;
         Resources = [];
         HistoricalCatalogResults = [];
         MatchCount = 0;
@@ -356,6 +369,7 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
 
     private async Task Refresh(CancellationToken token, bool allowCold = false)
     {
+        catalogDependencySearch = null;
         selectedCatalogFolder = null;
         directorySelectionVersion++;
         var scope = BrowserScope;
@@ -439,6 +453,31 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
     });
 
     public Task FindDependenciesAsync(DependencyDirection direction) => LoadDependenciesAsync(direction, 0);
+    public Task FindCatalogDependenciesAsync(WorkspaceResource selection, DependencyDirection direction) =>
+        Run(token => RefreshCatalogDependenciesAsync(selection, direction, 0, token), "Reading dependencies…");
+
+    private async Task RefreshCatalogDependenciesAsync(WorkspaceResource selection, DependencyDirection direction,
+        int start, CancellationToken token)
+    {
+        directorySelectionVersion++;
+        var page = await workspace.BrowseResourceDependenciesAsync(selection, direction, start, token);
+        token.ThrowIfCancellationRequested();
+        selectedCatalogFolder = null;
+        catalogDependencySearch = (selection, direction);
+        offset = start;
+        Resources = page.Entries;
+        HistoricalCatalogResults = page.Historical ?? [];
+        MatchCount = page.MatchCount;
+        catalogDependencyCoverage = page.Dependencies;
+        catalogCoverage = page.Coverage;
+        hasMoreCatalog = page.HasMore;
+        OnPropertyChanged(nameof(NextCatalogLabel));
+        OnPropertyChanged(nameof(CanNextCatalogPage));
+        var coverage = page.Dependencies!;
+        var label = direction == DependencyDirection.Using ? "Used by" : "Uses";
+        Status = $"{label} · {DependencySummary(coverage, page.MatchCount)} · {coverage.Scope}. {coverage.Detail}";
+    }
+
     public Task RetryLiveDependenciesAsync() => LoadDependenciesAsync(dependencyDirection, 0, liveOnly: true);
 
     public Task PageDependenciesAsync(int change)
@@ -495,7 +534,7 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
     {
         DependencyAvailability.NoData => "No dependency data",
         DependencyAvailability.Partial => $"Partial results · {matches} matches so far",
-        _ => matches == 0 ? "No matches" : $"{matches} matches"
+        _ => matches switch { 0 => "No matches", 1 => "1 match", _ => $"{matches} matches" }
     };
 
     public Task FindPropertiesAsync() => Run(async token =>
@@ -713,6 +752,7 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
             Resources = [match];
             MatchCount = 1;
             catalogDependencyCoverage = null;
+            catalogDependencySearch = null;
             Status = $"Found {path} in {match.Archive.Name}.";
             found = true;
         });

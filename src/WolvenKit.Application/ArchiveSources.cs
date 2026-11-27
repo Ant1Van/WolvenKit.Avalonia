@@ -3,7 +3,10 @@ namespace WolvenKit.Application;
 public enum ArchiveSourceKind { Manual, RedMod, LegacyMod, Expansion, Base }
 
 public sealed record ArchiveSource(string Path, string RelativePath, ArchiveSourceKind Kind);
-public sealed record InstallationSources(GameInstallation Installation, IReadOnlyList<ArchiveSource> Archives, IReadOnlyList<string> Warnings);
+public sealed record InstallationSources(GameInstallation Installation, IReadOnlyList<ArchiveSource> Archives, IReadOnlyList<string> Warnings)
+{
+    internal IReadOnlyList<string> RedModLoadOrder { get; init; } = [];
+}
 
 public static class ArchiveSources
 {
@@ -55,8 +58,10 @@ public static class ArchiveSources
         if (baseArchives.Length == 0)
             throw new InvalidDataException("No supported base archives were found in the installation.");
 
-        var redmods = Directories(Path.Combine(root, "mods"), inspection).Order(StringComparer.Ordinal)
-            .SelectMany(path => Archives(Path.Combine(path, "archives"), inspection, recursive: true).OrderDescending(StringComparer.Ordinal));
+        // ArchiveManager keeps the directory enumeration order, and sorts each REDmod folder descending.
+        var redmodFolders = Directories(Path.Combine(root, "mods"), inspection)
+            .Select(path => (Path: path, Archives: Archives(Path.Combine(path, "archives"), inspection, recursive: true)
+                .OrderDescending(StringComparer.Ordinal).ToArray())).ToArray();
         var legacyDirectory = Path.Combine(layout, "mod");
         var legacy = new HashSet<string>(Archives(legacyDirectory, inspection),
             OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
@@ -74,11 +79,14 @@ public static class ArchiveSources
                 else if (warnings.Count < 100) warnings.Add($"Legacy mod archive is missing or inaccessible: {name}.");
             }
         var result = new List<ArchiveSource>();
-        Add(redmods, ArchiveSourceKind.RedMod);
+        Add(redmodFolders.OrderBy(folder => folder.Path, StringComparer.Ordinal).SelectMany(folder => folder.Archives), ArchiveSourceKind.RedMod);
         Add(legacy.Order(StringComparer.Ordinal), ArchiveSourceKind.LegacyMod);
         Add(OrderedGame(Path.Combine(layout, "ep1"), inspection), ArchiveSourceKind.Expansion);
         Add(baseArchives, ArchiveSourceKind.Base);
-        return new(new(root, kind), result, warnings);
+        return new(new(root, kind), result, warnings)
+        {
+            RedModLoadOrder = redmodFolders.SelectMany(folder => folder.Archives).ToArray()
+        };
 
         void Add(IEnumerable<string> paths, ArchiveSourceKind kind)
         {

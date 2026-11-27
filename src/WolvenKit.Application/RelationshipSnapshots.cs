@@ -28,6 +28,7 @@ public sealed record RelationshipArchive(string Name, string Source, string? Ver
 public enum RelationshipEvidence { Historical, Verified, Complete }
 
 public sealed record RelationshipMatches(IReadOnlyList<ulong> Hashes, RelationshipEvidence Evidence);
+public sealed record PublishedRelationshipResult(IReadOnlyList<ulong> Hashes, bool HasMore);
 
 public interface IRelationshipSnapshot : IDisposable
 {
@@ -38,5 +39,7 @@ public interface IRelationshipSnapshot : IDisposable
 public interface IRelationshipSnapshots
 {
     string? Diagnostic => null;
-    Task<IRelationshipSnapshot?> OpenAsync(CancellationToken token);
+    Task<IRelationshipSnapshot?> OpenAsync(CancellationToken token, bool includePublished = true);
+    Task<PublishedRelationshipResult?> QueryPublishedAsync(RelationshipArchive source, ulong hash,
+        DependencyDirection direction, CancellationToken token);
 }

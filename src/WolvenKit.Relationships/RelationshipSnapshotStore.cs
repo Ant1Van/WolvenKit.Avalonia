@@ -185,13 +185,13 @@ public sealed partial class RelationshipSnapshotStore : IRelationshipSnapshots
         finally { writes.Release(); }
     }
 
-    public Task<IRelationshipSnapshot?> OpenAsync(CancellationToken token) => Task.Run(async () =>
+    public Task<IRelationshipSnapshot?> OpenAsync(CancellationToken token, bool includePublished = true) => Task.Run(async () =>
     {
         Diagnostic = null;
         var local = await TryOpenSlotAsync(Local, token);
         try
         {
-            var history = await TryOpenSlotAsync(Published, token);
+            var history = includePublished ? await TryOpenSlotAsync(Published, token) : null;
             return local is null && history is null ? null : (IRelationshipSnapshot)new Reader(local, history);
         }
         catch { local?.Dispose(); throw; }

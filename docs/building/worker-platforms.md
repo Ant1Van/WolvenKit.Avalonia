@@ -16,11 +16,11 @@ See the [acceptance history and cache limits](../architecture/archive-projection
 
 | Platform | Status |
 | --- | --- |
-| macOS ARM64/APFS | Builtin verified Resources ZIP/KARK preparation and persistent, incremental live relationship snapshots implemented and exercised on the real Steam installation, with 69/69 local origins processed and explicit incomplete coverage. Final GUI command profiling passed. Owner GUI acceptance pending. |
+| macOS ARM64/APFS | **A05 Resources Parity ACCEPTED** in the verified scope. The owner confirmed all 8/8 physical GUI scenarios on 27 November 2026. Earlier incremental local coverage validation processed 69/69 Steam archives and recorded incomplete reads. |
 | Windows x64 | Portable SQLite layer, authenticated snapshot storage not enabled, runtime **NOT TESTED**. Production Worker **BLOCKED**. |
 | Linux ARM64/x64 | Portable SQLite layer, authenticated snapshot storage not enabled, runtime **NOT TESTED**. |
 
-[Relationship data, coverage and completion validation](../architecture/relationship-snapshots.md#a05-completion-validation)
+[A05 Resources Parity acceptance and open backlog](../architecture/relationship-snapshots.md#physical-owner-acceptance-of-resources-parity)
 
 ## Worker scheduling (Stage 3)
 
