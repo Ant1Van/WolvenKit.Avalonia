@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Splat;
 using WolvenKit.Presentation;
 using WolvenKit.Projects;
 
@@ -294,10 +295,15 @@ public partial class ProjectExplorerView : UserControl
         try
         {
             var targetFolder = Explorer.DestinationFolder(Explorer.Selection);
+            var settings = Splat.Locator.Current.GetService<WolvenKit.App.Services.ISettingsManager>();
             var vm = new WolvenKit.App.ViewModels.Dialogs.NewFileViewModel(
                 rootPath,
                 workbench.ProjectName,
-                targetFolderRelative: targetFolder);
+                authorName: settings?.ModderName,
+                targetFolderRelative: targetFolder)
+            {
+                UseAuthorNameAsSubfolder = settings?.UseAuthorNameAsSubfolder == true
+            };
             var dialog = new NewFileDialog(vm);
             await dialog.ShowDialog(Owner);
             if (dialog.CreatedFilePath is { } createdPath)

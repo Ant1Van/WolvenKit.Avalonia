@@ -55,6 +55,35 @@ public partial class MainWindow
         {
             AddHandler(KeyUpEvent, (_, e) => modifiers.OnKeystateChanged(e), RoutingStrategies.Tunnel);
         }
+
+        if (Splat.Locator.Current.GetService<WolvenKit.App.ViewModels.Tools.TweakBrowserViewModel>() is { } tweakVm)
+        {
+            TweakBrowserHost.Connect(
+                tweakVm,
+                () => viewModel.InstallationRoot,
+                () => viewModel.ProjectRootPath,
+                viewModel.ReportStatus,
+                viewModel.ReportError,
+                () => viewModel.ProjectExplorer.Refresh());
+        }
+        if (Splat.Locator.Current.GetService<WolvenKit.App.ViewModels.Tools.LocKeyBrowserViewModel>() is { } locKeyVm)
+        {
+            LocKeyBrowserHost.Connect(locKeyVm, viewModel.ReportStatus);
+        }
+        if (Splat.Locator.Current.GetService<WolvenKit.App.ViewModels.Tools.LogViewModel>() is { } logVm)
+        {
+            LogToolHost.Connect(logVm);
+        }
+    }
+
+    private async void OpenSettings(object? sender, RoutedEventArgs e)
+    {
+        if (readerSettings is null) return;
+        var locKeyService = Splat.Locator.Current.GetService<WolvenKit.Common.Services.ILocKeyService>();
+        if (locKeyService is null) return;
+        var dialog = new SettingsDialog(readerSettings, locKeyService);
+        await dialog.ShowDialog(this);
+        viewModel.ReportStatus("Settings saved.");
     }
 
     private async Task OpenProjectFileAsync(string fullPath)

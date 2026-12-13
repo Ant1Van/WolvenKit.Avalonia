@@ -131,8 +131,14 @@ public partial class SettingsManager : ObservableObject, ISettingsManager
             return;
         }
 
+        var path = GetConfigurationPath();
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            Directory.CreateDirectory(dir);
+        }
         var json = JsonSerializer.Serialize(new SettingsDto(this), s_options);
-        File.WriteAllText(GetConfigurationPath(), json);
+        File.WriteAllText(path, json);
         // _loggerService.Info("Settings saved.");
     }
 

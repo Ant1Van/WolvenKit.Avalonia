@@ -53,24 +53,30 @@ The source revisions currently used for development are pinned and documented in
 - Python 3.11+ and Git
 - On ARM64 (macOS / Linux): C++ compiler (Apple Clang or GCC), CMake 3.20+, Ninja (for building `libwkcodec`)
 
-### 2. Sibling source layout
+### 2. Bootstrap pinned sibling sources (one command)
 
-Place this repository alongside the pinned upstream and Kraken checkouts:
+WolvenKit Avalonia builds against read-only sibling checkouts of upstream `WolvenKit/WolvenKit` (and `WolvenKit/kraken` + `SIMDe` on ARM64). From inside `WolvenKit.Avalonia/`, run:
+
+```sh
+python3 scripts/bootstrap.py
+```
+
+This automatically creates the sibling layout next to `WolvenKit.Avalonia/`:
 
 ```text
 workspace/
 ├── WolvenKit.Avalonia/       # This repository
 ├── upstream/                 # WolvenKit/WolvenKit at 8597a211b1d19d25a667489185843fffccd26322
-└── native-audit/
+└── native-audit/             # ARM64 only (skipped on x64 unless --with-native is passed)
     └── candidate-A/          # WolvenKit/kraken at f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1
         └── simde/            # Pinned SIMDe submodule
 ```
 
-Exact clone commands and verification steps are in [Build on macOS ARM64](docs/building/macos-arm64.md).
+To verify your existing checkouts without modifying anything, run `python3 scripts/bootstrap.py --check`.
 
 ### 3. Build and run on Linux / Windows (directly with `dotnet`)
 
-Once `upstream/` is checked out at `8597a211b1d19d25a667489185843fffccd26322` next to `WolvenKit.Avalonia/`:
+After running `python3 scripts/bootstrap.py`:
 
 ```sh
 # 1. Build upstream WolvenKit.Core and WolvenKit.RED4 once
@@ -81,7 +87,9 @@ dotnet run --project src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release \
   -p:WolvenKitBinaryRoot="$PWD/../upstream"
 ```
 
-On **Linux ARM64**, also build `libwkcodec.so` from `native/` (requires `native-audit/candidate-A` with SIMDe) and place it next to `WolvenKit.Desktop`:
+On **Windows PowerShell**, use `-p:WolvenKitBinaryRoot="$((Resolve-Path ..\upstream).Path)"`.
+
+On **Linux ARM64**, also build `libwkcodec.so` from `native/` and copy it next to `WolvenKit.Desktop`:
 
 ```sh
 cmake -S native -B artifacts/build/native -G Ninja -DCMAKE_BUILD_TYPE=Release

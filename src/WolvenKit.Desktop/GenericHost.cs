@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Serilog;
 using Splat;
 using Splat.Microsoft.Extensions.DependencyInjection;
 using WolvenKit.App;
@@ -9,6 +10,7 @@ using WolvenKit.App.Factories;
 using WolvenKit.App.Helpers;
 using WolvenKit.App.Models.ProjectManagement;
 using WolvenKit.App.ViewModels.Shell;
+using WolvenKit.App.ViewModels.Tools;
 using WolvenKit.App.Services;
 using WolvenKit.Common;
 using WolvenKit.Common.Services;
@@ -36,6 +38,12 @@ public static class GenericHost
         .ConfigureServices((context, services) =>
         {
             // Reader and project registrations from the pinned desktop GenericHost.
+            var logSink = new AppLogSink();
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Debug()
+                .WriteTo.Sink(logSink)
+                .CreateLogger();
+            services.AddSingleton(logSink);
             services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
             services.AddSingleton<ISettingsManager>(_ => SettingsManager.Load());
             services.AddSingleton<IHashService, HashServiceExt>();
@@ -53,13 +61,16 @@ public static class GenericHost
             services.AddTransient<IArchiveManagerLoader, ArchiveManagerLoader>();
             services.AddOptions<Globals>().Bind(context.Configuration.GetSection("Globals"));
             services.AddSingleton<ITweakDBService, TweakDBService>();
-            services.AddTransient<ILocKeyService, LocKeyServiceExt>();
+            services.AddSingleton<ILocKeyService, LocKeyServiceExt>();
             services.AddSingleton<IModifierViewStateService, ModifierViewStateService>();
             services.AddSingleton<Cr2WTools>();
             services.AddTransient<IDocumentTabViewmodelFactory, DocumentTabViewmodelFactory>();
             services.AddTransient<IChunkViewmodelFactory, ChunkViewmodelFactory>();
             services.AddTransient<IDocumentViewmodelFactory, DocumentViewmodelFactory>();
             services.AddSingleton<AppViewModel>();
+            services.AddSingleton<LogViewModel>();
+            services.AddSingleton<LocKeyBrowserViewModel>();
+            services.AddSingleton<TweakBrowserViewModel>();
             services.AddSingleton(provider => ProjectStore.CreateDefault(AppContext.BaseDirectory,
                 provider.GetRequiredService<IProjectManager>(), provider.GetRequiredService<IArchiveManager>()));
             services.AddSingleton(provider => new MainWindow(args.FirstOrDefault(

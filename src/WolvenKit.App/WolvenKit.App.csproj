@@ -28,6 +28,8 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/FileSystemArchive.cs" Link="Models/FileSystemArchive.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/LaunchProfile.cs" Link="Models/LaunchProfile.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/SaveGame.cs" Link="Models/SaveGame.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/TweakXL.cs" Link="Models/TweakXL.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ToolViewModel.cs" Link="ViewModels/Tools/ToolViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ProjectManagement/CP77Mod.cs" Link="Models/ProjectManagement/CP77Mod.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ProjectManagement/*RecentlyUsedItem*.cs" Link="Models/ProjectManagement/%(Filename)%(Extension)" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/ArchiveManagerLoader.cs" Link="Services/ArchiveManagerLoader.cs" />

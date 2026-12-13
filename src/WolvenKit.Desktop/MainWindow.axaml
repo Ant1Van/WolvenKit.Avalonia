@@ -24,6 +24,7 @@
       <MenuItem Header="Import Resources ZIP, KARK or database" Click="ImportRelationships" />
      </MenuItem>
     </Menu>
+    <Button Click="OpenSettings" IsEnabled="{Binding CanOperate}" Content="Settings…" />
    </StackPanel>
    <TextBlock Grid.Column="5" Classes="secondary" VerticalAlignment="Center" Text="{Binding CatalogIndexStatus}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CatalogIndexStatus}" MaxWidth="300" />
   </Grid>
@@ -130,6 +131,15 @@
        <desktop:ProjectExplorerView x:Name="ProjectExplorerHost" />
       </Border>
      </Grid>
+    </TabItem>
+    <TabItem Header="Tweak Browser">
+     <desktop:TweakBrowserView x:Name="TweakBrowserHost" />
+    </TabItem>
+    <TabItem Header="LocKey Browser">
+     <desktop:LocKeyBrowserView x:Name="LocKeyBrowserHost" />
+    </TabItem>
+    <TabItem Header="Log">
+     <desktop:LogToolView x:Name="LogToolHost" />
     </TabItem>
    </TabControl>
    <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="#3B3E45" />
