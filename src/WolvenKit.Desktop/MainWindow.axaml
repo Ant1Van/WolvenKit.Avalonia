@@ -132,6 +132,12 @@
       </Border>
      </Grid>
     </TabItem>
+    <TabItem Header="Export Tool">
+     <desktop:ImportExportToolView x:Name="ExportToolHost" />
+    </TabItem>
+    <TabItem Header="Import Tool">
+     <desktop:ImportExportToolView x:Name="ImportToolHost" />
+    </TabItem>
     <TabItem Header="Tweak Browser">
      <desktop:TweakBrowserView x:Name="TweakBrowserHost" />
     </TabItem>

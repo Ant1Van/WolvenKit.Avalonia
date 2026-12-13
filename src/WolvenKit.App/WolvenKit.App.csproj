@@ -30,6 +30,13 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/SaveGame.cs" Link="Models/SaveGame.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/TweakXL.cs" Link="Models/TweakXL.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ToolViewModel.cs" Link="ViewModels/Tools/ToolViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/FloatingPaneViewModel.cs" Link="ViewModels/FloatingPaneViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Converters/JsonArchiveConverter.cs" Link="Converters/JsonArchiveConverter.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Converters/JsonFileEntryConverter.cs" Link="Converters/JsonFileEntryConverter.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ImportExportItemViewModel.cs" Link="ViewModels/Tools/ImportExportItemViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ExportableItemViewModel.cs" Link="ViewModels/Tools/ExportableItemViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Exporters/AbstractImportExportViewModel.cs" Link="ViewModels/Exporters/AbstractImportExportViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Exporters/CallbackArguments.cs" Link="ViewModels/Exporters/CallbackArguments.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ProjectManagement/CP77Mod.cs" Link="Models/ProjectManagement/CP77Mod.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ProjectManagement/*RecentlyUsedItem*.cs" Link="Models/ProjectManagement/%(Filename)%(Extension)" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/ArchiveManagerLoader.cs" Link="Services/ArchiveManagerLoader.cs" />

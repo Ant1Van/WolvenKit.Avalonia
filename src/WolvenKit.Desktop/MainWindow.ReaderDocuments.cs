@@ -74,6 +74,14 @@ public partial class MainWindow
         {
             LogToolHost.Connect(logVm);
         }
+        if (Splat.Locator.Current.GetService<WolvenKit.App.ViewModels.Exporters.ExportViewModel>() is { } exportVm)
+        {
+            ExportToolHost.Connect(exportVm, viewModel.ReportStatus, viewModel.ReportError, () => viewModel.ProjectExplorer.Refresh());
+        }
+        if (Splat.Locator.Current.GetService<WolvenKit.App.ViewModels.Importers.ImportViewModel>() is { } importVm)
+        {
+            ImportToolHost.Connect(importVm, viewModel.ReportStatus, viewModel.ReportError, () => viewModel.ProjectExplorer.Refresh());
+        }
     }
 
     private async void OpenSettings(object? sender, RoutedEventArgs e)

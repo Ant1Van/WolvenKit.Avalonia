@@ -31,6 +31,7 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Tools/ProcessUtil.cs" Link="Common/ProcessUtil.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/IArchiveManager.cs" Link="Common/IArchiveManager.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/IModTools.cs" Link="Common/IModTools.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/ISelectableViewModel.cs" Link="Common/ISelectableViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/Arguments/*.cs" Link="Common/Arguments/%(Filename)%(Extension)" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/RedRelativePath.cs" Link="Common/RedRelativePath.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/SAsciiString.cs" Link="Common/SAsciiString.cs" />

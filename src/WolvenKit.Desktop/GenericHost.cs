@@ -9,6 +9,8 @@ using WolvenKit.App;
 using WolvenKit.App.Factories;
 using WolvenKit.App.Helpers;
 using WolvenKit.App.Models.ProjectManagement;
+using WolvenKit.App.ViewModels.Exporters;
+using WolvenKit.App.ViewModels.Importers;
 using WolvenKit.App.ViewModels.Shell;
 using WolvenKit.App.ViewModels.Tools;
 using WolvenKit.App.Services;
@@ -66,6 +68,7 @@ public static class GenericHost
             services.AddSingleton<ILocKeyService, LocKeyServiceExt>();
             services.AddSingleton<IModifierViewStateService, ModifierViewStateService>();
             services.AddSingleton<IModTools, ModTools>();
+            services.AddSingleton<ImportExportHelper>();
             services.AddSingleton<Cr2WTools>();
             services.AddTransient<IDocumentTabViewmodelFactory, DocumentTabViewmodelFactory>();
             services.AddTransient<IChunkViewmodelFactory, ChunkViewmodelFactory>();
@@ -74,6 +77,8 @@ public static class GenericHost
             services.AddSingleton<LogViewModel>();
             services.AddSingleton<LocKeyBrowserViewModel>();
             services.AddSingleton<TweakBrowserViewModel>();
+            services.AddSingleton<ExportViewModel>();
+            services.AddSingleton<ImportViewModel>();
             services.AddSingleton(provider => ProjectStore.CreateDefault(AppContext.BaseDirectory,
                 provider.GetRequiredService<IProjectManager>(), provider.GetRequiredService<IArchiveManager>()));
             services.AddSingleton(provider => new MainWindow(args.FirstOrDefault(
