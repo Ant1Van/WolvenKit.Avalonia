@@ -1,3 +1,4 @@
+using WolvenKit.Common.Services;
 // WolvenKit c6065b22f70cb0a53913f5440d112ab1b7dd00a4, WolvenKit.Common/Services/HashService.cs.
 // Adaptation: use the same packaged depot lookup for catalogs, and load the other pools on demand.
 using System;
@@ -18,7 +19,7 @@ using WolvenKit.Core.Unmanaged;
 using WolvenKit.RED4.Types;
 using WolvenKit.RED4.Types.Pools;
 
-namespace WolvenKit.Common.Services
+namespace WolvenKit.Adapters
 {
     public class HashService : IHashService
     {

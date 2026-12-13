@@ -1,18 +1,14 @@
 # A05 relationship snapshots
 
-The [upstream audit](a05-sqlite-upstream-audit.md) records provenance, source
-contracts and physical schema. Avalonia keeps the same three relationship tables
-and the existing Asset Browser, Inspector, ArchiveWorkspace, CatalogIndex and
-Worker. SQLite lives in WolvenKit.Relationships. The archive Worker carries no
-SQLite package.
+The [upstream audit](a05-sqlite-upstream-audit.md) records provenance, source contracts and the physical schema. The [in-process Reader](reader-in-process.md) keeps the three relationship tables, product identity, HMAC, recovery and local snapshots. Published result hashes resolve through the original archive source cache. Live lookup and snapshot generation read RED4 imports in the Desktop process. The descriptions of Worker fallback below record the earlier accepted A05 implementation and its regression fixtures.
 
 ```mermaid
 flowchart LR
-  UI["Asset Browser / Inspector"] --> A["ArchiveWorkspace A05"]
+  UI["Asset Browser / CR2W document"] --> A["A05 relationship commands"]
   A --> S["Authenticated SQLite snapshot"]
-  A --> W["Existing single-archive Worker"]
-  S --> M["Origin-aware mapping through CatalogIndex"]
-  W --> M
+  A --> R["In-process RED4 imports"]
+  S --> M["Original archive source cache"]
+  R --> M
   M --> UI
 ```
 
@@ -523,7 +519,7 @@ bundle verifier passed. The separate standard regression suite recorded
 #### Open backlog
 
 - **Windows and Linux runtime validation.** A05 runtime remains **NOT TESTED**
-  on both platforms. [Platform matrix](../building/worker-platforms.md#a05-relationship-data)
+  on both platforms. [Platform matrix](worker-architecture-history.md)
 - **Reload Mods parity.** Pinned WPF uses DynamicData cache slots again after
   removing and re-adding mods. The slot order can change which archive wins a
   duplicate hash. Avalonia uses its fresh-load order.
@@ -596,7 +592,7 @@ adapters must establish authenticated storage and file identity independently.
 - [Desktop commands](../../src/WolvenKit.Desktop/MainWindow.Relationships.cs)
   bind download, local import, rebuild/update, retry and recovery to the existing UI.
 - [Database regressions](../../tests/WolvenKit.Tests/RelationshipDatabaseTests.cs)
-  and [Worker integration regressions](../../tests/WolvenKit.Tests/WorkerIntegrationTests.cs)
+  and `Worker integration regressions` (removed historical file)
   exercise the same production services.
 
 

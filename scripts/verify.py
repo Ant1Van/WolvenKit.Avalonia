@@ -21,8 +21,8 @@ def require(condition, message):
 
 def verify(evidence):
     lines = []
-    forbidden = ('sharpdx', 'directxtex', 'helixtoolkit', 'naudio', 'clearscript', 'syncfusion', 'wolvenkit.common', 'wolvenkit.modkit', 'wolvenkit.app/', 'avalonia.win32', 'avalonia.x11', 'presentationframework', 'windowsdesktop', 'nativeassets.win32')
-    for directory in [ROOT / 'artifacts/phase2/macos-arm64/app', ROOT / 'artifacts/worker']:
+    forbidden = ('sharpdx', 'directxtex', 'helixtoolkit', 'naudio', 'clearscript', 'syncfusion', 'avalonia.win32', 'avalonia.x11', 'presentationframework', 'windowsdesktop', 'nativeassets.win32')
+    for directory in [ROOT / 'artifacts/phase2/macos-arm64/app']:
         packages = set()
         for path in directory.glob('*.deps.json'):
             packages.update(json.loads(path.read_text())['libraries'])
@@ -40,15 +40,19 @@ def verify(evidence):
     lines.append('PASS final app contains no Windows/Linux runtime assets')
     binary = ROOT / 'artifacts/build/native/libwkcodec.dylib'
     staged = ROOT / 'artifacts/phase2/macos-arm64/WolvenKit.app/Contents/MacOS'
-    for copy in [ROOT / 'artifacts/worker/native/osx-arm64/libwkcodec.dylib', staged / 'worker/native/osx-arm64/libwkcodec.dylib']:
+    codec_path = 'native/osx-arm64/libwkcodec.dylib'
+    for copy in [app / codec_path, staged / codec_path]:
         require(sha256(copy) == sha256(binary), 'Staged codec differs from the tested binary')
     require(sha256(staged / "WolvenKit.Desktop") == sha256(app / "WolvenKit.Desktop"), "The staged apphost differs from the build.")
     require(sha256(staged / "WolvenKit.Desktop.dll") == sha256(app / "WolvenKit.Desktop.dll"),
             "The staged Desktop assembly differs from the build.")
-    require(sha256(staged / "worker/WolvenKit.Worker.dll") == sha256(ROOT / "artifacts/worker/WolvenKit.Worker.dll"),
-            "The staged Worker assembly differs from the build.")
+    for deployment in (app, staged):
+        require(not (deployment / "worker").exists()
+                and not (deployment / "wk-macos-supervisor").exists()
+                and not (deployment / "WolvenKit.Sandbox.dll").exists(),
+                "Reader Worker or sandbox components are present in the Desktop deployment.")
     require('exec "$here/WolvenKit.Desktop"' in (staged / "WolvenKit").read_text(), "The launcher does not invoke the staged apphost.")
-    lines.append('PASS app bundle contains the tested host, desktop, worker and codec bytes')
+    lines.append('PASS app bundle contains the tested host, Desktop and codec bytes')
     for command in [['file', str(binary)], ['lipo', '-archs', str(binary)], ['nm', '-gU', str(binary)], ['otool', '-L', str(binary)]]:
         output = subprocess.check_output(command, text=True)
         if command[0] in ('file', 'lipo'):
@@ -56,6 +60,7 @@ def verify(evidence):
         if command[0] == 'nm':
             symbols = {line.split()[-1] for line in output.splitlines() if line.split()}
             require(symbols == {
+                "_Kraken_Compress",
                 "_Kraken_Decompress",
                 "_WK_LiveAllocationBytes",
                 "_WK_LastError",

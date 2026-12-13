@@ -54,7 +54,7 @@ registration, active installation, or a cross-archive precedence result.
 
 See [archive acquisition and validation](../../src/WolvenKit.Application/ArchiveWorkspace.Catalog.cs),
 [document and scope resolution](../../src/WolvenKit.Application/ArchiveWorkspace.cs)
-and [Worker protocol](overview.md#7-worker-process-and-ipc).
+and [Worker protocol](worker-architecture-history.md#7-worker-process-and-ipc).
 
 ## Snapshot format and security
 
@@ -114,7 +114,7 @@ a missing or damaged snapshot is rebuilt the next time it is needed.
 
 ## Source version and platforms
 
-See the [platform validation matrix](../building/worker-platforms.md#asset-browser-disk-cache-stage-1).
+See the [platform validation matrix](worker-architecture-history.md).
 
 - **macOS ARM64/APFS.** Hold a no-follow handle to a regular source file; check the
   file-system type, compare device, inode, length, mtime and ctime from fstat with the
@@ -163,7 +163,7 @@ so the cold scan difference is not attributable to Stage 1. No equivalent upstre
 measurement exists. [Stage 2](hash-service-performance.md#stage-2-implementation-and-validation)
 reduces A05 initialization and binds the changed embedded implementation through
 the existing deployment fingerprint. Stage 2 is accepted in the verified macOS ARM64/APFS scope. Stage 3
-[foreground/background scheduling](worker-scheduling.md#stage-3-scheduling-contract) is accepted for Checkpoints 1–3 on macOS ARM64/APFS.
+[foreground/background scheduling](worker-architecture-history.md) is accepted for Checkpoints 1–3 on macOS ARM64/APFS.
 
 To reproduce, [build the macOS bundle](../building/macos-arm64.md) and use the production
 launcher. In a terminal, from the repository root:
@@ -199,7 +199,7 @@ allocations. Log lines contain no key bytes. For byte-accurate IPC instrumentati
 stdout bytes including the four-byte prefix using a wrapper around the regular sandbox
 session stream. Count just catalogization bytes before opening a document. Sample
 Desktop and descendant process RSS with `ps`; keep both phase windows separate.
-The [existing Worker integration tests](../../tests/WolvenKit.Tests/WorkerIntegrationTests.cs)
+The `existing Worker integration tests` (removed historical file)
 show how to wrap the production sandbox stream for measurement.
 
 For manual acceptance, on warm startup open Herrera meshes and rig folders; try Game,

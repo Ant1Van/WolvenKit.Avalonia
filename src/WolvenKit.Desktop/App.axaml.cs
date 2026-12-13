@@ -1,14 +1,60 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Microsoft.Extensions.DependencyInjection;
+using Splat.Microsoft.Extensions.DependencyInjection;
+using System.Runtime.InteropServices;
+using WolvenKit.App.Services;
+using WolvenKit.Codec;
+using WolvenKit.Common.Services;
+using WolvenKit.Core.Compression;
 namespace WolvenKit.Desktop;
 
-public partial class App : Avalonia.Application
+public partial class App(IServiceProvider services) : Avalonia.Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime) lifetime.MainWindow = new MainWindow(lifetime.Args?.FirstOrDefault(a => a.EndsWith(".archive", StringComparison.OrdinalIgnoreCase)));
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
+        {
+            services.UseMicrosoftDependencyResolver();
+            InitializeReaderCodec();
+            lifetime.MainWindow = services.GetRequiredService<MainWindow>();
+            if (services.GetRequiredService<IHashService>() is HashServiceExt hashService)
+                hashService.LoadGlobalCache();
+            StartDeferredServiceLoad();
+        }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void InitializeReaderCodec()
+    {
+        if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 &&
+            (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux()))
+            NativeCodecBackendFactory.CreateCurrent().EnsureInstalled();
+
+        var settings = services.GetRequiredService<ISettingsManager>();
+        if (settings.IsHealthy() && !Oodle.Load(settings.GetRED4OodleDll()))
+            throw new InvalidOperationException("Failed to load the Oodle library.");
+    }
+
+    private void StartDeferredServiceLoad()
+    {
+        var cruidService = services.GetRequiredService<CRUIDService>();
+        var hashService = services.GetRequiredService<IHashService>();
+        var thread = new Thread(() =>
+        {
+            cruidService.Load();
+            hashService.Load();
+            if (Environment.GetEnvironmentVariable("WK_ASSET_BROWSER_PROFILE") == "1")
+                Console.Error.WriteLine("WolvenKit.DeferredServiceLoad complete");
+        })
+        {
+            Name = "WolvenKit.DeferredServiceLoad",
+            Priority = ThreadPriority.BelowNormal,
+            IsBackground = true
+        };
+
+        thread.Start();
     }
 }

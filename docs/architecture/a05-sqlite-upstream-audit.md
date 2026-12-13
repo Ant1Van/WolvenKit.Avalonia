@@ -778,8 +778,8 @@ one. WPF binaries and the public data release have independent version clocks.
 [aval-workspace]: ../../src/WolvenKit.Application/ArchiveWorkspace.cs#L196
 [native-boundary]: ../../native/boundary.cpp#L23
 [codec-audit]: ../../../KRAKEN_ARM64_VALIDATION.md
-[stage3]: worker-scheduling.md#stage-3-validation-record
-[platforms]: ../building/worker-platforms.md#worker-scheduling-stage-3
+[stage3]: worker-architecture-history.md#stage-3-validation-record
+[platforms]: ../building/worker-architecture-history.md#worker-scheduling-stage-3
 
 [common-project]: https://github.com/WolvenKit/WolvenKit/blob/c6065b22f70cb0a53913f5440d112ab1b7dd00a4/WolvenKit.Common/WolvenKit.Common.csproj#L86-L96
 [app-project]: https://github.com/WolvenKit/WolvenKit/blob/c6065b22f70cb0a53913f5440d112ab1b7dd00a4/WolvenKit.App/WolvenKit.App.csproj#L67-L80

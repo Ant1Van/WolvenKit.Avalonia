@@ -1,0 +1,71 @@
+using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Splat;
+using Splat.Microsoft.Extensions.DependencyInjection;
+using WolvenKit.App;
+using WolvenKit.App.Factories;
+using WolvenKit.App.Helpers;
+using WolvenKit.App.Models.ProjectManagement;
+using WolvenKit.App.ViewModels.Shell;
+using WolvenKit.App.Services;
+using WolvenKit.Common;
+using WolvenKit.Common.Services;
+using WolvenKit.Core.Interfaces;
+using WolvenKit.Core.Services;
+using WolvenKit.RED4.CR2W;
+using WolvenKit.Projects;
+
+namespace WolvenKit.Desktop;
+
+public static class GenericHost
+{
+    public static IHostBuilder CreateHostBuilder(string[] args) => Host
+        .CreateDefaultBuilder(args)
+        .ConfigureAppConfiguration((_, configuration) =>
+        {
+            configuration.SetBasePath(AppContext.BaseDirectory);
+            configuration.AddJsonFile("appsettings.json", optional: true);
+        })
+        .ConfigureServices(services =>
+        {
+            services.UseMicrosoftDependencyResolver();
+            Locator.CurrentMutable.InitializeSplat();
+        })
+        .ConfigureServices((context, services) =>
+        {
+            // Reader and project registrations from the pinned desktop GenericHost.
+            services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
+            services.AddSingleton<ISettingsManager>(_ => SettingsManager.Load());
+            services.AddSingleton<IHashService, HashServiceExt>();
+            services.AddSingleton(_ => new CRUIDService(false));
+            services.AddSingleton<ILoggerService, SerilogWrapper>();
+            services.AddSingleton<IHookService, AppHookService>();
+            services.AddTransient<INotificationService, NotificationService>();
+            services.AddSingleton<IProgressService<double>, ProgressService<double>>();
+            services.AddTransient<Red4ParserService>();
+            services.AddSingleton<IAppArchiveManager, AppArchiveManager>();
+            services.AddSingleton<IArchiveManager>(provider => provider.GetRequiredService<IAppArchiveManager>());
+            services.AddSingleton<IRecentlyUsedItemsService, RecentlyUsedItemsService>();
+            services.AddSingleton<IProjectManager, ProjectManager>();
+            services.AddSingleton<IProjectEvents, ProjectEvents>();
+            services.AddTransient<IArchiveManagerLoader, ArchiveManagerLoader>();
+            services.AddOptions<Globals>().Bind(context.Configuration.GetSection("Globals"));
+            services.AddSingleton<ITweakDBService, TweakDBService>();
+            services.AddTransient<ILocKeyService, LocKeyServiceExt>();
+            services.AddSingleton<IModifierViewStateService, ModifierViewStateService>();
+            services.AddSingleton<Cr2WTools>();
+            services.AddTransient<IDocumentTabViewmodelFactory, DocumentTabViewmodelFactory>();
+            services.AddTransient<IChunkViewmodelFactory, ChunkViewmodelFactory>();
+            services.AddTransient<IDocumentViewmodelFactory, DocumentViewmodelFactory>();
+            services.AddSingleton<AppViewModel>();
+            services.AddSingleton(provider => ProjectStore.CreateDefault(AppContext.BaseDirectory,
+                provider.GetRequiredService<IProjectManager>(), provider.GetRequiredService<IArchiveManager>()));
+            services.AddSingleton(provider => new MainWindow(args.FirstOrDefault(
+                argument => argument.EndsWith(".archive", StringComparison.OrdinalIgnoreCase)),
+                provider.GetRequiredService<ProjectStore>(), provider.GetRequiredService<AppViewModel>(),
+                provider.GetRequiredService<IArchiveManager>(), provider.GetRequiredService<IModifierViewStateService>(),
+                provider.GetRequiredService<ISettingsManager>(), provider.GetRequiredService<IArchiveManagerLoader>()));
+        });
+}

@@ -484,6 +484,42 @@ internal sealed partial class WindowsWorkspaceFileSystem : IDisposable
     private static extern bool GetBasic(SafeFileHandle handle, int infoClass, out BasicInfo info, uint size);
     [DllImport("kernel32.dll", EntryPoint = "GetFileType", SetLastError = true)]
     private static extern uint FileType(SafeFileHandle handle);
+    internal string Trash(string source, ProjectFileSystem.Snapshot expected, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ValidateRoot();
+        var actual = Capture(source, token, external: false);
+        if (actual != expected)
+            throw new WorkspaceConflictException("The source changed. Preview moving it to Recycle Bin again.");
+        var fullPath = Path.Combine(RootPath, source.Replace('/', Path.DirectorySeparatorChar));
+        var op = new ShFileOpStruct
+        {
+            Func = 3, // FO_DELETE
+            From = fullPath + "\0\0",
+            Flags = 0x0040 | 0x0010 | 0x0004 | 0x0400 // FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI
+        };
+        var result = SHFileOperation(ref op);
+        if (result != 0 || op.AnyOperationsAborted)
+            throw new IOException($"Could not move '{source}' to the Windows Recycle Bin (Shell error {result}).");
+        return "Recycle Bin";
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct ShFileOpStruct
+    {
+        internal nint Hwnd;
+        internal uint Func;
+        [MarshalAs(UnmanagedType.LPWStr)] internal string From;
+        [MarshalAs(UnmanagedType.LPWStr)] internal string? To;
+        internal ushort Flags;
+        [MarshalAs(UnmanagedType.Bool)] internal bool AnyOperationsAborted;
+        internal nint NameMappings;
+        [MarshalAs(UnmanagedType.LPWStr)] internal string? ProgressTitle;
+    }
+
+    [DllImport("shell32.dll", EntryPoint = "SHFileOperationW", CharSet = CharSet.Unicode)]
+    private static extern int SHFileOperation(ref ShFileOpStruct fileOp);
+
     [DllImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern uint FinalPath(SafeFileHandle handle, StringBuilder path, uint size, uint flags);
 }

@@ -3,7 +3,7 @@
 **Status — ACCEPTED on macOS ARM64/APFS in the verified implementation scope.**
 The dictionary split and A05 boundary are implemented. Inspector retains full
 preparation. Stage 1 remains accepted in its verified scope. The read-only image
-remains an experiment. [Stage 3 scheduling](worker-scheduling.md#stage-3-scheduling-contract) is accepted for Checkpoints 1–3 on macOS ARM64/APFS.
+remains an experiment. [Stage 3 scheduling](worker-architecture-history.md) is accepted for Checkpoints 1–3 on macOS ARM64/APFS.
 [Stage 1 acceptance](archive-projections.md#stage-1-acceptance-history) ·
 [Previous Worker investigation](../../../agent-workspace/reports/ASSET_BROWSER_WORKER_PERFORMANCE_UPSTREAM_ANALYSIS.md)
 
@@ -31,7 +31,7 @@ caches is outside Stage 2.
 | A05 reverse index and imports | Both call OpenForDocument. The reverse index starts its existing four-second scan budget after preparation. The emitted data contains ResourcePath hashes and import labels. Operand hashing uses the existing path sanitizer and does not load the full dictionary. Reader and recovery paths still need a dependency check before changing this boundary. |
 | Worker lifetime | A live Worker reuses dictionaries for its archive. Switching the archive starts a fresh Worker with the existing one-file grant. |
 
-[IPC dispatch](../../src/WolvenKit.Worker/Program.cs#L25) ·
+`IPC dispatch` (removed historical file) ·
 [Catalogue and type probe](../../src/WolvenKit.Adapters/ArchiveSession.cs#L76) ·
 [Inspector preparation](../../src/WolvenKit.Adapters/ArchiveSession.cs#L163) ·
 [Dependency imports](../../src/WolvenKit.Adapters/ArchiveSession.cs#L219) ·
@@ -159,7 +159,7 @@ evaluation after the load-boundary work, with a separate adoption decision.
    IPC limits, one-file grants, A03 sessions and existing platform behavior.
    Stage 3 scheduling requires its own review after Stage 2 verification.
 
-[Deployment fingerprint](../../src/WolvenKit.Desktop/MainWindow.ArchiveProjection.cs#L15) ·
+`Deployment fingerprint` (removed historical file) ·
 [Staged build](../../scripts/build.py#L59) ·
 [macOS Worker deployment permissions](../../src/WolvenKit.Sandbox/Mac/MacWorkerSandboxLauncher.cs#L94)
 
@@ -245,14 +245,14 @@ Stage 3 scheduling, or changes to A06/A07/A08.
   Move preparation before the existing four-second timer and preserve the byte and
   edge budgets. Assert zero NodeRef/TweakDB initializations only on the paths shown
   independent of them. Keep the production fallback for unverified parser paths.
-- [ ] In [WorkerIntegrationTests.cs](../../tests/WolvenKit.Tests/WorkerIntegrationTests.cs#L129),
+- [ ] In `WorkerIntegrationTests.cs` (removed historical file),
   extend the focused real fixture or add one companion check for both query directions,
   labels, partial outcomes and cancellation followed by a successful query. Measure
   cold and warm user-request latency independently of the internal scan timer.
 
 ### 3. Qualify Inspector laziness
 
-- [ ] Keep [the existing Inspector preparation](../../src/WolvenKit.Worker/Program.cs#L49)
+- [ ] Keep `the existing Inspector preparation` (removed historical file)
   while locating the first use of supplemental pools in parsing, conversion, nested
   buffers and property projection. Start with mesh, rig, ent and xbm. Add positive
   fixtures or real values with nonempty resolved NodeRef, alias and TweakDB labels.

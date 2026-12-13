@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="WolvenKit.Core">
+      <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="WolvenKit.RED4">
+      <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath>
+    </Reference>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="DynamicData" Version="9.1.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.2" />
+    <PackageReference Include="Serilog" Version="4.2.0" />
+    <PackageReference Include="SharpGLTF.Core" Version="1.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/GameType.cs" Link="GameType.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Extensions/DictionaryExtensions.cs" Link="Common/DictionaryExtensions.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/IArchiveManager.cs" Link="Common/IArchiveManager.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/Arguments/*.cs" Link="Common/Arguments/%(Filename)%(Extension)" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/RedRelativePath.cs" Link="Common/RedRelativePath.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/SAsciiString.cs" Link="Common/SAsciiString.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/IRedParserService.cs" Link="Services/IRedParserService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/RED4/Red4ParserService.cs" Link="Common/Red4ParserService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/CRUIDService.cs" Link="Common/CRUIDService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/HashService.cs" Link="Common/HashService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/HookService.cs" Link="Common/HookService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/IHookService.cs" Link="Common/IHookService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/ProgressService.cs" Link="Common/ProgressService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Tools/HashHelper.cs" Link="Common/HashHelper.cs" />
+    <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.Common/Resources/basecruids.kark" LogicalName="WolvenKit.Common.Resources.basecruids.kark" />
+    <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.Common/Resources/usedhashes.kark" LogicalName="WolvenKit.Common.Resources.usedhashes.kark" />
+    <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.Common/Resources/noderefs.kark" LogicalName="WolvenKit.Common.Resources.noderefs.kark" />
+    <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.Common/Resources/tweakdbstr.kark" LogicalName="WolvenKit.Common.Resources.tweakdbstr.kark" />
+    <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.Common/Resources/missinghashes.json" LogicalName="WolvenKit.Common.Resources.missinghashes.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/ISelectableTreeViewItemModel.cs" Link="Reader/Services/ISelectableTreeViewItemModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/ILocKeyService.cs" Link="Reader/Services/ILocKeyService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/LocKeyService.cs" Link="Reader/Services/LocKeyService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/TweakDBService.cs" Link="Reader/Services/TweakDBService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Tools/FileHelper.cs" Link="Reader/Tools/FileHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Exceptions/InvalidFileTypeException.cs" Link="Reader/Exceptions/InvalidFileTypeException.cs" />
+  </ItemGroup>
+</Project>

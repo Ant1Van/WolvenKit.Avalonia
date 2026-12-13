@@ -1,33 +1,20 @@
 using Avalonia;
+using Microsoft.Extensions.Hosting;
 namespace WolvenKit.Desktop;
 
 internal static class Program
 {
     [STAThread]
-    public static int Main(string[] args)
+    public static int Main(string[] args) => RunDesktop(args);
+    private static int RunDesktop(string[] args)
     {
-#if WK_ENCODER_IPC
-        if (OperatingSystem.IsMacOS() && args.Length > 0 && args[0].StartsWith("--kraken-", StringComparison.Ordinal))
-            return MacEncoding.EncoderCommands.Run(args);
-#endif
-#if WK_WINDOWS_W6_DIAGNOSTIC
-        try
-        {
-            Console.Error.WriteLine($"W6_DESKTOP_START pid={Environment.ProcessId} runtime={Environment.Version}");
-            return Build().LogToTrace().StartWithClassicDesktopLifetime(args);
-        }
-        catch (Exception error)
-        {
-            Console.Error.WriteLine($"W6_DESKTOP_ERROR {error}");
-            return 1;
-        }
-#else
-        return Build().LogToTrace().StartWithClassicDesktopLifetime(args);
-#endif
+        using var host = GenericHost.CreateHostBuilder(args).Build();
+        return Build(host.Services).LogToTrace().StartWithClassicDesktopLifetime(args);
     }
-    private static AppBuilder Build()
+
+    private static AppBuilder Build(IServiceProvider services)
     {
-        var builder = AppBuilder.Configure<App>().UseSkia().UseHarfBuzz();
+        var builder = AppBuilder.Configure(() => new App(services)).UseSkia().UseHarfBuzz();
 #if WK_MACOS
         return builder.UseAvaloniaNative();
 #elif WK_WINDOWS

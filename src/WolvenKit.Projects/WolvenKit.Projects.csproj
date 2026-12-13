@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="WolvenKit.Tests" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ProjectManagement/CP77Mod.cs" Link="Upstream/CP77Mod.cs" />
+    <ProjectReference Include="../WolvenKit.App/WolvenKit.App.csproj" />
+    <Compile Remove="Upstream/Cp77ProjectState.g.cs" />
     <Reference Include="WolvenKit.Core"><HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

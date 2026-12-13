@@ -46,12 +46,19 @@ internal sealed partial class ProjectFileSystem : IDisposable
     private readonly EntryIdentity rootIdentity;
     private bool invalidated;
     private readonly WindowsWorkspaceFileSystem? windows;
+    private readonly LinuxWorkspaceFileSystem? linux;
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private ProjectFileSystem(WindowsWorkspaceFileSystem backend, long generation)
         : this(backend.RootPath, generation, backend.Handle, default)
     {
         windows = backend;
+    }
+
+    private ProjectFileSystem(LinuxWorkspaceFileSystem backend, long generation)
+        : this(backend.RootPath, generation, backend.Handle, default)
+    {
+        linux = backend;
     }
 
     private ProjectFileSystem(string rootPath, long generation, SafeFileHandle handle, EntryIdentity identity)
@@ -68,6 +75,7 @@ internal sealed partial class ProjectFileSystem : IDisposable
     internal static ProjectFileSystem Open(string root, long generation)
     {
         if (OperatingSystem.IsWindows()) return new ProjectFileSystem(WindowsWorkspaceFileSystem.Open(root), generation);
+        if (OperatingSystem.IsLinux()) return new ProjectFileSystem(LinuxWorkspaceFileSystem.Open(root), generation);
         if (!OperatingSystem.IsMacOSVersionAtLeast(27) || RuntimeInformation.ProcessArchitecture != Architecture.Arm64)
             throw new PlatformNotSupportedException("Workspace mutations require a verified filesystem backend.");
 
@@ -104,6 +112,11 @@ internal sealed partial class ProjectFileSystem : IDisposable
             windows!.Create(path, directory: false, expectedParent, token);
             return;
         }
+        if (OperatingSystem.IsLinux())
+        {
+            linux!.CreateEmpty(path, token);
+            return;
+        }
         ValidateRoot();
         ValidateParentVolume(path);
         ValidateRoot();
@@ -119,6 +132,8 @@ internal sealed partial class ProjectFileSystem : IDisposable
             token.ThrowIfCancellationRequested();
             return windows!.Create(path, directory: true, expectedParent, token);
         }
+        if (OperatingSystem.IsLinux())
+            return linux!.CreateDirectory(path, token);
         ValidateRoot();
         ValidateParentVolume(path, requirePlainPermissions: true);
         token.ThrowIfCancellationRequested();
@@ -146,6 +161,7 @@ internal sealed partial class ProjectFileSystem : IDisposable
     {
         ValidateRelative(name);
         if (OperatingSystem.IsWindows()) return windows!.PublishProject(name, prepare, reopen, token, beforePublish);
+        if (OperatingSystem.IsLinux()) return linux!.PublishProject(name, prepare, reopen, token, beforePublish);
         if (name.Contains('/')) throw new InvalidDataException("Use a single project directory name.");
         ValidateRoot();
         var destination = Path.Combine(RootPath, name);
@@ -272,6 +288,7 @@ internal sealed partial class ProjectFileSystem : IDisposable
     internal static SafeFileHandle CreateProjectDirectory(SafeFileHandle parent, string name)
     {
         if (OperatingSystem.IsWindows()) return WindowsWorkspaceFileSystem.CreateProjectDirectory(parent, name);
+        if (OperatingSystem.IsLinux()) return LinuxWorkspaceFileSystem.CreateProjectDirectory(parent, name);
         if (MkdirAt(parent, name, 0x1ed) != 0)
             throw Error("Could not create a project directory", name);
         return OpenAt(parent, name, ReadOnly | DirectoryOnly | NoFollowAny | ResolveBeneath);
@@ -282,6 +299,11 @@ internal sealed partial class ProjectFileSystem : IDisposable
         if (OperatingSystem.IsWindows())
         {
             WindowsWorkspaceFileSystem.WriteProjectFile(directory, name, bytes);
+            return;
+        }
+        if (OperatingSystem.IsLinux())
+        {
+            LinuxWorkspaceFileSystem.WriteProjectFile(directory, name, bytes);
             return;
         }
         using var file = OpenAt(directory, name, WriteOnly | CreateExclusive | NoFollowAny | ResolveBeneath, 0x1a4);
@@ -324,6 +346,7 @@ internal sealed partial class ProjectFileSystem : IDisposable
     internal bool NamesAreCaseSensitive(string directory)
     {
         if (OperatingSystem.IsWindows()) return windows!.NamesAreCaseSensitive(directory);
+        if (OperatingSystem.IsLinux()) return linux!.NamesAreCaseSensitive();
         ValidateRoot();
         return PathConfig(rootHandle, 11) switch // Darwin _PC_CASE_SENSITIVE
         {
@@ -339,6 +362,11 @@ internal sealed partial class ProjectFileSystem : IDisposable
         {
             if (path.Length != 0) ValidateRelative(path);
             return windows!.Inspect(path);
+        }
+        if (OperatingSystem.IsLinux())
+        {
+            if (path.Length != 0) ValidateRelative(path);
+            return linux!.Inspect(path);
         }
         ValidateRoot();
         if (path.Length == 0)
@@ -365,6 +393,7 @@ internal sealed partial class ProjectFileSystem : IDisposable
     {
         ValidateRelative(path);
         if (OperatingSystem.IsWindows()) return windows!.Capture(path, token, external: false);
+        if (OperatingSystem.IsLinux()) return linux!.Capture(path, token, external: false);
         ValidateRoot();
         using var handle = OpenEntry(path);
         return Capture(handle, token);
@@ -373,6 +402,7 @@ internal sealed partial class ProjectFileSystem : IDisposable
     internal Snapshot CaptureExternal(string path, CancellationToken token)
     {
         if (OperatingSystem.IsWindows()) return windows!.Capture(path, token, external: true);
+        if (OperatingSystem.IsLinux()) return linux!.Capture(path, token, external: true);
         ValidateRoot();
         using var handle = OpenCopySource(path, external: true);
         return Capture(handle, token);
@@ -380,8 +410,9 @@ internal sealed partial class ProjectFileSystem : IDisposable
 
     internal string Trash(string source, Snapshot expected, CancellationToken token)
     {
-        if (OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Windows Delete requires a verified Recycle Bin backend.");
         ValidateRelative(source);
+        if (OperatingSystem.IsWindows()) return windows!.Trash(source, expected, token);
+        if (OperatingSystem.IsLinux()) return linux!.Trash(source, expected, token);
         ValidateRoot();
         ValidateParentVolume(source);
         var trashPath = ProjectTrash.FindUserTrash();
@@ -452,6 +483,11 @@ internal sealed partial class ProjectFileSystem : IDisposable
             windows!.Rename(source, destination, expected, token, expectedParent);
             return;
         }
+        if (OperatingSystem.IsLinux())
+        {
+            linux!.Rename(source, destination, expected, token);
+            return;
+        }
         ValidateRoot();
         ValidateParentVolume(source);
         ValidateParentVolume(destination);
@@ -492,6 +528,13 @@ internal sealed partial class ProjectFileSystem : IDisposable
             ValidateRelative(destination);
             if (!external) ValidateRelative(source);
             windows!.Copy(source, destination, expected, token, external, expectedParent);
+            return;
+        }
+        if (OperatingSystem.IsLinux())
+        {
+            ValidateRelative(destination);
+            if (!external) ValidateRelative(source);
+            linux!.Copy(source, destination, expected, token, external);
             return;
         }
         ValidateRelative(destination);
@@ -723,6 +766,11 @@ internal sealed partial class ProjectFileSystem : IDisposable
             windows!.ValidateRoot();
             return;
         }
+        if (OperatingSystem.IsLinux())
+        {
+            linux!.ValidateRoot();
+            return;
+        }
         if (invalidated)
             throw new WorkspaceConflictException("The project root changed. Reopen the project before mutating it.");
         try
@@ -797,6 +845,7 @@ internal sealed partial class ProjectFileSystem : IDisposable
     public void Dispose()
     {
         if (OperatingSystem.IsWindows()) windows!.Dispose();
+        else if (OperatingSystem.IsLinux()) linux!.Dispose();
         else rootHandle.Dispose();
     }
 

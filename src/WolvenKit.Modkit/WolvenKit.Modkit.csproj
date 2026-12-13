@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Sounds/Models.cs" Link="RED4/Sounds/Models.cs" />
+    <ProjectReference Include="../WolvenKit.Common/WolvenKit.Common.csproj" />
+    <Reference Include="WolvenKit.Core">
+      <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="WolvenKit.RED4">
+      <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

@@ -22,9 +22,11 @@ public sealed partial class ArchiveWorkspace
         var path = Volatile.Read(ref catalogView).Sources.FirstOrDefault(source => source.Archive.Id == id)?.Archive.Path;
         return ForegroundAsync(path, async () =>
         {
+            await EnsureStamp(id, token);
+            if (readerArchives is not null)
+                return await Task.Run(() => GenerateReaderRelationships(id, begin, save, progress, token), token);
             if (backend is not WorkerClient worker || !SupportsCatalogSnapshots)
                 throw new InvalidOperationException("The archive Worker is unavailable.");
-            await EnsureStamp(id, token);
             var archive = Get(id);
             var source = RelationshipSource(archive);
             if (source.Version is null)
@@ -79,11 +81,51 @@ public sealed partial class ArchiveWorkspace
         }, token);
     }
 
+    private RelationshipGeneration GenerateReaderRelationships(string id, Action<RelationshipArchive> begin,
+        Action<ulong, IReadOnlyList<ulong>, bool> save, Action<int, int>? progress, CancellationToken token)
+    {
+        var archive = Get(id);
+        var source = RelationshipSource(archive);
+        if (source.Version is null)
+            throw new InvalidOperationException("A verified archive file identity is required for snapshot generation.");
+
+        var installation = InstallationVersion;
+        var files = GetReaderArchive(archive.Path).Files;
+        begin(source);
+        var read = 0;
+        var incomplete = 0;
+        foreach (var (hash, file) in files)
+        {
+            token.ThrowIfCancellationRequested();
+            DependencyImports imports;
+            try
+            {
+                imports = ReadDependencyImports(file);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException and not OperationCanceledException)
+            {
+                imports = new([], true);
+            }
+
+            save(hash, imports.Entries.Select(import => import.Hash).ToArray(), imports.Partial);
+            if (imports.Partial)
+                incomplete++;
+            read++;
+            progress?.Invoke(read, files.Count);
+        }
+
+        token.ThrowIfCancellationRequested();
+        if (installation != InstallationVersion || RelationshipSource(archive) != source)
+            throw new InvalidDataException("The source archive changed during snapshot generation.");
+
+        return new(read, files.Count, incomplete);
+    }
+
     public IReadOnlyList<(string Id, RelationshipArchive Source)> RelationshipSources() =>
         Volatile.Read(ref catalogView).Sources.Select(item => (item.Archive.Id, RelationshipSource(item.Archive))).ToArray();
 
     private async Task<ResourceKey?> ResolveDependencyOriginAsync(ulong hash, IReadOnlyList<string> ids,
-        WorkerClient worker, CancellationToken token)
+        WorkerClient? worker, CancellationToken token)
     {
         var query = new ArchiveQuery(Text: $"h:{hash}", Limit: 1, IncludeDirectories: false);
         foreach (var id in ids)
@@ -91,11 +133,18 @@ public sealed partial class ArchiveWorkspace
             token.ThrowIfCancellationRequested();
             await EnsureStamp(id, token);
             var archive = Get(id);
+            if (readerArchives is not null)
+            {
+                if (GetReaderArchive(archive.Path).Files.ContainsKey(hash))
+                    return new(id, hash);
+                continue;
+            }
+
             ArchivePage page;
             if (projections.TryGetValue(id, out var catalog) && catalog.Stamp == archive.Stamp)
                 page = await Task.Run(() => catalog.Index.Query(query, token), token);
             else
-                page = await worker.QueryAsync(archive.Path, query, token);
+                page = await worker!.QueryAsync(archive.Path, query, token);
             if (!FileStampMatches(archive.Path, archive.Stamp))
                 throw new IOException("The archive changed during dependency lookup.");
             if (page.Entries.Count != 0) return new(id, hash);

@@ -3,12 +3,15 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
 using WolvenKit.App.Models.ProjectManagement.Project;
+using WolvenKit.App.Services;
+using WolvenKit.Common;
 using OriginalMetadata = WolvenKit.App.Services.ProjectManager.CP77Mod;
 
 namespace WolvenKit.Projects;
 
-/// <summary>Only explicit metadata saves and new-project scaffolding write files; open/enumeration never do.</summary>
-public sealed class ProjectStore(IEnumerable<string> protectedRoots)
+/// <summary>Provides project file operations and the Explorer's filesystem view.</summary>
+public sealed class ProjectStore(IEnumerable<string> protectedRoots, IProjectManager? projectManager = null,
+    IArchiveManager? archiveManager = null)
 {
     internal const int MaxMetadataBytes = 1024 * 1024;
     private readonly List<string> readOnlyRoots = protectedRoots.Select(Path.GetFullPath).ToList();
@@ -18,10 +21,11 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
 
     public static ProjectStore CreateDefault() => CreateDefault(AppContext.BaseDirectory);
 
-    public static ProjectStore CreateDefault(string applicationBaseDirectory)
+    public static ProjectStore CreateDefault(string applicationBaseDirectory, IProjectManager? projectManager = null,
+        IArchiveManager? archiveManager = null)
     {
         var store = new ProjectStore([Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            "Library/Application Support/Steam/steamapps/common/Cyberpunk 2077")]);
+            "Library/Application Support/Steam/steamapps/common/Cyberpunk 2077")], projectManager, archiveManager);
 
         for (var directory = new DirectoryInfo(applicationBaseDirectory); directory?.Parent is { } workspace; directory = workspace)
         {
@@ -90,7 +94,7 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
             using var fileSystem = ProjectFileSystem.Open(Path.GetDirectoryName(root)!, 0);
             ValidateWorkspacePath(Path.Combine(fileSystem.RootPath, metadata.Name), protectsDescendants: true);
 
-            return Current = await Task.Run(() => fileSystem.PublishProject(metadata.Name, (candidate, path) =>
+            var created = await Task.Run(() => fileSystem.PublishProject(metadata.Name, (candidate, path) =>
             {
                 ProjectFileSystem.WriteProjectFile(candidate, fileName, bytes);
                 using var source = ProjectFileSystem.CreateProjectDirectory(candidate, "source");
@@ -107,6 +111,7 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
                 var publishedFile = ValidateFile(Path.Combine(published, fileName));
                 return VerifyScaffold(Read(publishedFile), published, fileName, bytes);
             }, token, beforePublish), token);
+            return Current = projectManager is null ? created : await OpenWithProjectManagerAsync(created.FilePath);
         }
         finally { ioGate.Release(); }
     }
@@ -137,8 +142,43 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
     public async Task<ProjectSession> OpenAsync(string file, CancellationToken token = default)
     {
         await ioGate.WaitAsync(token);
-        try { token.ThrowIfCancellationRequested(); var result = await Task.Run(() => Read(ValidateFile(file)), token); token.ThrowIfCancellationRequested(); return Current = result; }
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            file = ValidateFile(file);
+            if (projectManager is not null)
+                return Current = await OpenWithProjectManagerAsync(file);
+
+            var result = await Task.Run(() => Read(file), token);
+            token.ThrowIfCancellationRequested();
+            return Current = result;
+        }
         finally { ioGate.Release(); }
+    }
+
+    private async Task<ProjectSession> OpenWithProjectManagerAsync(string file)
+    {
+        var previous = projectManager!.ActiveProject;
+        var opened = await projectManager.LoadAsync(file);
+        if (opened is null || ReferenceEquals(opened, previous) || opened.Location != file)
+            throw new InvalidDataException("The project could not be opened.");
+
+        return ReadProjectView(opened);
+    }
+
+    private static ProjectSession ReadProjectView(Cp77Project project)
+    {
+        var metadata = new ProjectMetadata(project.Name, project.ModName, project.Author, project.Email,
+            project.Description, project.Version, project.ModIoId, project.ModIoLogo,
+            project.OpenProjectFiles.OrderBy(entry => entry.Key).Select(entry => entry.Value).ToArray());
+        using var stream = new FileStream(project.Location, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return new(project.Location, project.ProjectDirectory, project.FileDirectory, metadata,
+            Fingerprint(ReadBounded(stream)), [])
+        {
+            WindowsIdentity = OperatingSystem.IsWindows()
+                ? WindowsProjectFileAccess.TryReadIdentity(stream.SafeFileHandle)
+                : null
+        };
     }
 
     public Task<ProjectSession> SaveAsync(ProjectSession project, ProjectMetadata metadata, CancellationToken token = default) =>
@@ -157,6 +197,25 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
         try
         {
             token.ThrowIfCancellationRequested(); var file = ValidateFile(project.FilePath); Validate(metadata);
+            if (projectManager is not null && diagnosticWriter is null)
+            {
+                var active = projectManager.ActiveProject;
+                if (active is null || active.Location != file || !ReferenceEquals(Current, project))
+                    throw new InvalidOperationException("The project changed. Open Project Settings again.");
+
+                active.Name = metadata.Name;
+                active.ModName = metadata.ModName;
+                active.Author = metadata.Author;
+                active.Email = metadata.Email;
+                active.Description = metadata.Description;
+                active.Version = metadata.Version;
+                active.ModIoId = metadata.ModIoId;
+                active.ModIoLogo = metadata.ModIoLogo;
+                if (!await projectManager.SaveAsync())
+                    throw new IOException("The project could not be saved.");
+
+                return Current = ReadProjectView(active);
+            }
             if (!File.Exists(file)) throw new FileNotFoundException("The project file is missing.", file);
             if (!OperatingSystem.IsWindows() && Fingerprint(ReadBounded(file)) != project.Fingerprint) throw new IOException("Another process changed the metadata. Reopen the project before saving.");
             if (project.RootPath != Path.GetDirectoryName(file) && metadata.Name != project.Metadata.Name)
@@ -227,7 +286,14 @@ public sealed class ProjectStore(IEnumerable<string> protectedRoots)
         }
     }
 
-    public void Close() => Current = null;
+    public void Close()
+    {
+        if (projectManager is not null)
+            projectManager.ActiveProject = null;
+        if (archiveManager is not null)
+            archiveManager.ProjectArchive = null;
+        Current = null;
+    }
 
     private string ValidateFile(string file)
     {

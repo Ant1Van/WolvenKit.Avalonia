@@ -32,7 +32,7 @@ Stage 2 keeps the same boundary and separates dictionary preparation inside the 
 Catalogue requests prepare depot names and missing extensions. A05 prepares depot names
 and NodeRef aliases before the bounded scan. Inspector keeps full preparation before reading.
 Stage 2 is **ACCEPTED** in the verified macOS ARM64/APFS scope. Eager Inspector preparation and open performance issues remain documented.
-[Stage 2 Worker contract](../hash-service-performance.md#worker-contract) · [Stage 3 scheduling contract](../worker-scheduling.md#stage-3-scheduling-contract)
+[Stage 2 Worker contract](../hash-service-performance.md#worker-contract) · [Stage 3 scheduling contract](../worker-architecture-history.md)
 
 
 Stage 3 applies the same separation to admission. Ready catalogue reads use a

@@ -18,6 +18,8 @@ public sealed partial class ArchiveWorkspace
     private async Task<T> ForegroundAsync<T>(string? path, Func<Task<T>> operation, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (readerArchives is not null)
+            return await Locked(operation, token).ConfigureAwait(false);
         var start = Stopwatch.GetTimestamp();
         lock (reservationGate)
         {

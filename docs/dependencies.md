@@ -53,7 +53,7 @@ The maintained build scripts provide dependency checks (see [`scripts/dependenci
 | Name/hash resolution | `HashService.cs`, `SAsciiString.cs`, embedded lookup resources | Linked source and resources | Keep upstream hash/name behavior |
 | Virtual directory representation | `RedFileSystemModel.cs` | Linked source | Reuse original directory semantics |
 | Project XML | `CP77Mod.cs` | Linked unchanged source | Preserve existing `.cpmodproj` format |
-| Project metadata state | Selected constructors/properties from `Cp77Project.cs` | Generated local `Cp77ProjectState.g.cs` | Reuse required metadata declarations without WPF/App side effects |
+| Project model | Original `Cp77Project.cs` and `ProjectManager` | Portable subset of `WolvenKit.App` | Own the active project, project archive, and project save lifecycle |
 | Property information | RED4 reflection/type APIs | Referenced assembly | Preserve RED types, ordinals and source metadata |
 | Display-path composition | Adapted logic from original `ChunkViewModel.XPath` | Small project-owned contract function | Preserve display-path behavior without importing the large WPF ViewModel |
 | Native decompression | Pinned Kraken-derived decoder-only source | Generated source compiled with project-owned C++ boundary | Provide the ARM64 decoder path behind a checked native interface |
@@ -79,11 +79,9 @@ The workbench does not yet reimplement the original asset-browser query grammar,
 
 The build uses generated files, but those files are **not canonical source files to edit by hand**.
 
-### Managed metadata fragment
+### Original project model
 
-`src/WolvenKit.Projects/Upstream/Cp77ProjectState.g.cs` is generated from the pinned upstream `Cp77Project.cs` by [`scripts/prepare_reuse.py`](../scripts/prepare_reuse.py).
-
-The generator extracts the narrow metadata state required for serialization. It does not move the entire WPF/App project manager into this repository. If the upstream fragment changes, update the provenance review and tests; do not manually patch the generated file to hide a mismatch.
+The desktop project lifecycle now uses the full pinned `Cp77Project` and original `ProjectManager`. The retired [metadata extraction script](../scripts/prepare_reuse.py) remains available for earlier validation and is no longer invoked by the build. [Source provenance](architecture/reader-in-process.md)
 
 ### Native decoder
 
@@ -116,8 +114,8 @@ The build may use configured NuGet sources, a fully populated local cache or a l
 
 | Target | Current native/runtime situation |
 | --- | --- |
-| macOS ARM64 | Verified development path with native decoder and a worker launched through `sandbox-exec` |
-| Ubuntu 26.04 ARM64 | Linux ARM64 Kraken ELF and the Bubblewrap worker have been exercised with the original managed reader. See the [worker guide](building/worker-platforms.md) for the tested system libraries |
+| macOS ARM64 | Verified Desktop Reader with native decoder. Historical Worker fixtures use `sandbox-exec`. |
+| Ubuntu 26.04 ARM64 | Linux ARM64 Kraken ELF and the Bubblewrap worker have been exercised with the original managed reader. See the [worker guide](architecture/worker-architecture-history.md) for the tested system libraries |
 | Windows x64 | The Standard AppContainer prototype exercised pinned Core/RED4 with uncompressed synthetic data on physical Windows 10 x64. The production file source and bounded Windows native decoder remain unverified |
 
 A successful managed cross-compile is **not** equivalent to a successful sandboxed native runtime. See [Roadmap](roadmap.md).

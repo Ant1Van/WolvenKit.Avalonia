@@ -15,15 +15,16 @@ def main():
 
     require_host()
     require_regression_inputs(game)
-    worker = ARTIFACTS / "worker/WolvenKit.Worker.dll"
-    fixtures = ARTIFACTS / "fixtures"
-    if not worker.is_file() or not fixtures.is_dir():
+    codec = MAC_OUTPUT / "app/native/osx-arm64/libwkcodec.dylib"
+    upstream = ARTIFACTS / "upstream-build"
+    if not codec.is_file() or not upstream.is_dir():
         raise SystemExit("BLOCKED: build first with python3 scripts/wolvenkit.py build.")
 
     native_regression(game)
-    run("managed-final-tests", "env", f"WK_TEST_WORKER={worker}", f"WK_TEST_FIXTURES={fixtures}",
-        f"WK_GAME_ROOT={game}", "dotnet", "test", "tests/WolvenKit.Tests/WolvenKit.Tests.csproj",
-        f"-p:WolvenKitMacSupervisor={MAC_OUTPUT / 'app/wk-macos-supervisor'}",
+    run("managed-final-tests", "env", f"WK_GAME_ROOT={game}", "dotnet", "test",
+        "tests/WolvenKit.Tests/WolvenKit.Tests.csproj",
+        f"-p:WolvenKitBinaryRoot={upstream}",
+        f"-p:WolvenKitReaderCodec={codec}",
         "-c", "Release", "--logger", "console;verbosity=normal")
     run("current-output-check", sys.executable, ROOT / "scripts/verify.py")
 

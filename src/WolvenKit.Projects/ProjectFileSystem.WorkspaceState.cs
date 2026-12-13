@@ -8,6 +8,7 @@ internal sealed partial class ProjectFileSystem
     internal byte[]? ReadWorkspaceSidecar(string relative)
     {
         if (OperatingSystem.IsWindows()) return windows!.ReadWorkspaceSidecar(relative);
+        if (OperatingSystem.IsLinux()) return linux!.ReadWorkspaceSidecar(relative);
         ValidateRoot();
         try
         {
@@ -26,6 +27,11 @@ internal sealed partial class ProjectFileSystem
         if (OperatingSystem.IsWindows())
         {
             windows!.SaveWorkspaceSidecar(name, expected, bytes);
+            return;
+        }
+        if (OperatingSystem.IsLinux())
+        {
+            linux!.SaveWorkspaceSidecar(name, expected, bytes);
             return;
         }
         if (name is not (ProjectWorkspaceStateStore.ExpansionName or ProjectWorkspaceStateStore.SelectionName))

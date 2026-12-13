@@ -1,12 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup><ItemGroup>
 <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" /><PackageReference Include="xunit" Version="2.9.3" /><PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+<ProjectReference Include="../../src/WolvenKit.Desktop/WolvenKit.Desktop.csproj" />
 <ProjectReference Include="../../src/WolvenKit.Sandbox/WolvenKit.Sandbox.csproj" />
 <ProjectReference Include="../../src/WolvenKit.Adapters/WolvenKit.Adapters.csproj" /><ProjectReference Include="../../src/WolvenKit.Application/WolvenKit.Application.csproj" />
 <ProjectReference Include="../../src/WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
 <ProjectReference Include="../../src/WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
 <ProjectReference Include="../../src/WolvenKit.Projects/WolvenKit.Projects.csproj" />
+<Reference Include="WolvenKit.Core"><HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath></Reference>
 <Reference Include="WolvenKit.RED4"><HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath></Reference>
-</ItemGroup><ItemGroup Condition="'$(WolvenKitMacSupervisor)' != ''">
-  <None Include="$(WolvenKitMacSupervisor)" Link="wk-macos-supervisor" CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
+<ItemGroup Condition="'$(WolvenKitReaderCodec)' != ''">
+  <None Include="$(WolvenKitReaderCodec)" Link="native/osx-arm64/libwkcodec.dylib" CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
+<ItemGroup>
+  <None Include="../WindowsCoreRed4Smoke/Fixtures/windows-smoke.archive" Link="Fixtures/windows-smoke.archive" CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>
 </Project>

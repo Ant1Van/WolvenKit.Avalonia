@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using System.ComponentModel;
@@ -47,6 +48,22 @@ public partial class MainWindow
 
     private void ResourceMenuOpening(object? sender, CancelEventArgs e) =>
         e.Cancel = viewModel.IsBusy || ResourceList.SelectedItem is not WorkspaceResource;
+
+    private async void AddResourceToMod(object? sender, RoutedEventArgs e)
+    {
+        if (ResourceList.SelectedItem is not WorkspaceResource resource) return;
+        await AddReaderResourceToModAsync(resource);
+    }
+
+    private async void CopyResourceRelativePath(object? sender, RoutedEventArgs e)
+    {
+        if (ResourceList.SelectedItem is not WorkspaceResource resource) return;
+        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+        {
+            await clipboard.SetTextAsync(resource.Entry.Name);
+            viewModel.ReportStatus($"Copied relative path: {resource.Entry.Name}");
+        }
+    }
 
     private async void FindCatalogUses(object? sender, RoutedEventArgs e) =>
         await FindCatalogRelationshipsAsync(DependencyDirection.UsedBy);
@@ -124,6 +141,6 @@ public partial class MainWindow
     private async Task OpenResourceSelectionAsync()
     {
         if (!viewModel.IsBusy && ResourceList.SelectedItem is WorkspaceResource file)
-            await MeasureAssetBrowserAsync("open-resource", () => viewModel.OpenResourceAsync(file));
+            await MeasureAssetBrowserAsync("open-resource", () => OpenReaderDocumentAsync(file));
     }
 }

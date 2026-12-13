@@ -24,8 +24,13 @@ public sealed partial class ArchiveWorkspace
         async Task<WorkspacePage> Browse()
         {
             if (needsDependencies)
+            {
+                if (readerArchives is not null)
+                    return await WithSearchDeadline(query, token, search =>
+                        BrowseReaderSearchDependenciesAsync(scope, query with { Text = text }, rootType, refinements, search));
                 return await WithSearchDeadline(query, token, search =>
                     BrowseDependenciesAsync(null, query with { Text = text }, rootType, refinements, null, search, scope, query.Text));
+            }
             return await BrowseScopeCoreAsync(scope, query, rootType, null, query.Text, token);
         }
         var cold = Volatile.Read(ref catalogView).Sources.FirstOrDefault(item =>
@@ -100,6 +105,11 @@ public sealed partial class ArchiveWorkspace
     private async Task<WorkspacePage> BrowseScopeCoreAsync(ArchiveBrowserScope scope, ArchiveQuery query, string? rootType,
         IReadOnlyDictionary<string, IReadOnlyList<ulong>>? dependencies, string searchIdentity, CancellationToken token, CatalogView? view = null)
     {
+        if (readerArchives is not null)
+        {
+            var sources = ScopedSources(scope).Select(Get).ToArray();
+            return await Task.Run(() => BrowseReaderAssets(sources, scope, query, rootType, token, dependencies), token);
+        }
         if (query.Limit is < 1 or > 200 || query.Offset is < 0 or > MaxScopeMatches || query.FolderOffset is < 0 or > MaxScopeDirectories)
             throw new ArgumentOutOfRangeException(nameof(query));
         var published = view?.Sources.Where(item => IsInScope(scope, item.Archive)).ToArray();

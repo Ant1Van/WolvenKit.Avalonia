@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <limits>
 extern "C" int WKRaw_Decompress(const uint8_t*,size_t,uint8_t*,size_t);
+extern "C" int WKRaw_Compress(uint8_t*,size_t,uint8_t*,int);
 namespace {
 #ifdef _WIN32
 #if !defined(_M_X64) && !defined(__x86_64__)
@@ -98,4 +99,21 @@ extern "C" int WK_ResourcesDecompress(const uint8_t* source,int64_t sourceSize,u
 }
 extern "C" int Kraken_Decompress(const uint8_t* source,int64_t sourceSize,uint8_t* destination,int64_t outputSize){
  return DecompressBounded(source,sourceSize,destination,outputSize,inputLimit,outputLimit);
+}
+extern "C" int Kraken_Compress(uint8_t* source,size_t sourceSize,uint8_t* destination,int level){
+ lastError=0;
+ if(!source||!destination||sourceSize==0||sourceSize>outputLimit||level<1||level>8){lastError=1;return -1;}
+ try {
+  std::lock_guard<std::mutex> lock(decodeMutex);
+  const size_t blocks=(sourceSize+262143)/262144;
+  const size_t capacity=sourceSize+274*blocks;
+  GuardedBuffer input(sourceSize), output(capacity);
+  memcpy(input.data,source,sourceSize);
+  memset(input.data+sourceSize,0,padding);
+  const int result=WKRaw_Compress(input.data,sourceSize,output.data,level);
+  if(result<=0||static_cast<size_t>(result)>capacity){lastError=3;return -1;}
+  memcpy(destination,output.data,static_cast<size_t>(result));
+  return result;
+ }catch(const std::bad_alloc&){lastError=2;return -1;}
+ catch(...){lastError=4;return -1;}
 }

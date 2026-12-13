@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:reader="using:WolvenKit.App.ViewModels.Documents" xmlns:shell="using:WolvenKit.App.ViewModels.Shell"
  xmlns:desktop="using:WolvenKit.Desktop" xmlns:vm="using:WolvenKit.Presentation" xmlns:models="using:WolvenKit.Contracts" xmlns:app="using:WolvenKit.Application"
  x:Class="WolvenKit.Desktop.MainWindow" x:DataType="vm:WorkbenchViewModel"
  Title="WolvenKit Avalonia" Width="1400" Height="900" MinWidth="1060" MinHeight="650" Background="#25272C">
@@ -18,12 +19,9 @@
     <Button Click="AddInstallation" AutomationProperties.AutomationId="wk.AddInstallation" IsEnabled="{Binding CanOperate}" Content="{Binding InstallationButtonText}" />
     <Button Click="RescanInstallation" IsEnabled="{Binding CanRescanInstallation}" Content="Rescan" />
     <Menu IsEnabled="{Binding CanOperate}" VerticalAlignment="Center">
-     <MenuItem Header="Relationship Data">
+     <MenuItem Header="WolvenKit Resources">
       <MenuItem Header="Download and install WolvenKit Resources" Click="DownloadRelationships" />
       <MenuItem Header="Import Resources ZIP, KARK or database" Click="ImportRelationships" />
-      <MenuItem Header="Restore previous relationship data" Click="RestoreRelationships" />
-      <MenuItem Header="Build / update installation relationships" Click="UpdateInstallationRelationships" />
-      <MenuItem Header="Build snapshot for selected archive" Click="GenerateRelationships" />
      </MenuItem>
     </Menu>
    </StackPanel>
@@ -49,10 +47,9 @@
        <Button Grid.Column="1" Margin="6,0,0,0" Click="CloseArchive" Content="Remove" />
       </Grid>
       <TextBox Grid.Row="1" Margin="0,8,0,6" Text="{Binding Filter}" PlaceholderText="Name, path, hash, or h:123" ToolTip.Tip="using:HASH finds referrers. used_by:HASH finds targets. A depot path also works." AutomationProperties.Name="Search resources" AutomationProperties.AutomationId="wk.SearchInput" />
-      <Grid Grid.Row="2" ColumnDefinitions="90,6,*,Auto" Margin="0,0,0,6">
+      <Grid Grid.Row="2" ColumnDefinitions="120,*,Auto" Margin="0,0,0,6">
        <TextBox Text="{Binding Extension}" PlaceholderText="Extension" AutomationProperties.Name="File extension" />
-       <TextBox Grid.Column="2" Text="{Binding KnownRootType}" PlaceholderText="Cached root type" AutomationProperties.Name="Known root type" />
-       <Button Grid.Column="3" Margin="4,0,0,0" Click="ClearCatalogFilters" IsEnabled="{Binding CanOperate}" Content="Clear" ToolTip.Tip="Clear resource filters" />
+       <Button Grid.Column="2" Margin="4,0,0,0" Click="ClearCatalogFilters" IsEnabled="{Binding CanOperate}" Content="Clear" ToolTip.Tip="Clear resource filters" />
       </Grid>
       <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
        <StackPanel Orientation="Horizontal" Spacing="4" IsEnabled="{Binding CanOperate}">
@@ -85,6 +82,8 @@
        <ListBox Grid.Row="1" Grid.Column="2" Margin="6,0,0,0" ItemsSource="{Binding Resources}" DoubleTapped="OpenDoubleTappedResource" KeyDown="OpenResourceOnEnter" Background="Transparent" IsEnabled="{Binding CanOperate}" AutomationProperties.Name="Resources" AutomationProperties.AutomationId="wk.Results" x:Name="ResourceList">
         <ListBox.ContextMenu>
          <ContextMenu Opening="ResourceMenuOpening">
+          <MenuItem Header="Add to Mod" Click="AddResourceToMod" />
+          <MenuItem Header="Copy relative path" Click="CopyResourceRelativePath" />
           <MenuItem Header="Find used files" Click="FindCatalogUses" />
           <MenuItem Header="Find files using this" Click="FindCatalogUsing" />
          </ContextMenu>
@@ -102,18 +101,10 @@
          </Grid>
         </DataTemplate></ListBox.ItemTemplate>
        </ListBox>
-       <Expander Grid.Row="2" Grid.Column="2" Header="Historical Resources suggestions"
-                 IsVisible="{Binding HasHistoricalCatalogResults}">
-        <ListBox ItemsSource="{Binding HistoricalCatalogResults}" MaxHeight="160">
-         <ListBox.ItemTemplate><DataTemplate x:DataType="app:WorkspaceResource">
-          <TextBlock Text="{Binding DisplayPath}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayPath}" />
-         </DataTemplate></ListBox.ItemTemplate>
-        </ListBox>
-       </Expander>
       </Grid>
       <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="0,8,0,0" IsEnabled="{Binding CanOperate}">
-       <Button Click="PreviousPage" AutomationProperties.AutomationId="wk.PreviousPage" Content="Previous" /><TextBlock Grid.Column="1" Text="{Binding PageStatus}" AutomationProperties.AutomationId="wk.PageStatus" Classes="secondary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PageStatus}" VerticalAlignment="Center" />
-       <Button Grid.Column="2" Click="NextPage" AutomationProperties.AutomationId="wk.NextPage" IsEnabled="{Binding CanNextCatalogPage}" Content="{Binding NextCatalogLabel}" /><Button Grid.Column="3" Click="ResetArchiveTree" Content="Reset Tree" ToolTip.Tip="Reset the directory tree" Margin="4,0,0,0" />
+       <Button Click="PreviousPage" IsVisible="{Binding ShowCatalogPaging}" AutomationProperties.AutomationId="wk.PreviousPage" Content="Previous" /><TextBlock Grid.Column="1" Text="{Binding PageStatus}" AutomationProperties.AutomationId="wk.PageStatus" Classes="secondary" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PageStatus}" VerticalAlignment="Center" />
+       <Button Grid.Column="2" Click="NextPage" IsVisible="{Binding ShowCatalogPaging}" AutomationProperties.AutomationId="wk.NextPage" IsEnabled="{Binding CanNextCatalogPage}" Content="{Binding NextCatalogLabel}" /><Button Grid.Column="3" Click="ResetArchiveTree" Content="Reset Tree" ToolTip.Tip="Reset the directory tree" Margin="4,0,0,0" />
        <Button Grid.Column="4" Click="GoToResourceFolder" AutomationProperties.AutomationId="wk.GoToFolder" Content="Go to Folder" Margin="4,0,0,0" />
        <Button Grid.Column="5" Click="OpenSelectedResource" Content="Open" Margin="4,0,0,0" />
       </Grid>
@@ -128,7 +119,6 @@
       </Grid>
       <WrapPanel Grid.Row="2" Orientation="Horizontal" IsEnabled="{Binding HasProject}">
        <Button Click="ShowProjectSettings" Content="Project Settings…" />
-       <Button Click="ShowLegacyMigration" Content="Legacy Migration…" Margin="6,0,0,0" />
        <Button Click="RefreshProject" Content="Refresh" Margin="6,0,0,0" />
        <Button Click="CloseProject" Content="Close" Margin="0,6,0,0" />
       </WrapPanel>
@@ -142,83 +132,66 @@
    <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="#3B3E45" />
    <Grid Grid.Column="2" RowDefinitions="44,Auto,Auto,Auto,*,Auto" Margin="14,8,12,8">
     <Grid ColumnDefinitions="*,Auto">
-     <ListBox ItemsSource="{Binding Documents}" SelectedItem="{Binding SelectedDocument,Mode=OneWay}" SelectionChanged="DocumentSelected" Background="Transparent" AutomationProperties.Name="Open documents" AutomationProperties.AutomationId="wk.Documents" IsEnabled="{Binding CanOperate}" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+     <ListBox x:Name="ReaderDocumentList" SelectionChanged="DocumentSelected" Background="Transparent" AutomationProperties.Name="Open documents" AutomationProperties.AutomationId="wk.Documents" ScrollViewer.HorizontalScrollBarVisibility="Auto">
       <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
-      <ListBox.Styles>
-       <Style Selector="ListBoxItem" x:DataType="app:ReadOnlyDocument"><Setter Property="AutomationProperties.AutomationId" Value="{Binding Id,StringFormat=wk.doc.{0}}" /></Style>
-      </ListBox.Styles>
-      <ListBox.ItemTemplate><DataTemplate x:DataType="app:ReadOnlyDocument"><TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding Name}" /></DataTemplate></ListBox.ItemTemplate>
+      <ListBox.ItemTemplate><DataTemplate x:DataType="reader:RedDocumentViewModel"><TextBlock Text="{Binding Header}" ToolTip.Tip="{Binding FilePath}" /></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
-     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding CanOperate}">
-      <Button Click="ReloadDocument" AutomationProperties.AutomationId="wk.ReloadDocument" Content="Reload Document" />
-      <Button Click="CloseDocument" AutomationProperties.AutomationId="wk.CloseDocument" Content="Close Document" />
+     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+      <Button x:Name="ReaderReload" Click="ReloadDocument" IsEnabled="False" AutomationProperties.AutomationId="wk.ReloadDocument" Content="Reload Document" />
+      <Button x:Name="ReaderClose" Click="CloseDocument" IsEnabled="False" AutomationProperties.AutomationId="wk.CloseDocument" Content="Close Document" />
      </StackPanel>
     </Grid>
-    <TextBlock Grid.Row="1" Text="{Binding DocumentTitle}" AutomationProperties.AutomationId="wk.DocumentTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,8,0,5" ToolTip.Tip="{Binding DocumentTitle}" />
-    <TextBlock Grid.Row="2" Text="{Binding DocumentInfo}" AutomationProperties.AutomationId="wk.DocumentInfo" Classes="secondary" TextWrapping="Wrap" />
-    <TextBlock Grid.Row="3" Text="{Binding ClassHierarchy}" Classes="secondary" TextTrimming="CharacterEllipsis" Margin="0,4,0,10" />
+    <TextBlock Grid.Row="1" x:Name="ReaderDocumentTitle" Text="Resource Properties" AutomationProperties.AutomationId="wk.DocumentTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,8,0,5" />
+    <TextBlock Grid.Row="2" x:Name="ReaderDocumentInfo" AutomationProperties.AutomationId="wk.DocumentInfo" Classes="secondary" TextWrapping="Wrap" />
+    <TextBlock Grid.Row="3" x:Name="ReaderClassHierarchy" Classes="secondary" TextTrimming="CharacterEllipsis" Margin="0,4,0,10" />
     <TabControl Grid.Row="4" IsEnabled="{Binding CanOperate}">
      <TabItem Header="Properties">
-      <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="0,8,0,0">
-       <Grid ColumnDefinitions="*,Auto"><TextBox Text="{Binding PropertySearch}" PlaceholderText="Name, RED type, or value" AutomationProperties.Name="Search properties" /><Button Grid.Column="1" Margin="6,0,0,0" Click="FindProperties" Content="Find Properties" /></Grid>
-       <ListBox Grid.Row="1" ItemsSource="{Binding PropertyHits}" SelectionChanged="SearchPropertySelected" MaxHeight="150" AutomationProperties.Name="Property search results">
-        <ListBox.ItemTemplate><DataTemplate x:DataType="models:PropertyNode"><TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" /></DataTemplate></ListBox.ItemTemplate>
-       </ListBox>
-       <TreeView Grid.Row="2" x:Name="PropertyTree" AutoScrollToSelectedItem="True" ItemsSource="{Binding Properties}" SelectionChanged="PropertySelected" ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="CR2W properties" AutomationProperties.AutomationId="wk.Properties">
-        <TreeView.Styles>
-         <Style Selector="TreeViewItem" x:DataType="models:PropertyNode">
-          <Setter Property="desktop:PropertyTreeExpansion.Remember" Value="True" />
-          <Setter Property="AutomationProperties.AutomationId" Value="{Binding NodeId,StringFormat=wk.node.{0}}" />
-         </Style>
-        </TreeView.Styles>
-        <TreeView.ItemTemplate><TreeDataTemplate x:DataType="models:PropertyNode" ItemsSource="{Binding Children}">
-         <Grid ColumnDefinitions="240,210,*" MinHeight="27">
-          <TextBlock Text="{Binding Name}" MaxWidth="230" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}" />
-          <TextBlock Grid.Column="1" Text="{Binding Type}" MaxWidth="200" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Classes="secondary" FontFamily="Menlo" VerticalAlignment="Center" ToolTip.Tip="{Binding Type}" />
-          <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" MinWidth="180" FontFamily="Menlo" FontSize="12" VerticalAlignment="Center" ToolTip.Tip="{Binding Value}" />
+      <TabControl x:Name="ReaderDataTabs" x:DataType="reader:RedDocumentViewModel" ItemsSource="{Binding TabItemViewModels}" SelectedItem="{Binding SelectedTabItemViewModel,Mode=TwoWay}" AutomationProperties.Name="Document data tabs">
+       <TabControl.ItemTemplate>
+        <DataTemplate x:DataType="reader:RedDocumentTabViewModel">
+         <TextBlock Text="{Binding Header}" ToolTip.Tip="{Binding FilePath}" />
+        </DataTemplate>
+       </TabControl.ItemTemplate>
+       <TabControl.ContentTemplate>
+        <DataTemplate x:DataType="reader:RDTDataViewModel">
+         <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
+          <TextBox Text="{Binding CurrentSearch,Mode=OneWay}" TextChanged="FindReaderProperties" PlaceholderText="RED type or value" AutomationProperties.Name="Search properties" />
+          <TreeView Grid.Row="1" AutoScrollToSelectedItem="True" ItemsSource="{Binding Chunks}" SelectedItem="{Binding SelectedChunk,Mode=TwoWay}" ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="CR2W properties" AutomationProperties.AutomationId="wk.Properties">
+           <TreeView.Styles>
+            <Style Selector="TreeViewItem" x:DataType="shell:ChunkViewModel">
+             <Setter Property="IsExpanded" Value="{Binding IsExpanded,Mode=TwoWay}" />
+             <Setter Property="IsVisible">
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+               <Binding Path="!IsHiddenBySearch" />
+               <Binding Path="!IsHiddenByEditorDifficultyLevel" />
+              </MultiBinding>
+             </Setter>
+            </Style>
+           </TreeView.Styles>
+           <TreeView.ItemTemplate><TreeDataTemplate x:DataType="shell:ChunkViewModel" ItemsSource="{Binding TVProperties}">
+            <Grid ColumnDefinitions="240,210,*" MinHeight="27">
+             <TextBlock Text="{Binding DisplayName}" MaxWidth="230" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding XPath}" />
+             <TextBlock Grid.Column="1" Text="{Binding Type}" MaxWidth="200" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Classes="secondary" FontFamily="Menlo" VerticalAlignment="Center" />
+             <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" MinWidth="180" FontFamily="Menlo" FontSize="12" VerticalAlignment="Center" ToolTip.Tip="{Binding Descriptor}" />
+            </Grid>
+           </TreeDataTemplate></TreeView.ItemTemplate>
+          </TreeView>
          </Grid>
-        </TreeDataTemplate></TreeView.ItemTemplate>
-       </TreeView>
-       <TextBlock Grid.Row="3" Text="{Binding NodeDetails}" Classes="secondary" TextWrapping="Wrap" MaxHeight="80" Margin="0,8,0,0" />
-      </Grid>
+        </DataTemplate>
+       </TabControl.ContentTemplate>
+      </TabControl>
      </TabItem>
-     <TabItem Header="Dependencies">
-      <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,*" Margin="0,8,0,0">
-       <Grid ColumnDefinitions="*,Auto,Auto" IsEnabled="{Binding HasReadyDocument}">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-         <Button Content="Find Uses" Click="FindUses" />
-         <Button Content="Find Using" Click="FindUsing" />
-         <Button Content="Retry live" Click="RetryLiveDependencies" ToolTip.Tip="Recheck incomplete relationship coverage through the archive Worker" />
-        </StackPanel>
-        <Button Grid.Column="1" Content="Previous" Click="PreviousDependencyPage" IsEnabled="{Binding HasPreviousDependencyPage}" />
-        <Button Grid.Column="2" Content="Next" Click="NextDependencyPage" IsEnabled="{Binding HasNextDependencyPage}" />
-       </Grid>
-       <TextBlock Grid.Row="1" Text="{Binding DependencyStatus}" Classes="secondary" TextWrapping="Wrap" Margin="0,6" />
-       <ListBox Grid.Row="2" ItemsSource="{Binding DependencyResults}" SelectionChanged="DependencyResultSelected">
-        <ListBox.ItemTemplate><DataTemplate x:DataType="app:WorkspaceResource">
-         <TextBlock Text="{Binding DisplayPath}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayPath}" />
-        </DataTemplate></ListBox.ItemTemplate>
-       </ListBox>
-       <Expander Grid.Row="3" Header="Historical Resources suggestions" IsVisible="{Binding HasHistoricalDependencyResults}">
-        <ListBox ItemsSource="{Binding HistoricalDependencyResults}" MaxHeight="160">
-         <ListBox.ItemTemplate><DataTemplate x:DataType="app:WorkspaceResource">
-          <TextBlock Text="{Binding DisplayPath}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayPath}" />
-         </DataTemplate></ListBox.ItemTemplate>
-        </ListBox>
-       </Expander>
-       <TextBlock Grid.Row="4" Text="{Binding ImportHeading}" Margin="0,6" />
-       <ListBox Grid.Row="5" ItemsSource="{Binding Imports}" SelectionChanged="DependencySelected">
-        <ListBox.ItemTemplate><DataTemplate x:DataType="models:ImportMetadata"><StackPanel><TextBlock Text="{Binding Path}" TextWrapping="Wrap" /><TextBlock Text="{Binding Hash}" Classes="secondary" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
-       </ListBox>
-      </Grid>
+     <TabItem Header="Imports">
+      <ListBox x:Name="ReaderImports" SelectionChanged="DependencySelected">
+       <ListBox.ItemTemplate><DataTemplate x:DataType="models:ImportMetadata"><StackPanel><TextBlock Text="{Binding Path}" TextWrapping="Wrap" /><TextBlock Text="{Binding Hash}" Classes="secondary" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
      </TabItem>
      <TabItem Header="Buffers">
-      <ListBox ItemsSource="{Binding Buffers}">
+      <ListBox x:Name="ReaderBuffers">
        <ListBox.ItemTemplate><DataTemplate x:DataType="models:BufferMetadata"><StackPanel Spacing="3"><TextBlock Text="{Binding Index,StringFormat='Buffer {0}'}" /><TextBlock Text="{Binding MemorySize,StringFormat='Memory bytes: {0}'}" /><TextBlock Text="{Binding DiskSize,StringFormat='Disk bytes: {0}'}" /><TextBlock Text="{Binding Flags,StringFormat='Flags: {0}'}" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
       </ListBox>
      </TabItem>
     </TabControl>
-    <TextBlock Grid.Row="5" Text="{Binding Diagnostics}" Classes="secondary" TextWrapping="Wrap" MaxHeight="80" Margin="0,8,0,0" />
    </Grid>
   </Grid>
   <Border Grid.Row="4" Background="#202227" Padding="12,8"><TextBlock Text="{Binding Status}" AutomationProperties.AutomationId="wk.Status" ToolTip.Tip="{Binding Status}" Classes="secondary" TextTrimming="CharacterEllipsis" /></Border>

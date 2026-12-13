@@ -7,7 +7,7 @@ public sealed partial class ArchiveWorkspace
     private const long ProjectionBudget = ArchiveProjectionStore.ProjectionBudget;
     private readonly Dictionary<string, CatalogProjection> projections = [];
     public long CatalogBytes { get; private set; }
-    public bool SupportsCatalogSnapshots => backend is IArchiveCatalogService;
+    public bool SupportsCatalogSnapshots => readerArchives is null && backend is IArchiveCatalogService;
 
     private sealed record CatalogProjection(string Stamp, CatalogIndex Index, long Bytes, bool Restored);
 

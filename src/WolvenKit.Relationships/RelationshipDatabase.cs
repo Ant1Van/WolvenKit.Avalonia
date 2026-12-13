@@ -15,8 +15,8 @@ public sealed class RelationshipDatabase : IDisposable
 {
     internal const int Format = 1;
     internal const int ApplicationId = 0x574B4135; // WKA5
-    internal const int MaxTargets = 4096;
-    internal const int MaxOrigins = 32_000;
+    internal const int MaxTargets = int.MaxValue - 1;
+    internal const int MaxOrigins = int.MaxValue - 1;
 
     private readonly SqliteConnection connection;
 

@@ -27,8 +27,9 @@ public sealed partial class ArchiveWorkspace
             throw new ArgumentOutOfRangeException(nameof(query));
         var scope = browser is { } selection ? ScopeLabel(selection) + " archives" : id is null ? "All connected archives" : Get(id).Name;
         var archiveIds = browser is { } scoped ? ScopedSources(scoped) : id is null ? sourceOrder.ToArray() : [id];
-        if (backend is not WorkerClient worker || archiveIds.Length == 0)
-            return Empty(DependencyAvailability.NoData, "No Worker dependency data is available.");
+        var worker = backend as WorkerClient;
+        if ((readerArchives is null && worker is null) || archiveIds.Length == 0)
+            return Empty(DependencyAvailability.NoData, "No archive dependency data is available.");
         if (liveOnly && query.Offset == 0)
         {
             foreach (var sourceId in archiveIds) dependencyIndexes.Remove(sourceId);
@@ -51,7 +52,10 @@ public sealed partial class ArchiveWorkspace
         foreach (var (direction, operand) in terms)
         {
             var hash = ulong.TryParse(operand, NumberStyles.None, CultureInfo.InvariantCulture, out var numeric) && numeric != 0
-                ? numeric : await worker.HashDependencyOperandAsync(hashPath, operand, token);
+                ? numeric
+                : readerArchives is not null
+                    ? HashDependencyOperand(operand)
+                    : await worker!.HashDependencyOperandAsync(hashPath, operand, token);
             resolvedTerms.Add((direction, hash));
         }
         var indexes = new Dictionary<string, ResourceDependencies>();
@@ -272,12 +276,16 @@ public sealed partial class ArchiveWorkspace
         return suggestions;
     }, token);
 
-    private async Task<DependencyImports> GetDependencyImportsAsync(ResourceKey resource, WorkerClient worker,
+    private async Task<DependencyImports> GetDependencyImportsAsync(ResourceKey resource, WorkerClient? worker,
         string stamp, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (dependencyImports.TryGetValue((resource, stamp), out var saved)) return saved;
-        var imports = await worker.ReadDependenciesAsync(Get(resource.ArchiveId).Path, resource.Hash, token);
+        var path = Get(resource.ArchiveId).Path;
+        var imports = readerArchives is not null
+            ? await Task.Run(() => ReadDependencyImports(GetReaderArchive(path).Files.GetValueOrDefault(resource.Hash)
+                ?? throw new InvalidDataException("The dependency source was not found in the selected archive.")), token)
+            : await worker!.ReadDependenciesAsync(path, resource.Hash, token);
         if (!imports.Partial && FileStampMatches(Get(resource.ArchiveId).Path, stamp))
         {
             if (dependencyImports.Count == 32) dependencyImports.Remove(dependencyImports.Keys.First());
@@ -286,14 +294,16 @@ public sealed partial class ArchiveWorkspace
         return imports;
     }
 
-    private async Task<ResourceDependencies> GetDependencyIndexAsync(string id, WorkerClient worker, CancellationToken token)
+    private async Task<ResourceDependencies> GetDependencyIndexAsync(string id, WorkerClient? worker, CancellationToken token)
     {
         await EnsureStamp(id, token);
         var archive = Get(id);
         if (dependencyIndexes.TryGetValue(id, out var cached) && cached.Stamp == archive.Stamp)
             return cached.Index;
 
-        var index = new ResourceDependencies(await worker.IndexDependenciesAsync(archive.Path, token));
+        var index = new ResourceDependencies(readerArchives is not null
+            ? await Task.Run(() => ReadDependencyIndex(GetReaderArchive(archive.Path), token), token)
+            : await worker!.IndexDependenciesAsync(archive.Path, token));
         await EnsureStamp(id, token);
         token.ThrowIfCancellationRequested();
         if (archive.Stamp != Get(id).Stamp)

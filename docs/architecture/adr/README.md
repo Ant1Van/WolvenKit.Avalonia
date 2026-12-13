@@ -13,3 +13,5 @@ Platform limits and the evidence for that scope are recorded in the
 
 [0006 · Versioned SQLite relationships with live archive fallback](0006-versioned-relationship-snapshots.md)
 records A05 Resources Parity acceptance on macOS ARM64/APFS.
+
+[0007 · Upstream in-process Reader](0007-use-the-upstream-in-process-reader.md) records the current Desktop boundary.

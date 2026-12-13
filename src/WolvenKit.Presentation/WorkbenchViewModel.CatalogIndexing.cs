@@ -12,7 +12,7 @@ public sealed partial class WorkbenchViewModel
 
     public void StartCatalogIndexing()
     {
-        if (workspace.Installation is null) return;
+        if (workspace.UsesReaderArchives || workspace.Installation is null) return;
         autoIndex = true;
         indexFinished = false;
         TryStartCatalogIndexing();

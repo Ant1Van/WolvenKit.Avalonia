@@ -48,6 +48,7 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
     private bool hasMoreCatalog;
     [ObservableProperty] private ArchiveBrowserScope browserScope = ArchiveBrowserScope.Archive;
     public string BrowserScopeLabel => BrowserScope == ArchiveBrowserScope.AllSources ? "All Sources" : BrowserScope.ToString();
+    public bool ShowCatalogPaging => !workspace.UsesDirectReader;
     public bool CanNextCatalogPage => hasMoreCatalog ||
         (selectedCatalogFolder is null && offset + Resources.Count < MatchCount);
     public string NextCatalogLabel => catalogCoverage?.CanContinue == true && Resources.Count < 100 ? "Continue" : "Next";
@@ -264,6 +265,8 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
         RebuildArchiveRoots();
         await Refresh(token);
     });
+    public Task RefreshReaderAssetsAsync() => Run(token => Refresh(token));
+
     public Task SearchAsync() => Run(async token =>
     {
         offset = 0;
@@ -333,7 +336,7 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
             : await workspace.BrowseAsync(node.ArchiveId, query, token: token);
         var children = page.Directories.Select(item => new FolderNode(game ? item.Name : $"{item.Name} ({item.ResourceCount})",
             item.Path, node.Scope, node.ArchiveId, parent: parent)).ToList();
-        if (CountFolders(ArchiveFolders) - (node.IsMore ? 1 : CountFolders(parent.Children)) + CountFolders(children) + 1 > 4096)
+        if (!workspace.UsesReaderArchives && CountFolders(ArchiveFolders) - (node.IsMore ? 1 : CountFolders(parent.Children)) + CountFolders(children) + 1 > 4096)
             throw new InvalidOperationException("The tree reached its 4,096-node limit. Reset the tree or browse an individual archive.");
         if (!node.IsMore) parent.Children.Clear(); else parent.Children.Remove(node);
         foreach (var child in children) parent.Children.Add(child);
@@ -379,8 +382,9 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
             return;
         }
 
+        var limit = workspace.UsesDirectReader ? 100_000 : 100;
         var query = new ArchiveQuery(Filter, Extension, scope == ArchiveBrowserScope.AllSources ? "" : directory,
-            directory.Length == 0 || scope == ArchiveBrowserScope.AllSources, offset, 100);
+            directory.Length == 0 || scope == ArchiveBrowserScope.AllSources, offset, limit);
         var readyOnly = workspace.SupportsCatalogSnapshots && !allowCold && !ArchiveWorkspace.RequiresDependencySearch(query);
         var page = readyOnly
             ? await workspace.BrowseReadyAsync(scope, SelectedArchive?.Id, query, KnownRootType, token)
@@ -478,8 +482,6 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
         Status = $"{label} · {DependencySummary(coverage, page.MatchCount)} · {coverage.Scope}. {coverage.Detail}";
     }
 
-    public Task RetryLiveDependenciesAsync() => LoadDependenciesAsync(dependencyDirection, 0, liveOnly: true);
-
     public Task PageDependenciesAsync(int change)
     {
         if (change > 0 && !HasNextDependencyPage) return Task.CompletedTask;
@@ -495,15 +497,31 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
         Status = "Dependency opened read-only.";
     });
 
+    private WorkspaceResource? readerDocumentSource;
+
+    public void RecordReaderType(ResourceKey key, string rootType) => workspace.RecordReaderType(key, rootType);
+
+    public void SelectReaderDocumentSource(WorkspaceResource? source)
+    {
+        readerDocumentSource = source;
+        ResetDependencies();
+    }
+
     private Task LoadDependenciesAsync(DependencyDirection direction, int start, bool liveOnly = false) => Run(async token =>
     {
-        if (SelectedDocument is not { State: DocumentState.Ready } document) return;
-        var version = document.TreeVersion;
+        var readerSource = readerDocumentSource;
+        var document = SelectedDocument;
+        if (readerSource is null && document is not { State: DocumentState.Ready }) return;
+        var version = document?.TreeVersion;
         if (start == 0) ResetDependencies();
-        var page = await workspace.BrowseDocumentDependenciesAsync(document.Id, version, direction, start, token, BrowserScope, SelectedArchive?.Id, liveOnly);
+        var page = readerSource is not null
+            ? await workspace.BrowseReaderDocumentDependenciesAsync(readerSource, direction, start,
+                BrowserScope, SelectedArchive?.Id, token)
+            : await workspace.BrowseDocumentDependenciesAsync(document!.Id, version!.Value,
+                direction, start, token, BrowserScope, SelectedArchive?.Id, liveOnly);
         token.ThrowIfCancellationRequested();
-        if (document != SelectedDocument) return;
-        if (document.TreeVersion != version)
+        if (readerSource != readerDocumentSource || document != SelectedDocument) return;
+        if (document?.TreeVersion != version)
         {
             Status = "The document changed. Reload it before searching for dependencies.";
             return;
@@ -758,6 +776,8 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
         });
         return found;
     }
+
+    public void ReportStatus(string message) { Error = ""; Status = message; }
 
     public void ReportError(string message) { Error = message; Status = "Operation failed."; }
     private async Task Run(Func<CancellationToken, Task> action, string? busyStatus = null)

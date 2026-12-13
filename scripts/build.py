@@ -74,19 +74,11 @@ def build_upstream(stage, prepare=None, log_prefix="upstream"):
 def build_bundle(stage, upstream, native):
     binary_root = f"-p:WolvenKitBinaryRoot={upstream}"
     common = ["-c", "Release", "-m:1", "-nodeReuse:false", binary_root]
-    worker = stage / "worker"
     app = stage / "app"
-    run("worker-final-build", "dotnet", "build", "src/WolvenKit.Worker/WolvenKit.Worker.csproj", *common, "-o", worker)
-    codec = worker / "native/osx-arm64/libwkcodec.dylib"
-    codec.parent.mkdir(parents=True)
-    shutil.copy2(native / "libwkcodec.dylib", codec)
     run("desktop-final-build", "dotnet", "build", "src/WolvenKit.Desktop/WolvenKit.Desktop.csproj", *common, "-o", app)
-    shutil.copy2(native / "wk-macos-supervisor", app)
-    shutil.copytree(worker, app / "worker")
-
-    for name, output in {"SandboxProbe": "sandbox", "CrashWorker": "crash", "HangWorker": "hang"}.items():
-        run(f"{name.lower()}-final-build", "dotnet", "build", f"tests/{name}/{name}.csproj",
-            *common, "-o", stage / "fixtures" / output)
+    desktop_codec = app / "native/osx-arm64/libwkcodec.dylib"
+    desktop_codec.parent.mkdir(parents=True)
+    shutil.copy2(native / "libwkcodec.dylib", desktop_codec)
 
     bundle = stage / "WolvenKit.app/Contents"
     mac = bundle / "MacOS"
@@ -148,7 +140,6 @@ def main():
         require_regression_inputs(game)
 
     ARTIFACTS.mkdir(exist_ok=True)
-    run("prepare-reuse", sys.executable, ROOT / "scripts/prepare_reuse.py")
     with tempfile.TemporaryDirectory(prefix=".build-stage-", dir=ARTIFACTS) as folder:
         stage = Path(folder)
         upstream = build_upstream(stage)
@@ -157,8 +148,6 @@ def main():
             native_regression(game)
         build_bundle(stage, upstream, native)
         destinations = {
-            "worker": ARTIFACTS / "worker",
-            "fixtures": ARTIFACTS / "fixtures",
             "app": MAC_OUTPUT / "app",
             "WolvenKit.app": MAC_OUTPUT / "WolvenKit.app",
             "upstream": ARTIFACTS / "upstream-build",

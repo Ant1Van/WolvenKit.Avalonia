@@ -1,4 +1,4 @@
-using WolvenKit.Common.Services;
+using WolvenKit.Adapters;
 using Xunit;
 
 namespace WolvenKit.Tests;

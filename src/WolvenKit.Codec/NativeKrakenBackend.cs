@@ -4,8 +4,8 @@ using WolvenKit.Core.Compression;
 
 namespace WolvenKit.Codec;
 
-/// <summary>The original Core resolver and decoder module stay alive for the lifetime of the worker.</summary>
-internal sealed class NativeKrakenBackend(string runtimeId, string libraryName) : INativeCodecBackend
+/// <summary>Loads the native Kraken/Oodle codec and binds WolvenKit.Core's P/Invoke resolver for the process lifetime.</summary>
+internal sealed class NativeKrakenBackend(string runtimeId, string[] libraryNames) : INativeCodecBackend
 {
     private static readonly object Gate = new();
     private static IntPtr module;
@@ -17,21 +17,18 @@ internal sealed class NativeKrakenBackend(string runtimeId, string libraryName) 
             if (module != IntPtr.Zero)
                 return;
 
-            var path = Path.Combine(AppContext.BaseDirectory, "native", runtimeId, libraryName);
-            if (!File.Exists(path) || File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
-                throw new DllNotFoundException("The worker's trusted native codec is missing or is a symbolic link.");
+            var path = ResolvePath();
+            if (path is null || File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
+                throw new DllNotFoundException($"Native codec for {runtimeId} is missing or is a symbolic link.");
 
             var handle = OperatingSystem.IsWindows() ? LoadWindowsModule(path) : NativeLibrary.Load(path);
             try
             {
+                _ = NativeLibrary.GetExport(handle, "Kraken_Compress");
                 _ = NativeLibrary.GetExport(handle, "Kraken_Decompress");
-                _ = NativeLibrary.GetExport(handle, "WK_LiveAllocationBytes");
-                _ = NativeLibrary.GetExport(handle, "WK_LastError");
                 NativeLibrary.SetDllImportResolver(typeof(KrakenNative).Assembly,
                     (name, _, _) => name == "kraken" ? handle : IntPtr.Zero);
-                if (OperatingSystem.IsWindows())
-                    CompressionSettings.Get().UseOodle = false;
-                // Core caches native function pointers, so the module is never unloaded during the worker's lifetime.
+                // Core caches native function pointers, so the module is never unloaded during the process lifetime.
                 module = handle;
             }
             catch
@@ -40,6 +37,20 @@ internal sealed class NativeKrakenBackend(string runtimeId, string libraryName) 
                 throw;
             }
         }
+    }
+
+    private string? ResolvePath()
+    {
+        foreach (var libraryName in libraryNames)
+        {
+            var nested = Path.Combine(AppContext.BaseDirectory, "native", runtimeId, libraryName);
+            if (File.Exists(nested))
+                return nested;
+            var root = Path.Combine(AppContext.BaseDirectory, libraryName);
+            if (File.Exists(root))
+                return root;
+        }
+        return null;
     }
 
     private static IntPtr LoadWindowsModule(string path)

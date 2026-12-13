@@ -53,16 +53,13 @@ Prefer calling original Core/RED4 and relevant linked sources over writing alter
 
 **Do not edit the pinned upstream or Kraken checkout in place.** Changes to owned adapters, generated-source recipes and platform integration belong here. A proposed upstream change should be planned and reviewed independently.
 
-### Keep the worker boundary intact
+### Follow the in-process upstream architecture
 
-- Untrusted archive input and native decoding belong in the worker, not the Avalonia process.
-- The worker communicates using the current length-prefixed JSON protocol. Its **stdout is reserved for IPC frames**; diagnostic text belongs on stderr.
-- Do not add a silent unsandboxed fallback if a required sandbox is unavailable.
-- Preserve selected-archive access, path validation, timeouts, size/memory bounds and cleanup on cancellation or crashes.
-- Do not expand filesystem/network permissions to make a failing test green without reviewing the resulting trust boundary.
-- Treat a separate process as fault isolation, **not automatically an operating-system sandbox**.
+- Follow [ADR 0007](docs/architecture/adr/0007-use-the-upstream-in-process-reader.md): archives, CR2W parsing, document lifecycles, and project management run in-process inside Desktop using the pinned upstream implementations.
+- Do not introduce speculative Worker processes, IPC protocols, supervisors, sandboxes, or artificial limits without explicit owner approval.
+- Only make necessary WPF-to-Avalonia UI adaptations and OS-specific path/codec compatibility changes.
 
-See [Architecture](docs/architecture/overview.md) for the concrete limits and residual risks.
+See [Architecture](docs/architecture/overview.md) for the current in-process architecture and remaining milestones.
 
 ### Preserve data and format compatibility
 

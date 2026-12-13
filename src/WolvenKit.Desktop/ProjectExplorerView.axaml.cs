@@ -89,6 +89,7 @@ public partial class ProjectExplorerView : UserControl
                 Menu("Paste…", Paste),
                 Menu("Rename…", Rename),
                 Menu("Move…", Move),
+                Menu("Delete (Move to Trash)…", Delete),
                 Menu("Open in Asset Browser", Asset),
                 Menu("Refresh", Refresh)
             }
@@ -263,6 +264,12 @@ public partial class ProjectExplorerView : UserControl
         var session = Explorer.Session;
         if (await PromptName("Move", item.Path, "Destination path relative to the project root") is { } destination)
             await RunPlan([new(ProjectMutationKind.Move, item.Path, destination)], session);
+    }
+
+    private async void Delete(object? sender, RoutedEventArgs args)
+    {
+        if (!CanAct || Explorer.Selection is not { IsMore: false, IsPlaceholder: false } item) return;
+        await RunPlan([new(ProjectMutationKind.Trash, item.Path)], Explorer.Session);
     }
 
     private async void Copy(object? sender, RoutedEventArgs args)

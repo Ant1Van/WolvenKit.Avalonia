@@ -34,7 +34,7 @@ public sealed class DependencyPreparationTests
             WriteArchive(path, sourceHash, resource.ToArray(), [sourceName, targetName]);
 
             var nodesLoaded = 0;
-            var hashes = new HashService(() => { },
+            var hashes = new WolvenKit.Adapters.HashService(() => { },
                 () => throw new InvalidOperationException("A05 must not load missing extensions"),
                 () => nodesLoaded++,
                 () => throw new InvalidOperationException("A05 must not load TweakDB"));

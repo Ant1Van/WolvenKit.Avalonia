@@ -1,5 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault></PropertyGroup><ItemGroup>
-<ProjectReference Include="../WolvenKit.Sandbox/WolvenKit.Sandbox.csproj" />
+<ProjectReference Include="../WolvenKit.App/WolvenKit.App.csproj" />
+<ProjectReference Include="../WolvenKit.Codec/WolvenKit.Codec.csproj" />
+<PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.2" />
+<PackageReference Include="Splat.Microsoft.Extensions.DependencyInjection" Version="15.3.1" />
+<Reference Include="WolvenKit.RED4">
+  <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath>
+</Reference>
+<Reference Include="WolvenKit.Core">
+  <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath>
+</Reference>
 <ProjectReference Include="../WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
 <ProjectReference Include="../WolvenKit.Application/WolvenKit.Application.csproj" />
 <ProjectReference Include="../WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
@@ -19,26 +28,12 @@
 <PropertyGroup Condition="'$(EnableGuiLab)' == 'true'">
   <DefineConstants>$(DefineConstants);WK_GUI_LAB</DefineConstants>
 </PropertyGroup>
-<PropertyGroup Condition="'$(WindowsW6Diagnostic)' == 'true'">
-  <DefineConstants>$(DefineConstants);WK_WINDOWS_W6_DIAGNOSTIC</DefineConstants>
-  <AssemblyName>WolvenKit.Desktop.W6</AssemblyName>
-</PropertyGroup>
-<ItemGroup Condition="'$(WindowsW6Diagnostic)' == 'true'">
-  <EmbeddedResource Include="$(WindowsW6WorkerManifest)" LogicalName="W6.Worker.SHA256SUMS" />
+<ItemGroup Condition="'$(DesktopPlatform)' == 'Windows'">
+  <Content Include="$(UpstreamRoot)/WolvenKit.Core/lib/kraken.dll" Link="kraken.dll"
+           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 </ItemGroup>
-<Target Name="ValidateWindowsW6Diagnostic" BeforeTargets="PrepareForBuild"
-        Condition="'$(WindowsW6Diagnostic)' == 'true' and ('$(RuntimeIdentifier)' != 'win-x64' or '$(SelfContained)' != 'true')">
-  <Error Text="W6 diagnostics require a self-contained win-x64 Desktop build." />
-</Target>
-<PropertyGroup Condition="'$(EnableEncoderIpc)' == 'true' and '$(DesktopPlatform)' == 'macOS'">
-  <DefineConstants>$(DefineConstants);WK_ENCODER_IPC</DefineConstants>
-</PropertyGroup>
-<ItemGroup Condition="'$(EnableEncoderIpc)' == 'true' and '$(DesktopPlatform)' == 'macOS'">
-  <ProjectReference Include="$(WolvenKitBinaryRoot)/WolvenKit.RED4/WolvenKit.RED4.csproj" />
-  <ProjectReference Include="$(WolvenKitBinaryRoot)/WolvenKit.Core/WolvenKit.Core.csproj" />
-  <EmbeddedResource Include="$(EncoderDigestFile)" LogicalName="Encoder.SHA256" />
+<ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
+  <Content Include="$(UpstreamRoot)/WolvenKit.Core/lib/libkraken.so" Link="libkraken.so"
+           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 </ItemGroup>
-<PropertyGroup Condition="'$(EnableEncoderIpc)' == 'true' and '$(DesktopPlatform)' == 'macOS' and '$(EncoderIpcValidation)' == 'true'">
-  <DefineConstants>$(DefineConstants);WK_ENCODER_IPC_VALIDATION</DefineConstants>
-</PropertyGroup>
 </Project>

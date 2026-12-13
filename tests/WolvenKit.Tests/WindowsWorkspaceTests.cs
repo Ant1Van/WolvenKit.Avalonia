@@ -231,8 +231,8 @@ public sealed class WindowsWorkspaceTests
         Assert.Equal(ProjectOperationState.Unsupported, (await operations.ApplyAsync(replace, new Dictionary<int, ProjectConflictDecision>
             { [Assert.Single(replace.Items).Id] = ProjectConflictDecision.Replace })).State);
         var trash = await operations.PreviewAsync([new(ProjectMutationKind.Trash, "source/raw/copied.txt")]);
-        Assert.Equal(ProjectOperationState.Unsupported, (await operations.ApplyAsync(trash)).State);
-        Assert.True(File.Exists(Path.Combine(session.SourcePath, "raw", "copied.txt")));
+        AssertCompleted(await operations.ApplyAsync(trash));
+        Assert.False(File.Exists(Path.Combine(session.SourcePath, "raw", "copied.txt")));
     }
 
     [WindowsFact]

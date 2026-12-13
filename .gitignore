@@ -64,6 +64,7 @@ secrets/
 
 # Local crash, game, and manually staged macOS output.
 *.app/
+!/src/WolvenKit.App/
 *.dSYM/
 *.crash
 *.archive

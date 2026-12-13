@@ -1,3 +1,8 @@
+using DynamicData;
+using Microsoft.Extensions.DependencyInjection;
+using WolvenKit.Common;
+using WolvenKit.Desktop;
+using WolvenKit.RED4.Archive;
 using WolvenKit.Application;
 using WolvenKit.Contracts;
 using WolvenKit.Presentation;
@@ -6,6 +11,7 @@ using Xunit;
 
 namespace WolvenKit.Tests;
 
+[Collection(ReaderTestProfile.CollectionName)]
 public sealed class A05PublishedRelationshipsTests : IDisposable
 {
     private readonly DirectoryInfo fixture = Directory.CreateDirectory(
@@ -64,6 +70,69 @@ public sealed class A05PublishedRelationshipsTests : IDisposable
     }
 
     [Fact]
+    public async Task PublishedResultsUseTheCurrentUpstreamSourceCacheWinner()
+    {
+        const ulong hash = 7339834297750940952UL;
+        var archive = Path.Combine(AppContext.BaseDirectory, "Fixtures", "windows-smoke.archive");
+        var first = Path.Combine(fixture.FullName, "first.archive");
+        var second = Path.Combine(fixture.FullName, "second.archive");
+        File.Copy(archive, first);
+        File.Copy(archive, second);
+
+        using var profile = new ReaderTestProfile();
+        using var host = GenericHost.CreateHostBuilder([]).Build();
+        var manager = host.Services.GetRequiredService<IArchiveManager>();
+        var published = new Published { Hashes = [hash] };
+        await using var workspace = new ArchiveWorkspace(null, relationships: published, readerArchives: manager);
+        var firstSource = await workspace.AddAsync(first);
+        await workspace.AddAsync(second);
+        manager.LoadArchive(first, EArchiveSource.Base);
+        manager.LoadArchive(second, EArchiveSource.Mod);
+        var selection = new WorkspaceResource(firstSource, new(hash, "resource.area", 1, ".area"), null);
+        var found = await workspace.BrowseAsync(firstSource.Id, new(Text: $"h:{hash}"));
+        Assert.Equal(first, Assert.Single(found.Entries).Archive.Path);
+        var all = await workspace.BrowseScopedAsync(ArchiveBrowserScope.AllSources, new(Text: $"h:{hash}"));
+        Assert.Equal(first, Assert.Single(all.Entries).Archive.Path);
+        try
+        {
+            foreach (var direction in new[] { DependencyDirection.UsedBy, DependencyDirection.Using })
+            {
+                var result = await workspace.BrowseResourceDependenciesAsync(selection, direction);
+                Assert.Equal(second, Assert.Single(result.Entries).Archive.Path);
+            }
+
+            foreach (var item in manager.Archives.Items.OfType<Archive>().ToArray())
+                item.Dispose();
+            manager.Archives.Clear();
+            manager.LoadArchive(second, EArchiveSource.Mod);
+            manager.LoadArchive(first, EArchiveSource.Base);
+
+            var reloaded = await workspace.BrowseReaderDocumentDependenciesAsync(selection, DependencyDirection.UsedBy,
+                0, ArchiveBrowserScope.AllSources, null, CancellationToken.None);
+            Assert.Equal(first, Assert.Single(reloaded.Entries).Archive.Path);
+            Assert.Equal(0, published.FallbackOpens);
+
+            var rows = new List<ulong>();
+            var snapshot = await workspace.GenerateRelationshipsAsync(firstSource.Id,
+                origin => Assert.Equal(firstSource.Path, origin.Name),
+                (owner, targets, incomplete) =>
+                {
+                    Assert.Empty(targets);
+                    Assert.False(incomplete);
+                    rows.Add(owner);
+                },
+                null, CancellationToken.None);
+            Assert.Equal([hash], rows);
+            Assert.Equal(new ArchiveWorkspace.RelationshipGeneration(1, 1, 0), snapshot);
+        }
+        finally
+        {
+            foreach (var item in manager.Archives.Items.OfType<Archive>())
+                item.Dispose();
+        }
+    }
+
+    [Fact]
     public async Task AvailableEmptyPublishedQueryDoesNotConsultCatalogsOrFallback()
     {
         Write("archive/Mac/content/basegame_9_test.archive");
@@ -100,6 +169,59 @@ public sealed class A05PublishedRelationshipsTests : IDisposable
         Assert.Equal("Operation canceled.", model.Status);
         Assert.Contains(selected, model.Resources);
         Assert.Equal(0, published.FallbackOpens);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReaderDependenciesRequireWolvenKitResourcesWithoutLiveFallback(bool queryThrows)
+    {
+        using var profile = new ReaderTestProfile();
+        using var host = GenericHost.CreateHostBuilder([]).Build();
+        var manager = host.Services.GetRequiredService<IArchiveManager>();
+        var archive = Path.Combine(AppContext.BaseDirectory, "Fixtures", "windows-smoke.archive");
+        var first = Path.Combine(fixture.FullName, "first.archive");
+        File.Copy(archive, first);
+        const ulong hash = 7339834297750940952UL;
+        var provider = new UnavailableResources(queryThrows);
+        await using var workspace = new ArchiveWorkspace(null, relationships: provider, readerArchives: manager);
+        try
+        {
+            var selected = await workspace.AddAsync(first);
+            var row = new WorkspaceResource(selected, new(hash, "resource.area", 1, ".area"), null);
+
+            foreach (var direction in new[] { DependencyDirection.UsedBy, DependencyDirection.Using })
+            {
+                var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    workspace.BrowseResourceDependenciesAsync(row, direction));
+                Assert.Contains(queryThrows
+                    ? "Internal database query failed"
+                    : "Wolvenkit-Resources plugin is not installed", error.Message);
+            }
+            Assert.Equal(0, provider.FallbackOpens);
+        }
+        finally
+        {
+            foreach (var item in manager.Archives.Items.OfType<Archive>())
+                item.Dispose();
+        }
+    }
+
+    private sealed class UnavailableResources(bool queryThrows) : IRelationshipSnapshots
+    {
+        public int FallbackOpens { get; private set; }
+
+        public Task<IRelationshipSnapshot?> OpenAsync(CancellationToken token, bool includePublished = true)
+        {
+            FallbackOpens++;
+            return Task.FromResult<IRelationshipSnapshot?>(null);
+        }
+
+        public Task<PublishedRelationshipResult?> QueryPublishedAsync(RelationshipArchive source, ulong resource,
+            DependencyDirection direction, CancellationToken token) =>
+            queryThrows
+                ? throw new InvalidDataException("corrupt sqlite")
+                : Task.FromResult<PublishedRelationshipResult?>(null);
     }
 
     private void Write(string relative)

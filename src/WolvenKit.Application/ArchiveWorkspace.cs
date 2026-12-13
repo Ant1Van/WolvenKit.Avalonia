@@ -3,13 +3,18 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Text.Json;
 using WolvenKit.Contracts;
+using WolvenKit.Common;
+using WolvenKit.Common.Model;
 namespace WolvenKit.Application;
 
 /// <summary>Many bounded catalogs/documents, one active sandbox worker. A path switch never widens its sandbox.</summary>
 public sealed partial class ArchiveWorkspace : IAsyncDisposable
 {
     private const int MaxDocuments = 8, MaxDocumentBytes = 24 * 1024 * 1024;
-    private readonly IArchiveQueryService backend;
+    private readonly IArchiveQueryService? backend;
+    private readonly IArchiveManager? readerArchives;
+    private readonly Func<RedFileSystemModel?>? readerGameRoot;
+    private readonly Func<IReadOnlyList<RedFileSystemModel>>? readerModRoots;
     private readonly ArchiveProjectionStore? projectionStore;
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly Dictionary<string, ArchiveDescriptor> archives = [];
@@ -30,17 +35,24 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
     private long installationGeneration;
     private readonly Action<string>? schedulingTrace;
     private readonly ConcurrentDictionary<ResourceKey, byte> readyDocuments = new();
+    public bool UsesReaderArchives => readerArchives is not null;
     public long InstallationVersion => Volatile.Read(ref installationGeneration);
     public GameInstallation? Installation { get; private set; }
-    public ArchiveWorkspace(IArchiveQueryService backend, int cacheCapacity = 12, Action<string>? protectArchive = null,
+    public ArchiveWorkspace(IArchiveQueryService? backend, int cacheCapacity = 12, Action<string>? protectArchive = null,
         Func<string, ArchiveLayout?, CancellationToken, Task<InstallationSources>>? scanInstallation = null,
-        ArchiveProjectionStore? projectionStore = null, Action<string>? schedulingTrace = null, IRelationshipSnapshots? relationships = null)
+        ArchiveProjectionStore? projectionStore = null, Action<string>? schedulingTrace = null, IRelationshipSnapshots? relationships = null,
+        IArchiveManager? readerArchives = null, Func<RedFileSystemModel?>? readerGameRoot = null,
+        Func<IReadOnlyList<RedFileSystemModel>>? readerModRoots = null)
     {
+        if (backend is null && readerArchives is null) throw new ArgumentNullException(nameof(backend));
         if (cacheCapacity is < 1 or > 12) throw new ArgumentOutOfRangeException(nameof(cacheCapacity));
         this.backend = backend; this.cacheCapacity = cacheCapacity; this.protectArchive = protectArchive;
-        this.projectionStore = ArchiveFileVersion.SupportsNativeVersion ? projectionStore : null;
+        this.projectionStore = readerArchives is null && ArchiveFileVersion.SupportsNativeVersion ? projectionStore : null;
         this.schedulingTrace = schedulingTrace;
         this.relationships = relationships;
+        this.readerArchives = readerArchives;
+        this.readerGameRoot = readerGameRoot;
+        this.readerModRoots = readerModRoots;
         this.scanInstallation = scanInstallation ?? ((path, layout, token) =>
             Task.Run(() => ArchiveSources.Scan(path, token, layout), token));
     }
@@ -48,6 +60,8 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
     public IReadOnlyList<ReadOnlyDocument> Documents => documents.ToArray();
     public ReadOnlyDocument? ActiveDocument { get; private set; }
     public event Action? DocumentLoading;
+
+    public void RecordReaderType(ResourceKey key, string rootType) => knownTypes[key] = rootType;
 
     public bool CanExpandDocument(ReadOnlyDocument document) =>
         document.State == DocumentState.Ready &&
@@ -63,7 +77,7 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
         path = Path.GetFullPath(path);
         var existing = archives.Values.FirstOrDefault(a => string.Equals(a.Path, path, PathComparison));
         if (existing is not null && manualOrder.Contains(existing.Id)) return existing;
-        if (manualOrder.Count >= 8) throw new InvalidOperationException("You can connect up to 8 archives.");
+        if (readerArchives is null && manualOrder.Count >= 8) throw new InvalidOperationException("You can connect up to 8 archives.");
         if (existing is not null && sourceOrder.Contains(existing.Id))
         {
             manualOrder.Add(existing.Id);
@@ -73,9 +87,15 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
         var generation = Volatile.Read(ref installationGeneration);
         ArchivePage? page = null;
         CatalogProjection? projection = null;
-        if (backend is IArchiveCatalogService reader)
+        if (readerArchives is not null)
+        {
+            await Task.Run(() => readerArchives.LoadArchive(path), token);
+            var archive = GetReaderArchive(path);
+            page = new(archive.Name, archive.Files.Count, 0, 0, [], [], 0);
+        }
+        else if (backend is IArchiveCatalogService reader)
             projection = await GetProjectionAsync(reader, path, Stamp(path), token);
-        else page = await backend.QueryAsync(path, new(Limit: 100), token);
+        else page = await backend!.QueryAsync(path, new(Limit: 100), token);
         lock (installationGate)
         {
             token.ThrowIfCancellationRequested();
@@ -89,7 +109,8 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
             ClearScopeScans();
             manualOrder.Add(descriptor.Id);
             if (projection is not null) SaveProjection(descriptor.Id, projection);
-            else Cache(descriptor.Id, new(Limit: 100, SourcePath: Path.GetFileName(path)), page!);
+            else if (readerArchives is null) Cache(descriptor.Id, new(Limit: 100, SourcePath: Path.GetFileName(path)), page!);
+            else PublishCatalogView();
             return descriptor;
         }
     }, token);
@@ -348,7 +369,7 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
                 content = opened.Summary with { Properties = DisplayNodes(opened.Root, "root") };
             }
             else
-                content = await backend.ReadAsync(Get(id).Path, hash, token);
+                content = await backend!.ReadAsync(Get(id).Path, hash, token);
             token.ThrowIfCancellationRequested();
             if (installation != Volatile.Read(ref installationGeneration))
                 throw new DocumentOperationRejectedException("The installation changed while opening the resource.");
@@ -661,7 +682,8 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
         {
             _ = Get(id); foreach (var document in documents.Where(d => d.Key.ArchiveId == id).ToArray()) Close(document);
             archives.Remove(id); pendingArchiveReloads.Remove(id); sourceOrder.Remove(id); manualOrder.Remove(id); ClearScopeScans(); Invalidate(id); PublishCatalogView(); foreach (var key in knownTypes.Keys.Where(k => k.ArchiveId == id).ToArray()) knownTypes.TryRemove(key, out _);
-            await backend.ReleaseAsync(token); return true;
+            if (backend is not null) await backend.ReleaseAsync(token);
+            return true;
         }, token);
     }
     private void Close(ReadOnlyDocument document)
@@ -686,13 +708,21 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
     {
         token.ThrowIfCancellationRequested();
         await EnsureStamp(id, token);
+        if (readerArchives is not null)
+        {
+            var source = Get(id);
+            var page = await Task.Run(() => BrowseReaderAssets([source], ArchiveBrowserScope.Archive, query, null, token), token);
+            var archive = readerArchives.Archives.Lookup(source.Path);
+            return new(source.Name, archive.HasValue ? archive.Value.Files.Count : 0,
+                page.MatchCount, page.Offset, page.Entries.Select(row => row.Entry).ToArray(), page.Directories, page.DirectoryCount);
+        }
         query = query with { SourcePath = Get(id).SourcePath ?? Path.GetFileName(Get(id).Path) };
         if (backend is IArchiveCatalogService reader)
             return await QueryProjectionAsync(id, reader, query, token);
         var key = CacheKey(id, query);
         for (var node = pages.First; node is not null; node = node.Next)
             if (node.Value.Key == key) { var page = node.Value.Page; var bytes = node.Value.Bytes; pages.Remove(node); pages.AddFirst((key, page, bytes)); return page; }
-        var result = await backend.QueryAsync(Get(id).Path, query, token); token.ThrowIfCancellationRequested(); Cache(id, query, result);
+        var result = await backend!.QueryAsync(Get(id).Path, query, token); token.ThrowIfCancellationRequested(); Cache(id, query, result);
         archives[id] = Get(id) with { EntryCount = result.TotalEntries }; return result;
     }
     private async Task EnsureStamp(string id, CancellationToken token)
@@ -700,7 +730,7 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
         var descriptor = Get(id); var stamp = Stamp(descriptor.Path);
         if (stamp == descriptor.Stamp && !pendingArchiveReloads.Contains(id)) return;
         if (stamp != descriptor.Stamp) MarkSourceChanged(id);
-        await backend.ReleaseAsync(token);
+        if (backend is not null) await backend.ReleaseAsync(token);
         archives[id] = descriptor with { Stamp = stamp, EntryCount = 0, UnresolvedTypes = 0 };
         pendingArchiveReloads.Remove(id);
     }
@@ -747,7 +777,8 @@ public sealed partial class ArchiveWorkspace : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref disposed, 1) != 0) return;
-        await backend.DisposeAsync(); await gate.WaitAsync();
+        if (backend is not null) await backend.DisposeAsync();
+        await gate.WaitAsync();
         try { foreach (var document in documents.ToArray()) Close(document); archives.Clear(); sourceOrder.Clear(); knownTypes.Clear(); pages.Clear(); projections.Clear(); dependencyIndexes.Clear(); dependencyImports.Clear(); cachedBytes = 0; CatalogBytes = 0; }
         finally { gate.Release(); }
     }

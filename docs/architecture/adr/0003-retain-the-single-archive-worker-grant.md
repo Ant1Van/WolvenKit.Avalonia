@@ -1,6 +1,6 @@
 # ADR 0003 · Retain the single-archive Worker grant
 
-**Status** — accepted decision. Stage 1 is **ACCEPTED** for the five macOS ARM64/APFS owner
+**Status** — superseded for the normal Desktop Reader by [ADR 0007](0007-use-the-upstream-in-process-reader.md). Stage 1 remains historically **ACCEPTED** for the five macOS ARM64/APFS owner
 GUI scenarios. [Acceptance and platform scope](../archive-projections.md#stage-1-acceptance-history)
 
 ## Context

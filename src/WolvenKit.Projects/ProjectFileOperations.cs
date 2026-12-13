@@ -376,8 +376,6 @@ public sealed class ProjectFileOperations : IDisposable
 
     private static void RejectUnsupported(ProjectMutationKind kind)
     {
-        if (OperatingSystem.IsWindows() && kind == ProjectMutationKind.Trash)
-            throw new PlatformNotSupportedException("Windows Delete requires a verified Recycle Bin backend.");
         if (kind == ProjectMutationKind.ExternalMove)
             throw new PlatformNotSupportedException("Removing an external source is not supported.");
         if (!Enum.IsDefined(kind))
