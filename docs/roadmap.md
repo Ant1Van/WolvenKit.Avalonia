@@ -28,22 +28,29 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Upstream `RedJsonSerializer` / `RedFileDto` CR2W ↔ JSON conversion, Asset Browser multi-select `Add to Mod`, Project Explorer Delete to system Trash / Recycle Bin, and `Pack Mod` / `Install Mod` (including `source/resources/**` and macOS `archive/Mac/mod` mapping) + `Open Packed`.
 - Original upstream `TaskBarIcon.ico` integrated across macOS (`.icns`), Windows, and Linux.
 
+### 3. Upstream Modkit RED4 import/export, cross-platform `RedImage`, Tool ViewModels, and Texture Preview
+- **Status:** **Verified** on **macOS ARM64** (190 automated tests including real Steam `.xbm`, `.mesh`, `.inkatlas`, and `tweakdb_ep1.bin` round-trips + live GUI acceptance); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Upstream pin updated to `8597a211b1d19d25a667489185843fffccd26322` (`10.0.0-beta.2-nightly.2026-12-13`) with one-command `scripts/bootstrap.py`.
+- Cross-platform `RedImage`, `DDSUtils`, and `Texconv` implemented using `BCnEncoder.Net` (MIT) + `SkiaSharp` (MIT) + built-in 32-bit TGA codec (BC1–BC7/DDS ↔ PNG/TGA/BMP/JPEG, XBM/TexArray/CubeMap/EnvProbe, zero Windows dependencies).
+- Full upstream `WolvenKit.Modkit/RED4` pipeline (`ModTools : IModTools`, `Export`, `Import`, `Unbundle`, `Pack`, `Rebuild`, `RedConverter`, `Mesh`/`Animation`/`MorphTarget`/`Rig`/`Entity`/`Material`/`Mlmask` tools) linked directly from `upstream/`.
+- Upstream **Export Tool** (`ExportViewModel`, `ExportableItemViewModel`), **Import Tool** (`ImportViewModel`, `ImportableItemViewModel`), `ImportExportHelper`, **Tweak Browser** (`TweakBrowserViewModel` + `TweakXL` YAML export), **LocKey Browser** (`LocKeyBrowserViewModel`), **Log** (`LogViewModel` + `AppLogSink`), and **Settings** dialog ported and wired in `GenericHost`.
+- Cross-platform **Texture Preview** (`RDTTextureViewModel`: `.xbm`, `.cubemap`, `.texarray`, `.envprobe`, PNG export, in-place `.xbm` texture replacement) and **inkTextureAtlas Part Mapping** (`RDTInkTextureAtlasViewModel`: slot selector, cropped thumbnails, Redscript copy, PNG export) enabled in `RedDocumentViewModel`.
+
 ## Next engineering priorities
 
-### 1. `WolvenKit.Modkit` import/export pipelines (Backend)
-- Port upstream `WolvenKit.Modkit/RED4` export and import tools (`.mesh`/`.anims`/`.morphtarget` ↔ glTF/GLB, `.xbm`/`.mlmask`/`.inkatlas` ↔ PNG/TGA/DDS, `.wem`, Uncook) with cross-platform texture/image backends.
+### 1. Remaining backend tools & scripting
+- **WScript** (`AppScriptService` + `WScriptDocumentViewModel` using cross-platform `ClearScript.V8`).
+- **Audio conversion** (`OpusTools` and `.wem` ↔ `.wav`/`.ogg` without Windows-only `NAudio.WinForms`).
+- **Node graph ViewModels & utilities** (`QuestPhaseGraphViewModel`, `SceneGraphViewModel`, `BehaviorGraphViewModel`, `HashToolViewModel`, `ArchiveXlItemService`, `TweakXLDocumentViewModel`).
 
-### 2. Upstream tool ViewModels and Avalonia UI shell (Backend + UI)
-- Port upstream `WolvenKit.App` tool ViewModels without WPF coupling: **Tweak Browser**, **LocKey Browser**, **Import/Export Tool**, **Settings**, **Log/Console**, and **Launch Profiles**.
-- Port the Avalonia UI shell toward an upstream-style dockable multi-pane layout, themes, and file-type icons.
+### 2. Avalonia UI 1:1 parity
+- Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout, themes, and file-type icons on top of the ported upstream ViewModels.
 
-### 3. Visual editors (deferred platform blockers)
-- **Texture preview:** Upstream `RDTTextureViewModel` / `RedImage` uses `DirectXTexNet` (Windows x64 `DirectXTexNetImpl.dll`). Preserve upstream predicates and integration points while introducing a cross-platform texture decode/display path.
-- **3D / mesh / entity / world viewers:** Upstream uses `HelixToolkit.Wpf.SharpDX` and WPF Media3D. Preserve upstream `RedDocumentViewModel` tab wiring for the Avalonia 3D viewport port.
+### 3. Phase 4 — Cross-platform 3D rendering architecture
+- Shared REDengine scene preparation layer (geometry, materials, textures, skeletons, shaders) feeding platform backends (Windows x64: `HelixToolkit.SharpDX`/DX11, macOS ARM64: native Metal/MetalKit, Linux: `HelixToolkit.Nex`/Vulkan candidate).
 
-### 4. Linux x64 physical runtime and CI
-- Upstream pin is updated to `8597a211` (`10.0.0-beta.2-nightly.2026-12-13`).
-- Physically verify the `linux-x64` self-contained build (`libkraken.so`) on an x86_64 Linux host.
+### 4. Cross-platform physical runtime & CI
+- Physically verify the newest Modkit/Tools/Texture Preview features on **Windows x64**, **Linux ARM64**, and **Linux x64** (`libkraken.so`).
 - Expand automated cross-platform CI across macOS ARM64, Windows x64, and Linux.
 
 ## Historical records

@@ -26,15 +26,18 @@ The source revisions currently used for development are pinned and documented in
 | Pack & Install Mod | `Pack Mod` (`source/archive` → `packed/archive/pc/mod/<mod>.archive` + `source/resources/**` → `packed/`), `Install Mod` (with macOS `archive/Mac/mod` mapping), `Open Packed` | Uses upstream `ArchiveWriter` + in-process `Oodle.Compress` / `Kraken_Compress` |
 | WolvenKit Resources (A05) | Download or import official Resources 2.3.0 (`.zip`/`.kark`/`.db`), run **Find used files** / **Find files using this** | Uses `Oodle.Decompress` (`oo2ext_7_win64.dll` / `kraken.dll`) on Windows x64 and `libwkcodec` on ARM64 |
 | Project Workspace (A06–A08) | Create/open `.cpmodproj`, browse project tree, create folders/files, copy, rename/move, delete to system Trash / Recycle Bin, project settings, open non-CR2W files in OS default app | Native backends for macOS (APFS + Trash), Windows (NTFS + Recycle Bin), and Linux (ext4 + XDG Trash) |
+| Modkit Import/Export & `RedImage` | Upstream `ModTools : IModTools` (`Export`, `Import`, `Unbundle`, `Pack`, `Rebuild`, `RedConverter`, `.mesh`/`.anims`/`.morphtarget`/`.rig`/`.ent`/`.mlmask`/`.inkatlas` ↔ glTF/GLB & PNG/TGA/DDS, `.wem` → `.ogg`) plus batch **Export Tool** & **Import Tool** with per-file `ExportArgs`/`ImportArgs` editor and template copy/paste | Cross-platform `RedImage` built on `BCnEncoder.Net` (MIT) + `SkiaSharp` (MIT) + 32-bit TGA with zero Windows DLLs; verified on macOS ARM64 (cross-publish verified on Windows/Linux) |
+| Texture Preview & `inkTextureAtlas` | Live **Texture Preview** tab for `.xbm`, `.cubemap`, `.texarray`, `.envprobe` (with PNG export and in-place `.xbm` texture replacement) and **Part Mapping** tab for `.inkatlas` (slot selector, cropped part thumbnails, Redscript snippet copy, PNG export) | Backed by `RDTTextureViewModel` and `RDTInkTextureAtlasViewModel` over cross-platform `RedImage` + `SkiaSharp` |
+| Upstream Tool Panels | **Tweak Browser** (`tweakdb.bin` / `tweakdb_ep1.bin` + TweakXL YAML export), **LocKey Browser**, **Log** (live Serilog sink with level/text filtering), and **Settings** dialog | Backed by upstream `ToolViewModel`, `TweakXL`, `TweakBrowserViewModel`, `LocKeyBrowserViewModel`, `LogViewModel`, and `SettingsManager` |
 | Native codec | In-process `Kraken_Decompress` and `Kraken_Compress` + `CR2WWriter` / `ArchiveWriter` round-trip verified | `libwkcodec.dylib` (macOS ARM64), `libwkcodec.so` (Linux ARM64), `oo2ext_7_win64.dll` / `kraken.dll` (Windows x64), `libkraken.so` (Linux x64) |
 
 ### Not yet implemented
 
-- **`WolvenKit.Modkit` import/export pipelines** (glTF ↔ `.mesh`/`.anims`/`.morphtarget`, `.xbm`/`.mlmask`/`.inkatlas` ↔ PNG/TGA/DDS, `.wem`, Uncook, WScript).
-- **Additional upstream tool panels** (Tweak Browser, LocKey Browser, Settings UI, Log/Console, Launch Profiles).
+- **Audio conversion (`OpusTools` / `NAudio` replacement)** for `.opusinfo` and `.wav`/`.mp3` ↔ `.wem` without Windows-only `NAudio.WinForms`.
+- **WScript scripting engine** (`AppScriptService` / `WScriptDocumentViewModel` via cross-platform `ClearScript.V8`).
+- **Node graph editors** (`QuestPhaseGraphViewModel`, `SceneGraphViewModel`, `BehaviorGraphViewModel`) and remaining utilities (`HashToolViewModel`, `ArchiveXlItemService`, `TweakXLDocumentViewModel`).
 - **Dockable multi-pane Avalonia UI & themes** (replacing the current split workbench layout with an upstream-style docking shell).
-- **3D mesh/entity/world viewers** (`HelixToolkit.Wpf.SharpDX` / WPF Media3D replacements).
-- **Texture preview** (`DirectXTexNet` cross-platform replacement).
+- **3D mesh/entity/world viewers** (Phase 4: shared REDengine scene prep layer + platform backends — DX11 on Windows, Metal on macOS, Vulkan candidate on Linux).
 
 ## Platform validation matrix
 

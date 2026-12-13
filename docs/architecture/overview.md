@@ -27,8 +27,8 @@ See [Reader in-process implementation details](reader-in-process.md) and [ADR 00
 
 | Component | Responsibility |
 | --- | --- |
-| `WolvenKit.Desktop` | `GenericHost`, Avalonia views (`MainWindow`, `ProjectExplorerView`, dialogs), platform entry points (`Avalonia.Native`, `Avalonia.Win32`, `Avalonia.X11`), and startup codec initialization |
-| `WolvenKit.App`, `WolvenKit.Common`, `WolvenKit.Modkit` | Pinned upstream archive, hash, project, shell, and document ViewModels/services with minimal OS path adaptations (e.g., `RedFileSystemModel`, `SettingsManager`) |
+| `WolvenKit.Desktop` | `GenericHost`, Avalonia views (`MainWindow`, `ProjectExplorerView`, `ImportExportToolView`, `TexturePreviewView`, `InkTextureAtlasView`, `ToolsPanelViews`, dialogs), platform entry points (`Avalonia.Native`, `Avalonia.Win32`, `Avalonia.X11`), and startup codec initialization |
+| `WolvenKit.App`, `WolvenKit.Common`, `WolvenKit.Modkit` | Pinned upstream archive, hash, project, shell, document, and tool ViewModels/services (`ModTools`, `ExportViewModel`, `ImportViewModel`, `TweakBrowserViewModel`, `LocKeyBrowserViewModel`, `LogViewModel`, `RDTTextureViewModel`, `RDTInkTextureAtlasViewModel`) plus cross-platform `RedImage` (`BCnEncoder.Net` + `SkiaSharp` + 32-bit TGA) and minimal OS path adaptations |
 | `WolvenKit.Core` & `WolvenKit.RED4` | Prebuilt pinned upstream assemblies for archive extraction, CR2W reading/writing, compression, and RED4 type reflection |
 | `WolvenKit.Codec` | Cross-platform native Kraken/Oodle resolver (`osx-arm64`, `linux-arm64`, `win-x64`, `linux-x64`) binding `KrakenNative` to `libwkcodec.*` or upstream `kraken.dll` / `libkraken.so` |
 | `WolvenKit.Presentation` & `WolvenKit.Application` | Avalonia workbench ViewModel, Asset Browser scope/search commands, and A05 orchestration |

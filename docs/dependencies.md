@@ -73,7 +73,7 @@ Their filenames are listed here to make the build's data inputs transparent. The
 
 The original **WPF application shell** and its full ViewModels are not compiled into the Avalonia frontend. The original **Common assembly** is also not a runtime dependency merely because selected source files retain `WolvenKit.Common.*` namespaces.
 
-The workbench does not yet reimplement the original asset-browser query grammar, full editor stack, package/install workflow, graph/texture/3D views or platform-specific WPF services.
+The workbench does not yet reimplement the original 3D/graph views, WScript (`ClearScript.V8`), Opus/NAudio audio conversion, or platform-specific WPF services.
 
 ## Generated sources and build artifacts
 
