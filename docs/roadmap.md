@@ -19,20 +19,30 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - A07 Project Explorer supports project creation, folders/files, copy, rename/move, and Delete to system Trash / Recycle Bin on macOS, Linux, and Windows.
 - In-process `Kraken_Compress` + `Oodle.Compress` + `CR2WWriter` round-trip verified on ARM64; transitional Encoder IPC, Worker, and Sandbox binaries removed from the application build and solution.
 
+### 2. Upstream CR2W editing, New File catalog, JSON conversion, and Mod packing/installation
+- **Status:** **Verified** on **macOS ARM64**, **Ubuntu 26.04 ARM64**, and **Windows x64** (`linux-x64` cross-publish verified).
+- Full inline `RedPropertyEditor` (primitives, enums, bitfields, refs, colors, vectors, quaternions, euler angles, world positions, localization strings, `chunkMask`, `CRUID`, and `CVariant` unwrapping) bound directly to upstream `ChunkViewModel.Data`.
+- Complete Properties tree operations (handles, polymorphic/abstract array items, duplicate/move/delete/clear, `IDynamicClass` dynamic properties, buffer import/export, JSON copy/paste, CRUID generation, reset to default, expand/collapse all) and `CR2WFile.EmbeddedFiles` management.
+- `Save` (`Cmd/Ctrl+S`), `Save As…`, `Save All`, dirty-document close confirmation (document close and window close), and OS default-app opening for non-CR2W project files.
+- Upstream `NewFileViewModel` and `NewFileDialog` driven directly by embedded `WolvenKitFileDefinitions.xml` and `FileTypeHelper.FileTypes` (all 80+ CR2W types, TweakDB, ArchiveXL, Redscript, CET Lua).
+- Upstream `RedJsonSerializer` / `RedFileDto` CR2W ↔ JSON conversion, Asset Browser multi-select `Add to Mod`, Project Explorer Delete to system Trash / Recycle Bin, and `Pack Mod` / `Install Mod` (including `source/resources/**` and macOS `archive/Mac/mod` mapping) + `Open Packed`.
+- Original upstream `TaskBarIcon.ico` integrated across macOS (`.icns`), Windows, and Linux.
+
 ## Next engineering priorities
 
-### 1. In-process CR2W editing and saving UI
-- Wire upstream `RedDocumentViewModel` property editing, dirty-state tracking, and `CR2WWriter` save flows into the Avalonia document view.
-- Verify round-trip edits against pinned upstream output on macOS, Linux, and Windows.
+### 1. `WolvenKit.Modkit` import/export pipelines (Backend)
+- Port upstream `WolvenKit.Modkit/RED4` export and import tools (`.mesh`/`.anims`/`.morphtarget` ↔ glTF/GLB, `.xbm`/`.mlmask`/`.inkatlas` ↔ PNG/TGA/DDS, `.wem`, Uncook) with cross-platform texture/image backends.
 
-### 2. Mod packing and archive building UI
-- Wire upstream `ArchiveWriter` / `ModTools.Pack` into the Project workspace using the verified in-process `Oodle.Compress` / `Kraken_Compress` path.
+### 2. Upstream tool ViewModels and Avalonia UI shell (Backend + UI)
+- Port upstream `WolvenKit.App` tool ViewModels without WPF coupling: **Tweak Browser**, **LocKey Browser**, **Import/Export Tool**, **Settings**, **Log/Console**, and **Launch Profiles**.
+- Port the Avalonia UI shell toward an upstream-style dockable multi-pane layout, themes, and file-type icons.
 
 ### 3. Visual editors (deferred platform blockers)
 - **Texture preview:** Upstream `RDTTextureViewModel` / `RedImage` uses `DirectXTexNet` (Windows x64 `DirectXTexNetImpl.dll`). Preserve upstream predicates and integration points while introducing a cross-platform texture decode/display path.
 - **3D / mesh / entity / world viewers:** Upstream uses `HelixToolkit.Wpf.SharpDX` and WPF Media3D. Preserve upstream `RedDocumentViewModel` tab wiring for the Avalonia 3D viewport port.
 
-### 4. Linux x64 physical runtime check and broader CI
+### 4. Upstream revision sync, Linux x64 physical runtime, and CI
+- Evaluate updating the pinned `WolvenKit/WolvenKit` revision (`c6065b22`) to incorporate newer upstream patches once aligned with contributors.
 - Physically verify the `linux-x64` self-contained build (`libkraken.so`) on an x86_64 Linux host.
 - Expand automated cross-platform CI across macOS ARM64, Windows x64, and Linux.
 

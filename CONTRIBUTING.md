@@ -2,22 +2,22 @@
 
 Thanks for your interest in the project. WolvenKit Avalonia is an experimental workbench around selected upstream WolvenKit functionality. Contributions are most useful when they improve correctness, portability, safety, maintainability or the ability to reproduce a test.
 
-**Before changing code**, read the [README](README.md), [Architecture](docs/architecture/overview.md) and [Dependencies](docs/dependencies.md). The currently validated application/runtime target is **macOS ARM64**; Linux and Windows are not yet demonstrated working targets.
-
-This guide describes how to prepare a reviewable change. It does not imply that there is already a public contribution portal or that a pull request will automatically be accepted.
+**Before changing code**, read the [README](README.md), [Architecture](docs/architecture/overview.md), [Roadmap](docs/roadmap.md), and [Dependencies](docs/dependencies.md). The application is currently runtime-verified on **macOS ARM64**, **Ubuntu 26.04 ARM64**, and **Windows x64** (`linux-x64` cross-publish verified).
 
 ## What to work on
 
-Good early contributions include:
+Contributions are especially welcome in two clearly separable tracks:
 
-- Reproducing and narrowing a bug in archive browsing, project handling, IPC or typed property inspection.
-- Improving tests around existing behavior, especially error paths, cancellation and resource disposal.
-- Removing accidental platform coupling without changing the original parser or wire format.
-- Making build diagnostics or developer documentation clearer and more reproducible.
-- Improving English UI copy, accessibility, keyboard behavior or error reporting without a wholesale redesign.
-- Investigating Linux/Windows feasibility **with distinct build/test/runtime evidence**, not unsupported compatibility claims.
+1. **Avalonia UI / Views / UX (`src/WolvenKit.Desktop/`):**
+   - Porting upstream WPF views (`upstream/WolvenKit/Views/`) to Avalonia while keeping domain logic inside `WolvenKit.App` / `WolvenKit.Presentation`.
+   - Dockable multi-pane layout, themes, file-type icons, keyboard shortcuts, and Linux/Windows/macOS UI polish.
+   - New UI panels backed by existing or newly ported upstream ViewModels (Tweak Browser, LocKey Browser, Import/Export Tool, Settings, Log/Console).
+2. **Upstream Backend & Platform Parity (`src/WolvenKit.Common/`, `src/WolvenKit.Modkit/`, `src/WolvenKit.App/`, `src/WolvenKit.Projects/`):**
+   - Porting `WolvenKit.Modkit` import/export pipelines (glTF, textures, animations, Uncook) without Windows-only dependencies.
+   - Porting upstream `WolvenKit.App` ViewModels and services cleanly without WPF coupling.
+   - Improving regression tests, Linux x64 physical runtime validation, and cross-platform CI.
 
-Consult the [Roadmap](docs/roadmap.md) before starting large features. For broad refactoring, changes to upstream pins, native decoder modifications or changes to the sandbox model, propose the scope and testing strategy first.
+Consult the [Roadmap](docs/roadmap.md) before starting large features. For changes to upstream pins or native codec code, propose the scope and testing strategy first.
 
 ## Development setup
 
@@ -64,9 +64,8 @@ See [Architecture](docs/architecture/overview.md) for the current in-process arc
 ### Preserve data and format compatibility
 
 - Do not change RED type names, resource hashes, XPath/reader-path syntax, CR2W structures or original XML serialization for cosmetic reasons.
-- `.cpmodproj` metadata writes are permitted only through the explicit project operations; CR2W editing/installation is not currently supported.
+- `.cpmodproj` metadata writes and CR2W edits/saves must preserve upstream format compatibility and round-trip cleanly with `Red4ParserService` / `CR2WWriter` / `ArchiveWriter`.
 - Preserve unknown project XML elements/attributes and the existing protections against writing into game, upstream or native-source directories.
-- A bounded read-only document snapshot is not sufficient input for a future CR2W writer. Editing requires a separate serialization and round-trip validation design.
 
 ## Code conventions
 

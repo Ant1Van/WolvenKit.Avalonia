@@ -350,10 +350,10 @@ static async Task<int> RunArchiveAsync(string[] args, bool w5)
     var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true };
     await File.WriteAllTextAsync(Path.Combine(directory, "summary.json"), JsonSerializer.Serialize(summary, options) + Environment.NewLine);
 
-    const string share = @"\\192.168.1.195\WK-Transfer-1";
+    var share = Environment.GetEnvironmentVariable("WK_TRANSFER_SHARE") ?? "";
     try
     {
-        if (!Directory.Exists(share))
+        if (string.IsNullOrWhiteSpace(share) || !Directory.Exists(share))
             throw new DirectoryNotFoundException();
         var export = Directory.CreateDirectory(Path.Combine(share, "results")).FullName;
         var partial = Directory.CreateDirectory(Path.Combine(export, id + ".partial"));

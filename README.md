@@ -6,7 +6,7 @@ WolvenKit Avalonia ports the pinned [WolvenKit](https://github.com/WolvenKit/Wol
 
 The Desktop application runs original `GenericHost`, `AppArchiveManager`, `HashServiceExt`, `ProjectManager`, `Red4ParserService`, `CR2WReader`, `RedDocumentViewModel`, `Oodle`/`KrakenNative` compression, and WolvenKit Resources 2.3.0 dependency lookups directly in-process.
 
-> **Development status:** Active port. The in-process Desktop application (Asset Browser, CR2W reader, A05 WolvenKit Resources 2.3.0, A06–A07 Project Workspace & Explorer, A08 Add to Mod) has been runtime-verified on **macOS ARM64**, **Ubuntu 26.04 ARM64**, and **Windows x64**. See [Architecture](docs/architecture/overview.md) and [Roadmap](docs/roadmap.md).
+> **Development status:** Active port. The in-process Desktop application (Asset Browser, CR2W reader/editor/writer, New File catalog, CR2W ↔ JSON conversion, A05 WolvenKit Resources 2.3.0, Project Workspace & Explorer, Pack/Install Mod) has been runtime-verified on **macOS ARM64**, **Ubuntu 26.04 ARM64**, and **Windows x64**. See [Architecture](docs/architecture/overview.md) and [Roadmap](docs/roadmap.md).
 
 ## Relationship to the original WolvenKit
 
@@ -18,29 +18,31 @@ The source revisions currently used for development are pinned and documented in
 
 | Area | Available now | Notes |
 | --- | --- | --- |
-| Asset Browser | Browse full game and mod installations (`Game`, `Mods`, `All Sources`) or individual `.archive` files | Backed directly by upstream `AppArchiveManager` and `SourceCache` |
+| Asset Browser | Browse full game and mod installations (`Game`, `Mods`, `All Sources`) or individual `.archive` files; multi-select `Add to Mod` | Backed directly by upstream `AppArchiveManager` and `SourceCache` |
 | Resource search | Search by name, depot path, hash, extension, and `using:` / `used_by:` dependency queries | Dependency queries use installed WolvenKit Resources 2.3.0 SQLite |
-| CR2W inspection | Open multiple documents and inspect **Properties**, **Imports**, and **Buffers** | Uses upstream `Red4ParserService`, `CR2WReader`, and `RedDocumentViewModel` |
+| CR2W editing & saving | Open archive files (read-only) and project files (editable), edit primitives/enums/bitfields/refs/colors/vectors/quaternions/euler angles/world positions/`CVariant`/handles/polymorphic arrays/dynamic properties/buffers/`EmbeddedFiles`, `Save` (`Cmd/Ctrl+S`), `Save As…`, `Save All`, unsaved-changes guard | Uses upstream `Red4ParserService`, `CR2WReader`, `CR2WWriter`, `RedDocumentViewModel`, and `ChunkViewModel` |
+| New File catalog | Upstream `New File…` dialog with **CR2W Files** (all 80+ RED4 types from `FileTypeHelper`), **TweakDB** (`.yaml`), **ArchiveXL** (`.archive.xl`), and **Scripts** (`.reds`, `.lua`) | Driven directly by upstream `WolvenKitFileDefinitions.xml`; auto-opens created CR2W files in the editor and non-CR2W files in the OS default app |
+| CR2W ↔ JSON | Convert project CR2W files to/from WolvenKit JSON (`RedJsonSerializer` + `RedFileDto`) and copy/paste chunks as JSON | Uses upstream JSON serializer directly |
+| Pack & Install Mod | `Pack Mod` (`source/archive` → `packed/archive/pc/mod/<mod>.archive` + `source/resources/**` → `packed/`), `Install Mod` (with macOS `archive/Mac/mod` mapping), `Open Packed` | Uses upstream `ArchiveWriter` + in-process `Oodle.Compress` / `Kraken_Compress` |
 | WolvenKit Resources (A05) | Download or import official Resources 2.3.0 (`.zip`/`.kark`/`.db`), run **Find used files** / **Find files using this** | Uses `Oodle.Decompress` (`oo2ext_7_win64.dll` / `kraken.dll`) on Windows x64 and `libwkcodec` on ARM64 |
-| Project Workspace (A06–A07) | Create/open `.cpmodproj`, browse project tree, create folders/files, copy, rename/move, delete to system Trash / Recycle Bin, project settings | Native backends for macOS (APFS + Trash), Windows (NTFS + Recycle Bin), and Linux (ext4 + XDG Trash) |
-| Add to Mod (A08) | Extract selected archive resource into the active project's `source/archive/` tree | Available from the Asset Browser context menu |
-| Native codec | In-process `Kraken_Decompress` and `Kraken_Compress` + `CR2WWriter` round-trip verified | `libwkcodec.dylib` (macOS ARM64), `libwkcodec.so` (Linux ARM64), `oo2ext_7_win64.dll` / `kraken.dll` (Windows x64), `libkraken.so` (Linux x64) |
+| Project Workspace (A06–A08) | Create/open `.cpmodproj`, browse project tree, create folders/files, copy, rename/move, delete to system Trash / Recycle Bin, project settings, open non-CR2W files in OS default app | Native backends for macOS (APFS + Trash), Windows (NTFS + Recycle Bin), and Linux (ext4 + XDG Trash) |
+| Native codec | In-process `Kraken_Decompress` and `Kraken_Compress` + `CR2WWriter` / `ArchiveWriter` round-trip verified | `libwkcodec.dylib` (macOS ARM64), `libwkcodec.so` (Linux ARM64), `oo2ext_7_win64.dll` / `kraken.dll` (Windows x64), `libkraken.so` (Linux x64) |
 
 ### Not yet implemented
 
-- CR2W property editing and saving UI.
-- Mod packing, installation, and import/export pipelines in the UI.
-- 3D mesh/entity/world viewers (`HelixToolkit.Wpf.SharpDX` / WPF Media3D replacements).
-- Texture preview (`DirectXTexNet` cross-platform replacement).
-- Dockable multi-pane workspace layouts and undo/redo.
+- **`WolvenKit.Modkit` import/export pipelines** (glTF ↔ `.mesh`/`.anims`/`.morphtarget`, `.xbm`/`.mlmask`/`.inkatlas` ↔ PNG/TGA/DDS, `.wem`, Uncook, WScript).
+- **Additional upstream tool panels** (Tweak Browser, LocKey Browser, Settings UI, Log/Console, Launch Profiles).
+- **Dockable multi-pane Avalonia UI & themes** (replacing the current split workbench layout with an upstream-style docking shell).
+- **3D mesh/entity/world viewers** (`HelixToolkit.Wpf.SharpDX` / WPF Media3D replacements).
+- **Texture preview** (`DirectXTexNet` cross-platform replacement).
 
 ## Platform validation matrix
 
 | Environment | Build / Publish | Desktop Runtime | Native Codec |
 | --- | --- | --- | --- |
-| macOS ARM64 (Apple Silicon) | **PASS** | **Owner-verified** (Asset Browser, CR2W, A05, A07, A08) | `libwkcodec.dylib` (`Kraken_Compress` + `Kraken_Decompress` + `WK_ResourcesDecompress`) |
-| Ubuntu 26.04 ARM64 | **PASS** | **Owner-verified** (Asset Browser, CR2W, A05, A07, A08) | `libwkcodec.so` built via `native/CMakeLists.txt` (`boundary-tests` PASS) |
-| Windows x64 | **PASS** | **Owner-verified** (Asset Browser, CR2W, A05 Download/Import, A07 + Recycle Bin, A08) | `oo2ext_7_win64.dll` (via `Oodle.Load`) + upstream `kraken.dll` |
+| macOS ARM64 (Apple Silicon) | **PASS** | **Owner-verified** (Asset Browser, CR2W editing/saving, New File, JSON, Pack/Install, A05, A07–A08) | `libwkcodec.dylib` (`Kraken_Compress` + `Kraken_Decompress` + `WK_ResourcesDecompress`) |
+| Ubuntu 26.04 ARM64 | **PASS** | **Owner-verified** (Asset Browser, CR2W editing/saving, New File, JSON, Pack/Install, A05, A07–A08) | `libwkcodec.so` built via `native/CMakeLists.txt` (`boundary-tests` PASS) |
+| Windows x64 | **PASS** | **Owner-verified** (Asset Browser, CR2W editing/saving, New File, JSON, Pack/Install, A05, A07 + Recycle Bin, A08) | `oo2ext_7_win64.dll` (via `Oodle.Load`) + upstream `kraken.dll` |
 | Linux x64 | **Cross-publish PASS** | Not yet physically tested | Upstream `libkraken.so` packaged |
 
 ## Quick start (build from source)
@@ -66,7 +68,27 @@ workspace/
 
 Exact clone commands and verification steps are in [Build on macOS ARM64](docs/building/macos-arm64.md).
 
-### 3. Build, verify, and run (macOS ARM64)
+### 3. Build and run on Linux / Windows (directly with `dotnet`)
+
+Once `upstream/` is checked out at `c6065b22f70cb0a53913f5440d112ab1b7dd00a4` next to `WolvenKit.Avalonia/`:
+
+```sh
+# 1. Build upstream WolvenKit.Core and WolvenKit.RED4 once
+dotnet build ../upstream/WolvenKit.RED4/WolvenKit.RED4.csproj -c Release
+
+# 2. Build and run WolvenKit.Desktop
+dotnet run --project src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release \
+  -p:WolvenKitBinaryRoot="$PWD/../upstream"
+```
+
+On **Linux ARM64**, also build `libwkcodec.so` from `native/` (requires `native-audit/candidate-A` with SIMDe) and place it next to `WolvenKit.Desktop`:
+
+```sh
+cmake -S native -B artifacts/build/native -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build artifacts/build/native
+```
+
+### 4. Build, verify, and run on macOS ARM64
 
 From `WolvenKit.Avalonia/`:
 
@@ -78,7 +100,7 @@ python3 scripts/wolvenkit.py run
 
 The developer app bundle is staged at `artifacts/phase2/macos-arm64/WolvenKit.app`.
 
-### 4. Solution and tests
+### 5. Solution and tests
 
 There is a single solution file: `WolvenKit.Avalonia.slnx`.
 
@@ -89,7 +111,7 @@ dotnet test tests/WolvenKit.Tests/WolvenKit.Tests.csproj -c Release \
   -p:WolvenKitReaderCodec="$PWD/artifacts/build/native/libwkcodec.dylib"
 ```
 
-### 5. Cross-platform self-contained publish
+### 6. Cross-platform self-contained publish
 
 ```sh
 # Windows x64 (packages upstream kraken.dll)

@@ -9,7 +9,8 @@ using WolvenKit.Sandbox.Windows;
 
 internal static class W6DesktopRunner
 {
-    private const string ResultsShare = @"\\192.168.1.195\WK-Transfer-1\results";
+    private static readonly string ResultsShare =
+        Environment.GetEnvironmentVariable("WK_RESULTS_SHARE") ?? Path.Combine(Path.GetTempPath(), "wk-w6-results");
 
     public static async Task<int> Main()
     {
