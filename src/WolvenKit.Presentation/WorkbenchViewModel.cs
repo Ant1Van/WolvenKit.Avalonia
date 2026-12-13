@@ -93,6 +93,9 @@ public sealed partial class WorkbenchViewModel : ObservableObject, IAsyncDisposa
     public bool HasProject => projects.Current is not null;
     public string ProjectName => projects.Current?.Metadata.Name ?? "No project open";
     public string ProjectLocation => projects.Current is { } p ? System.IO.Path.GetFileName(p.FilePath) + " · " + System.IO.Path.GetFileName(p.SourcePath) : "Project files are separate from the game installation.";
+    public string? ProjectRootPath => projects.Current?.RootPath;
+    public string? ProjectSourcePath => projects.Current?.SourcePath;
+    public string? ProjectModDirectory => projects.Current is { } p ? System.IO.Path.Combine(p.SourcePath, "archive") : null;
     public string ProjectWarnings => string.Join("\n", projects.Current?.Warnings ?? []);
     public IReadOnlyList<ArchiveDescriptor> Archives => workspace.Archives;
     public ArchiveDescriptor? SelectedArchive { get => selectedArchive; private set => SetProperty(ref selectedArchive, value); }

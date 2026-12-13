@@ -42,6 +42,7 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/IDocumentViewModel.cs" Link="ViewModels/Documents/IDocumentViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/EditorDifficultyLevel/EditorDifficultyLevel.cs" Link="ViewModels/Tools/EditorDifficultyLevel.cs" />
     <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.App/Resources/launchprofiles.json" LogicalName="WolvenKit.App.Resources.launchprofiles.json" />
+    <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.App/Resources/WolvenKitFileDefinitions.xml" LogicalName="WolvenKit.App.Resources.WolvenKitFileDefinitions.xml" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Globals.cs" Link="Reader/Globals.cs" />

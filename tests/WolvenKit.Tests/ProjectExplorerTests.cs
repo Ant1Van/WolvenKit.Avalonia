@@ -240,8 +240,8 @@ public sealed class ProjectExplorerTests
         Assert.Contains(vm.ProjectExplorer.Entries, x => x.Name == "gui.archive.xl");
 
         var trash = await vm.PreviewProjectAsync([new(ProjectMutationKind.Trash, "source/resources/gui.archive.xl")]);
-        Assert.Null(trash);
-        Assert.Contains("pending", vm.Error, StringComparison.OrdinalIgnoreCase);
+        Assert.NotNull(trash);
+        Assert.Equal(ProjectItemState.Ready, Assert.Single(trash!.Items).State);
         Assert.True(File.Exists(Path.Combine(fixture.Root, "source/resources/gui.archive.xl")));
     }
 

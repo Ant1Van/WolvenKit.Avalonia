@@ -53,7 +53,12 @@ public partial class MainWindow : Window
             };
         }
         ConnectArchivePresentation();
-        ProjectExplorerHost.Connect(viewModel, () => WorkspaceTabs.SelectedIndex = 0);
+        ProjectExplorerHost.Connect(viewModel, () => WorkspaceTabs.SelectedIndex = 0,
+            path => _ = OpenProjectFileAsync(path),
+            path => _ = ConvertProjectFileToJsonAsync(path),
+            path => _ = ConvertProjectFileFromJsonAsync(path),
+            path => _ = CopyProjectRelativePathAsync(path),
+            RevealInFileManager);
         AddHandler(TreeViewItem.ExpandedEvent, DirectoryExpanded);
         Opened += async (_, _) =>
         {
@@ -79,6 +84,22 @@ public partial class MainWindow : Window
             closing = true;
             stateTimer.Stop();
             await Task.Yield();
+            if (readerShell is { } shell)
+            {
+                var dirtyDocs = shell.DockedViews
+                    .OfType<WolvenKit.App.ViewModels.Documents.RedDocumentViewModel>()
+                    .Where(d => !d.IsReadOnly && d.IsDirty)
+                    .ToArray();
+                foreach (var dirty in dirtyDocs)
+                {
+                    if (!await ConfirmCloseDocumentAsync(dirty))
+                    {
+                        closing = false;
+                        stateTimer.Start();
+                        return;
+                    }
+                }
+            }
             try
             {
                 CloseReaderDocuments();

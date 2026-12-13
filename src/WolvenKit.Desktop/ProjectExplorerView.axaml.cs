@@ -20,6 +20,11 @@ public partial class ProjectExplorerView : UserControl
         DataFormat.CreateInProcessFormat<DraggedEntry>("wk-project-entry");
     private WorkbenchViewModel? workbench;
     private Action? showArchives;
+    private Action<string>? openFile;
+    private Action<string>? convertToJson;
+    private Action<string>? convertFromJson;
+    private Action<string>? copyRelativePath;
+    private Action<string>? revealInFileManager;
     private (PointerPressedEventArgs Press, Point Position, FolderNode Node, Guid Session)? drag;
     private bool connected;
     private bool preparing;
@@ -30,10 +35,20 @@ public partial class ProjectExplorerView : UserControl
         InitializeComponent();
         FilesTree.AddHandler(TreeViewItem.ExpandedEvent, Expand);
         FilesTree.AddHandler(TreeViewItem.CollapsedEvent, Collapse);
+        FilesTree.DoubleTapped += (_, _) =>
+        {
+            if (workbench is not null && Explorer.SelectedTree is { IsDirectory: false } node &&
+                Explorer.ClipboardPath(node) is { } path)
+                openFile?.Invoke(path);
+        };
         FilesList.DoubleTapped += (_, _) =>
         {
-            if (workbench is not null && Explorer.SelectedList is { IsDirectory: true } node)
+            if (workbench is null || Explorer.SelectedList is not { } node)
+                return;
+            if (node.IsDirectory)
                 Explorer.SelectFolder(node);
+            else if (Explorer.ClipboardPath(node) is { } path)
+                openFile?.Invoke(path);
         };
         WireEntries(FilesTree);
         WireEntries(FilesList);
@@ -42,10 +57,17 @@ public partial class ProjectExplorerView : UserControl
         AddHandler(KeyDownEvent, HandleShortcut, RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
-    internal void Connect(WorkbenchViewModel model, Action activateArchives)
+    internal void Connect(WorkbenchViewModel model, Action activateArchives, Action<string>? onOpenFile = null,
+        Action<string>? onConvertToJson = null, Action<string>? onConvertFromJson = null,
+        Action<string>? onCopyRelativePath = null, Action<string>? onRevealInFileManager = null)
     {
         workbench = model;
         showArchives = activateArchives;
+        openFile = onOpenFile;
+        convertToJson = onConvertToJson;
+        convertFromJson = onConvertFromJson;
+        copyRelativePath = onCopyRelativePath;
+        revealInFileManager = onRevealInFileManager;
         DataContext = model.ProjectExplorer;
         ConnectChanges();
     }
@@ -83,6 +105,11 @@ public partial class ProjectExplorerView : UserControl
         {
             ItemsSource = new[]
             {
+                Menu("Open", OpenSelectedFile),
+                Menu("Convert to JSON", ConvertSelectedToJson),
+                Menu("Convert from JSON", ConvertSelectedFromJson),
+                Menu("Copy Relative Path", CopySelectedRelativePath),
+                Menu("Show in File Manager", RevealSelectedInFileManager),
                 Menu("New Folder…", CreateFolder),
                 Menu("New File…", CreateFile),
                 Menu("Copy", Copy),
@@ -100,6 +127,46 @@ public partial class ProjectExplorerView : UserControl
         control.AddHandler(PointerReleasedEvent, (_, _) => drag = null, RoutingStrategies.Tunnel, handledEventsToo: true);
         DragDrop.AddDragOverHandler(control, PreviewDrop);
         DragDrop.AddDropHandler(control, Drop);
+    }
+
+    private void OpenSelectedFile(object? sender, RoutedEventArgs args)
+    {
+        if (!CanAct) return;
+        var selected = Explorer.SelectedList ?? Explorer.SelectedTree;
+        if (selected is { IsDirectory: false } && Explorer.ClipboardPath(selected) is { } path)
+            openFile?.Invoke(path);
+    }
+
+    private void ConvertSelectedToJson(object? sender, RoutedEventArgs args)
+    {
+        if (!CanAct) return;
+        var selected = Explorer.SelectedList ?? Explorer.SelectedTree;
+        if (selected is { IsDirectory: false } && Explorer.ClipboardPath(selected) is { } path)
+            convertToJson?.Invoke(path);
+    }
+
+    private void ConvertSelectedFromJson(object? sender, RoutedEventArgs args)
+    {
+        if (!CanAct) return;
+        var selected = Explorer.SelectedList ?? Explorer.SelectedTree;
+        if (selected is { IsDirectory: false } && Explorer.ClipboardPath(selected) is { } path)
+            convertFromJson?.Invoke(path);
+    }
+
+    private void CopySelectedRelativePath(object? sender, RoutedEventArgs args)
+    {
+        if (!CanAct) return;
+        var selected = Explorer.SelectedList ?? Explorer.SelectedTree;
+        if (selected is not null && Explorer.ClipboardPath(selected) is { } path)
+            copyRelativePath?.Invoke(path);
+    }
+
+    private void RevealSelectedInFileManager(object? sender, RoutedEventArgs args)
+    {
+        if (!CanAct) return;
+        var selected = Explorer.SelectedList ?? Explorer.SelectedTree;
+        if (selected is not null && Explorer.ClipboardPath(selected) is { } path)
+            revealInFileManager?.Invoke(path);
     }
 
     private static MenuItem Menu(string label, EventHandler<RoutedEventArgs> action)
@@ -223,23 +290,27 @@ public partial class ProjectExplorerView : UserControl
 
     private async void CreateFile(object? sender, RoutedEventArgs args)
     {
-        if (!CanAct) return;
-        var session = Explorer.Session;
-        var types = new (string Label, ProjectNewFileType Type)[]
+        if (!CanAct || Owner is null || workbench?.ProjectRootPath is not { } rootPath) return;
+        try
         {
-            ("TweakXL (.yaml)", ProjectNewFileType.TweakXl),
-            ("ArchiveXL (.archive.xl)", ProjectNewFileType.ArchiveXl),
-            ("Redscript (.reds)", ProjectNewFileType.Redscript),
-            ("Cyber Engine Tweaks (.lua)", ProjectNewFileType.CetLua)
-        };
-        var type = new ComboBox { ItemsSource = types.Select(item => item.Label).ToArray(), SelectedIndex = 0,
-            HorizontalAlignment = HorizontalAlignment.Stretch };
-        var name = new TextBox { PlaceholderText = "File name (optional)" };
-        var author = new CheckBox { Content = "Use author subfolder for scripts and tweaks" };
-        var form = new StackPanel { Spacing = 8, Children = { type, name, author } };
-        if (await Dialog("New File", form, "Preview"))
-            await RunPlan([new(ProjectMutationKind.NewFile, name.Text ?? "", NewFile: types[type.SelectedIndex].Type,
-                UseAuthorDirectory: author.IsChecked == true)], session);
+            var targetFolder = Explorer.DestinationFolder(Explorer.Selection);
+            var vm = new WolvenKit.App.ViewModels.Dialogs.NewFileViewModel(
+                rootPath,
+                workbench.ProjectName,
+                targetFolderRelative: targetFolder);
+            var dialog = new NewFileDialog(vm);
+            await dialog.ShowDialog(Owner);
+            if (dialog.CreatedFilePath is { } createdPath)
+            {
+                Explorer.Refresh();
+                workbench.ReportStatus($"Created: {Path.GetRelativePath(rootPath, createdPath)}");
+                openFile?.Invoke(createdPath);
+            }
+        }
+        catch (Exception error)
+        {
+            workbench.ReportError($"Create file failed: {error.Message}");
+        }
     }
 
     private async void Rename(object? sender, RoutedEventArgs args)

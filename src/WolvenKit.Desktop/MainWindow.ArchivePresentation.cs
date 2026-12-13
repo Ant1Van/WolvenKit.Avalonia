@@ -51,8 +51,14 @@ public partial class MainWindow
 
     private async void AddResourceToMod(object? sender, RoutedEventArgs e)
     {
-        if (ResourceList.SelectedItem is not WorkspaceResource resource) return;
-        await AddReaderResourceToModAsync(resource);
+        var selected = ResourceList.SelectedItems?.OfType<WorkspaceResource>().ToArray() ?? [];
+        if (selected.Length == 0 && ResourceList.SelectedItem is WorkspaceResource single)
+            selected = [single];
+        if (selected.Length == 0) return;
+        foreach (var resource in selected)
+            await AddReaderResourceToModAsync(resource);
+        if (selected.Length > 1)
+            viewModel.ReportStatus($"Added {selected.Length} resources to mod.");
     }
 
     private async void CopyResourceRelativePath(object? sender, RoutedEventArgs e)

@@ -142,8 +142,8 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
     {
         get
         {
-            return File.Exists(_path)
-                ? Path.GetRelativePath(_projectManager.ActiveProject.NotNull().ModDirectory, _path)
+            return File.Exists(_path) && _projectManager.ActiveProject is { } activeProject
+                ? Path.GetRelativePath(activeProject.ModDirectory, _path)
                 : _path;
         }
     }

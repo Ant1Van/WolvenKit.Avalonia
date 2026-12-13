@@ -93,12 +93,18 @@ fi
 exec "$here/WolvenKit.Desktop" "$@"
 """, encoding="utf-8")
     launcher.chmod(0o755)
+    resources = bundle / "Resources"
+    resources.mkdir(parents=True, exist_ok=True)
+    icon_source = UPSTREAM / "WolvenKit/Resources/Media/Images/Icons/Application/TaskBarIcon.ico"
+    if icon_source.is_file():
+        run("macos-icon", "sips", "-s", "format", "icns", str(icon_source), "--out", str(resources / "AppIcon.icns"))
     with (bundle / "Info.plist").open("wb") as stream:
         plistlib.dump({
             "CFBundleExecutable": "WolvenKit",
             "CFBundleIdentifier": "local.wolvenkit.reader.phase2",
             "CFBundleName": "WolvenKit",
             "CFBundleDisplayName": "WolvenKit Avalonia",
+            "CFBundleIconFile": "AppIcon",
             "CFBundlePackageType": "APPL",
             "CFBundleVersion": "0.1.0",
             "CFBundleShortVersionString": "0.1.0",

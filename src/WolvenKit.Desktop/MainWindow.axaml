@@ -2,7 +2,7 @@
  xmlns:reader="using:WolvenKit.App.ViewModels.Documents" xmlns:shell="using:WolvenKit.App.ViewModels.Shell"
  xmlns:desktop="using:WolvenKit.Desktop" xmlns:vm="using:WolvenKit.Presentation" xmlns:models="using:WolvenKit.Contracts" xmlns:app="using:WolvenKit.Application"
  x:Class="WolvenKit.Desktop.MainWindow" x:DataType="vm:WorkbenchViewModel"
- Title="WolvenKit Avalonia" Width="1400" Height="900" MinWidth="1060" MinHeight="650" Background="#25272C">
+ Title="WolvenKit Avalonia" Icon="avares://WolvenKit.Desktop/Assets/WolvenKit.ico" Width="1400" Height="900" MinWidth="1060" MinHeight="650" Background="#25272C">
  <Window.Styles>
   <Style Selector="TextBlock"><Setter Property="Foreground" Value="#ECEEF1" /></Style>
   <Style Selector="TextBlock.secondary"><Setter Property="Foreground" Value="#AEB5C0" /><Setter Property="FontSize" Value="12" /></Style>
@@ -79,7 +79,7 @@
         </TreeView.ItemTemplate>
        </TreeView>
        <GridSplitter Grid.RowSpan="2" Grid.Column="1" ResizeDirection="Columns" Background="#3B3E45" />
-       <ListBox Grid.Row="1" Grid.Column="2" Margin="6,0,0,0" ItemsSource="{Binding Resources}" DoubleTapped="OpenDoubleTappedResource" KeyDown="OpenResourceOnEnter" Background="Transparent" IsEnabled="{Binding CanOperate}" AutomationProperties.Name="Resources" AutomationProperties.AutomationId="wk.Results" x:Name="ResourceList">
+       <ListBox Grid.Row="1" Grid.Column="2" Margin="6,0,0,0" ItemsSource="{Binding Resources}" SelectionMode="Multiple" DoubleTapped="OpenDoubleTappedResource" KeyDown="OpenResourceOnEnter" Background="Transparent" IsEnabled="{Binding CanOperate}" AutomationProperties.Name="Resources" AutomationProperties.AutomationId="wk.Results" x:Name="ResourceList">
         <ListBox.ContextMenu>
          <ContextMenu Opening="ResourceMenuOpening">
           <MenuItem Header="Add to Mod" Click="AddResourceToMod" />
@@ -118,9 +118,12 @@
        <Button Grid.Column="1" Click="ShowRecentProjects" Content="Recent Projects…" />
       </Grid>
       <WrapPanel Grid.Row="2" Orientation="Horizontal" IsEnabled="{Binding HasProject}">
-       <Button Click="ShowProjectSettings" Content="Project Settings…" />
+       <Button Click="PackMod" Content="Pack Mod" Background="#3C78C7" Foreground="White" />
+       <Button Click="InstallMod" Content="Install Mod" Margin="6,0,0,0" />
+       <Button Click="OpenPackedFolder" Content="Open Packed" Margin="6,0,0,0" />
+       <Button Click="ShowProjectSettings" Content="Project Settings…" Margin="6,0,0,0" />
        <Button Click="RefreshProject" Content="Refresh" Margin="6,0,0,0" />
-       <Button Click="CloseProject" Content="Close" Margin="0,6,0,0" />
+       <Button Click="CloseProject" Content="Close" Margin="6,0,0,0" />
       </WrapPanel>
       <TextBlock Grid.Row="3" Text="{Binding ProjectWarnings}" Classes="secondary" TextWrapping="Wrap" Margin="0,8" />
       <Border Grid.Row="4" IsVisible="{Binding HasProject}">
@@ -137,8 +140,11 @@
       <ListBox.ItemTemplate><DataTemplate x:DataType="reader:RedDocumentViewModel"><TextBlock Text="{Binding Header}" ToolTip.Tip="{Binding FilePath}" /></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-      <Button x:Name="ReaderReload" Click="ReloadDocument" IsEnabled="False" AutomationProperties.AutomationId="wk.ReloadDocument" Content="Reload Document" />
-      <Button x:Name="ReaderClose" Click="CloseDocument" IsEnabled="False" AutomationProperties.AutomationId="wk.CloseDocument" Content="Close Document" />
+      <Button x:Name="ReaderSave" Click="SaveDocument" IsEnabled="False" AutomationProperties.AutomationId="wk.SaveDocument" Content="Save" />
+      <Button x:Name="ReaderSaveAs" Click="SaveDocumentAs" IsEnabled="False" AutomationProperties.AutomationId="wk.SaveDocumentAs" Content="Save As…" />
+      <Button x:Name="ReaderSaveAll" Click="SaveAllDocuments" IsEnabled="False" AutomationProperties.AutomationId="wk.SaveAllDocuments" Content="Save All" />
+      <Button x:Name="ReaderReload" Click="ReloadDocument" IsEnabled="False" AutomationProperties.AutomationId="wk.ReloadDocument" Content="Reload" />
+      <Button x:Name="ReaderClose" Click="CloseDocument" IsEnabled="False" AutomationProperties.AutomationId="wk.CloseDocument" Content="Close" />
      </StackPanel>
     </Grid>
     <TextBlock Grid.Row="1" x:Name="ReaderDocumentTitle" Text="Resource Properties" AutomationProperties.AutomationId="wk.DocumentTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,8,0,5" />
@@ -146,17 +152,56 @@
     <TextBlock Grid.Row="3" x:Name="ReaderClassHierarchy" Classes="secondary" TextTrimming="CharacterEllipsis" Margin="0,4,0,10" />
     <TabControl Grid.Row="4" IsEnabled="{Binding CanOperate}">
      <TabItem Header="Properties">
-      <TabControl x:Name="ReaderDataTabs" x:DataType="reader:RedDocumentViewModel" ItemsSource="{Binding TabItemViewModels}" SelectedItem="{Binding SelectedTabItemViewModel,Mode=TwoWay}" AutomationProperties.Name="Document data tabs">
-       <TabControl.ItemTemplate>
-        <DataTemplate x:DataType="reader:RedDocumentTabViewModel">
-         <TextBlock Text="{Binding Header}" ToolTip.Tip="{Binding FilePath}" />
-        </DataTemplate>
-       </TabControl.ItemTemplate>
-       <TabControl.ContentTemplate>
-        <DataTemplate x:DataType="reader:RDTDataViewModel">
-         <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
-          <TextBox Text="{Binding CurrentSearch,Mode=OneWay}" TextChanged="FindReaderProperties" PlaceholderText="RED type or value" AutomationProperties.Name="Search properties" />
-          <TreeView Grid.Row="1" AutoScrollToSelectedItem="True" ItemsSource="{Binding Chunks}" SelectedItem="{Binding SelectedChunk,Mode=TwoWay}" ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="CR2W properties" AutomationProperties.AutomationId="wk.Properties">
+      <Grid RowDefinitions="Auto,*">
+       <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" Margin="0,4,0,2">
+        <Button x:Name="ReaderAddEmbedded" Click="AddEmbeddedFile" IsEnabled="False" Content="+ Embedded…" Padding="8,2" MinHeight="24" FontSize="12" />
+        <Button x:Name="ReaderDeleteEmbedded" Click="DeleteEmbeddedFile" IsEnabled="False" Content="Delete Embedded" Padding="8,2" MinHeight="24" FontSize="12" />
+       </StackPanel>
+       <TabControl Grid.Row="1" x:Name="ReaderDataTabs" x:DataType="reader:RedDocumentViewModel" ItemsSource="{Binding TabItemViewModels}" SelectedItem="{Binding SelectedTabItemViewModel,Mode=TwoWay}" AutomationProperties.Name="Document data tabs">
+        <TabControl.ItemTemplate>
+         <DataTemplate x:DataType="reader:RedDocumentTabViewModel">
+          <TextBlock Text="{Binding Header}" ToolTip.Tip="{Binding FilePath}" />
+         </DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.ContentTemplate>
+         <DataTemplate x:DataType="reader:RDTDataViewModel">
+          <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
+           <TextBox Text="{Binding CurrentSearch,Mode=OneWay}" TextChanged="FindReaderProperties" PlaceholderText="RED type or value" AutomationProperties.Name="Search properties" />
+           <TreeView Grid.Row="1" AutoScrollToSelectedItem="True" ItemsSource="{Binding Chunks}" SelectedItem="{Binding SelectedChunk,Mode=TwoWay}" ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="CR2W properties" AutomationProperties.AutomationId="wk.Properties">
+            <TreeView.ContextMenu>
+             <ContextMenu Opening="ChunkContextMenuOpening">
+              <MenuItem Header="Open Reference" Tag="ref" Click="OpenChunkReference" />
+              <MenuItem Header="Add Reference to Mod" Tag="ref" Click="AddChunkReferenceToMod" />
+              <Separator Tag="ref" />
+              <MenuItem Header="Create Handle…" Tag="handle" Click="CreateChunkHandle" />
+              <MenuItem Header="Clear Handle" Tag="handle-clear" Click="ClearChunkHandle" />
+              <Separator Tag="handle" />
+              <MenuItem Header="Add Item…" Tag="array" Click="AddChunkArrayItem" />
+              <MenuItem Header="Duplicate Item" Tag="array-item" Click="DuplicateChunkArrayItem" />
+              <MenuItem Header="Move Up" Tag="array-item" Click="MoveChunkArrayItemUp" />
+              <MenuItem Header="Move Down" Tag="array-item" Click="MoveChunkArrayItemDown" />
+              <MenuItem Header="Delete Item" Tag="array-item" Click="DeleteChunkArrayItem" />
+              <MenuItem Header="Delete Duplicate Entries" Tag="array" Click="DeleteDuplicateArrayEntries" />
+              <MenuItem Header="Clear Array" Tag="array" Click="ClearChunkArray" />
+              <Separator Tag="array" />
+              <MenuItem Header="Add Dynamic Property…" Tag="dyn-class" Click="AddDynamicProperty" />
+              <MenuItem Header="Delete Dynamic Property" Tag="dyn-prop" Click="DeleteDynamicProperty" />
+              <Separator Tag="dyn" />
+              <MenuItem Header="Save Buffer to Disk…" Tag="buffer-save" Click="SaveChunkBufferToDisk" />
+              <MenuItem Header="Load Buffer from Disk…" Tag="buffer-load" Click="LoadChunkBufferFromDisk" />
+              <Separator Tag="buffer" />
+              <MenuItem Header="Copy Chunk (JSON)" Tag="any" Click="CopyChunkAsJson" />
+              <MenuItem Header="Paste Chunk (JSON)" Tag="edit" Click="PasteChunkFromJson" />
+              <MenuItem Header="Copy Value" Tag="any" Click="CopyChunkValue" />
+              <MenuItem Header="Copy XPath" Tag="any" Click="CopyChunkXPath" />
+              <Separator Tag="any" />
+              <MenuItem Header="Generate CRUID" Tag="cruid" Click="GenerateChunkCruid" />
+              <MenuItem Header="Reset to Default" Tag="reset" Click="ResetChunkToDefault" />
+              <Separator Tag="any" />
+              <MenuItem Header="Expand All" Tag="any" Click="ExpandChunkAll" />
+              <MenuItem Header="Collapse All" Tag="any" Click="CollapseChunkAll" />
+             </ContextMenu>
+            </TreeView.ContextMenu>
            <TreeView.Styles>
             <Style Selector="TreeViewItem" x:DataType="shell:ChunkViewModel">
              <Setter Property="IsExpanded" Value="{Binding IsExpanded,Mode=TwoWay}" />
@@ -172,7 +217,7 @@
             <Grid ColumnDefinitions="240,210,*" MinHeight="27">
              <TextBlock Text="{Binding DisplayName}" MaxWidth="230" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding XPath}" />
              <TextBlock Grid.Column="1" Text="{Binding Type}" MaxWidth="200" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Classes="secondary" FontFamily="Menlo" VerticalAlignment="Center" />
-             <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" MinWidth="180" FontFamily="Menlo" FontSize="12" VerticalAlignment="Center" ToolTip.Tip="{Binding Descriptor}" />
+             <desktop:RedPropertyEditor Grid.Column="2" />
             </Grid>
            </TreeDataTemplate></TreeView.ItemTemplate>
           </TreeView>
@@ -180,6 +225,7 @@
         </DataTemplate>
        </TabControl.ContentTemplate>
       </TabControl>
+      </Grid>
      </TabItem>
      <TabItem Header="Imports">
       <ListBox x:Name="ReaderImports" SelectionChanged="DependencySelected">

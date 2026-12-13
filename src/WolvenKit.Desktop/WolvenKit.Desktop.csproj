@@ -1,4 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault></PropertyGroup><ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault><ApplicationIcon>$(UpstreamRoot)/WolvenKit/Resources/Media/Images/Icons/Application/TaskBarIcon.ico</ApplicationIcon></PropertyGroup><ItemGroup>
+<AvaloniaResource Include="$(UpstreamRoot)/WolvenKit/Resources/Media/Images/Icons/Application/TaskBarIcon.ico" Link="Assets/WolvenKit.ico" />
 <ProjectReference Include="../WolvenKit.App/WolvenKit.App.csproj" />
 <ProjectReference Include="../WolvenKit.Codec/WolvenKit.Codec.csproj" />
 <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.2" />

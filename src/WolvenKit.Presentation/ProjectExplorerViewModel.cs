@@ -437,20 +437,12 @@ public sealed partial class ProjectExplorerViewModel(ProjectStore store) : Obser
         return separator < 0 ? "" : path[..separator];
     }
 
-    internal Task<ProjectOperationPlan> PreviewAsync(IReadOnlyList<ProjectMutation> requests, CancellationToken token)
-    {
-        if (requests.Any(request => request.Kind == ProjectMutationKind.Trash))
-            throw new InvalidOperationException("Delete is pending acceptance and unavailable in Project Explorer.");
-        return RequireOperations().PreviewAsync(requests, token);
-    }
+    internal Task<ProjectOperationPlan> PreviewAsync(IReadOnlyList<ProjectMutation> requests, CancellationToken token) =>
+        RequireOperations().PreviewAsync(requests, token);
 
     internal Task<ProjectOperationResult> ApplyAsync(ProjectOperationPlan plan,
-        IReadOnlyDictionary<int, ProjectConflictDecision> decisions, bool confirmDepotPathChange, CancellationToken token)
-    {
-        if (plan.Items.Any(item => item.Kind == ProjectMutationKind.Trash))
-            throw new InvalidOperationException("Delete is pending acceptance and unavailable in Project Explorer.");
-        return RequireOperations().ApplyAsync(plan, decisions, confirmDepotPathChange, token);
-    }
+        IReadOnlyDictionary<int, ProjectConflictDecision> decisions, bool confirmDepotPathChange, CancellationToken token) =>
+        RequireOperations().ApplyAsync(plan, decisions, confirmDepotPathChange, token);
 
     private ProjectFileOperations RequireOperations() =>
         operations ?? throw new InvalidOperationException(operationsError ?? "Open a project first.");

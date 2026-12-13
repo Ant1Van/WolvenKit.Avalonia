@@ -279,5 +279,52 @@ public partial class AppViewModel : ObservableObject
         DockedViewVisibleChanged?.Invoke(sender, new DockedViewVisibleChangedEventArgs(dockElement));
     }
 
+    public async Task<RedDocumentViewModel?> OpenLocalFileAsync(string absolutePath)
+    {
+        if (string.IsNullOrWhiteSpace(absolutePath) || !File.Exists(absolutePath))
+        {
+            return null;
+        }
+
+        var fullPath = Path.GetFullPath(absolutePath);
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (DockedViews.OfType<RedDocumentViewModel>().FirstOrDefault(doc => string.Equals(doc.FilePath, fullPath, comparison)) is { } existing)
+        {
+            ActiveDocument = existing;
+            UpdateTitle();
+            return existing;
+        }
+
+        _progressService.IsIndeterminate = true;
+        try
+        {
+            CR2WFile? redfile = null;
+            var ok = await Task.Run(() =>
+            {
+                using var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                return OpenStream(stream, fullPath, out redfile);
+            });
+
+            if (!ok || redfile is null)
+            {
+                return null;
+            }
+
+            var fileViewModel = _documentViewmodelFactory.RedDocumentViewModel(redfile, fullPath, this, isReadOnly: false);
+            if (!DockedViews.Contains(fileViewModel))
+            {
+                DockedViews.Add(fileViewModel);
+            }
+
+            ActiveDocument = fileViewModel;
+            UpdateTitle();
+            return fileViewModel;
+        }
+        finally
+        {
+            _progressService.IsIndeterminate = false;
+        }
+    }
+
     public void CloseFile(IDocumentViewModel documentViewModel) => DockedViews.Remove(documentViewModel);
 }

@@ -396,6 +396,155 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
     //[NotifyCanExecuteChangedFor(nameof(DeleteItemCommand))]
     private IRedType _data;
 
+    partial void OnDataChanged(IRedType value)
+    {
+        CalculateIsDefault();
+        CalculateValue();
+        CalculateDescriptor();
+        CalculateEditorDifficultyVisibility();
+
+        if (Parent is null)
+        {
+            return;
+        }
+
+        Parent.CalculateIsDefault();
+
+        if (Tab is not null)
+        {
+            if (Parent.Data is IRedArray arr)
+            {
+                var index = int.Parse(PropertyName);
+                if (index != -1)
+                {
+                    arr[index] = Data;
+                    Tab.Parent.SetIsDirty(true);
+                    Parent.NotifyChain(nameof(Data));
+                }
+
+                Parent.CalculateDescriptor();
+                if (Parent.IsValueExtrapolated)
+                {
+                    Parent.CalculateValue();
+                }
+
+                if (Data is CName &&
+                    Parent.Parent?.ResolvedData is meshMeshAppearance or redTagList or entVisualTagsSchema)
+                {
+                    Parent.Parent?.CalculateValue();
+                }
+
+                return;
+            }
+
+            var parentData = Parent.Data switch
+            {
+                IRedBaseHandle handle => handle.GetValue(),
+                CVariant cVariant => cVariant.Value,
+                _ => Parent.Data
+            };
+
+            if (parentData is RedBaseClass rbc)
+            {
+                if (Data is RedDummy)
+                {
+                    rbc.ResetProperty(PropertyName);
+                }
+                else
+                {
+                    rbc.SetProperty(PropertyName, Data);
+                }
+
+                Tab.Parent.SetIsDirty(true);
+                Parent.NotifyChain(nameof(Data));
+            }
+            else
+            {
+                var pi = parentData?.GetType().GetProperty(PropertyName);
+                if (pi is not null)
+                {
+                    if (pi.CanWrite)
+                    {
+                        pi.SetValue(parentData, Data is RedDummy ? null : Data);
+                    }
+                    else
+                    {
+                        Parent.Data = parentData is IRedRef
+                            ? RedTypeManager.CreateAndInitRedType(parentData.RedType, Data)
+                            : throw new InvalidOperationException($"Cannot write read-only property {PropertyName}.");
+                    }
+
+                    Tab.Parent.SetIsDirty(true);
+                    Parent.NotifyChain(nameof(Data));
+                }
+            }
+        }
+
+        if (Parent.Data is CMeshMaterialEntry meshMaterialEntry)
+        {
+            string[] keys =
+            {
+                "localMaterialBuffer.materials", "preloadLocalMaterialInstances", "externalMaterials",
+                "preloadExternalMaterials",
+            };
+
+            var idx = meshMaterialEntry.Index;
+
+            foreach (var key in keys)
+            {
+                if (GetRootModel().GetPropertyChild(key) is not ChunkViewModel list || list.Properties.Count <= idx)
+                {
+                    continue;
+                }
+
+                list.Properties[idx].CalculateDescriptor();
+                list.Properties[idx].CalculateValue();
+            }
+        }
+        else if (Data is CResourceAsyncReference<IMaterial> or CResourceAsyncReference<CMesh>)
+        {
+            CalculateDescriptor();
+        }
+
+        if (Parent is null)
+        {
+            return;
+        }
+
+        if (Name is "chunkMask")
+        {
+            Parent.CalculateIsDefault();
+        }
+        else if (s_descriptorPropNames.Contains(Name)
+                 || ResolvedData is IRedResourceAsyncReference
+                 || ResolvedData is IRedResourceReference
+                 || (ResolvedData is WorldPosition && Parent.ResolvedData is WorldTransform)
+                 || Parent.ResolvedData is IRedResourceAsyncReference
+                 || Parent.ResolvedData is CKeyValuePair
+                 || Parent.ResolvedData is Multilayer_Layer
+                 || Parent.ResolvedData is CMeshMaterialEntry
+                 || Parent.ResolvedData is localizationPersistenceOnScreenEntry
+                 || Parent.ResolvedData is IRedArray
+                 || Parent.ResolvedData is appearancePartComponentOverrides)
+        {
+            Parent.CalculateIsDefault();
+            Parent.CalculateDescriptor();
+            Parent.CalculateValue();
+        }
+        else if (Parent.IsValueExtrapolated)
+        {
+            Parent.CalculateValue();
+        }
+
+        if (Parent.Parent?.IsValueExtrapolated is not true)
+        {
+            return;
+        }
+
+        Parent.CalculateDescriptor();
+        Parent.Parent.CalculateValue();
+    }
+
     [ObservableProperty] private ResourcePath _relativePath;
 
     [ObservableProperty] private bool _isSelected;
