@@ -179,8 +179,14 @@
           <TextBlock Text="{Binding Header}" ToolTip.Tip="{Binding FilePath}" />
          </DataTemplate>
         </TabControl.ItemTemplate>
-        <TabControl.ContentTemplate>
-         <DataTemplate x:DataType="reader:RDTDataViewModel">
+        <TabControl.DataTemplates>
+         <DataTemplate DataType="reader:RDTTextureViewModel">
+          <desktop:TexturePreviewView />
+         </DataTemplate>
+         <DataTemplate DataType="reader:RDTInkTextureAtlasViewModel">
+          <desktop:InkTextureAtlasView />
+         </DataTemplate>
+         <DataTemplate DataType="reader:RDTDataViewModel">
           <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
            <TextBox Text="{Binding CurrentSearch,Mode=OneWay}" TextChanged="FindReaderProperties" PlaceholderText="RED type or value" AutomationProperties.Name="Search properties" />
            <TreeView Grid.Row="1" AutoScrollToSelectedItem="True" ItemsSource="{Binding Chunks}" SelectedItem="{Binding SelectedChunk,Mode=TwoWay}" ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="CR2W properties" AutomationProperties.AutomationId="wk.Properties">
@@ -238,9 +244,9 @@
            </TreeDataTemplate></TreeView.ItemTemplate>
           </TreeView>
          </Grid>
-        </DataTemplate>
-       </TabControl.ContentTemplate>
-      </TabControl>
+         </DataTemplate>
+        </TabControl.DataTemplates>
+       </TabControl>
       </Grid>
      </TabItem>
      <TabItem Header="Imports">

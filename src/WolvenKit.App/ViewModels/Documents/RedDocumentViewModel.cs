@@ -277,21 +277,15 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
     {
         if (cls is CBitmapTexture xbm)
         {
-#if WOLVENKIT_WPF
             TabItemViewModels.Add(_documentTabViewmodelFactory.RDTTextureViewModel(xbm, this));
-#endif
         }
         if (cls is CCubeTexture cube)
         {
-#if WOLVENKIT_WPF
             TabItemViewModels.Add(_documentTabViewmodelFactory.RDTTextureViewModel(cube, this));
-#endif
         }
         if (cls is CTextureArray texa)
         {
-#if WOLVENKIT_WPF
-            TabItemViewModels.Add(_documentTabViewmodelFactory.RDTLayeredPreviewViewModel(texa, this));
-#endif
+            TabItemViewModels.Add(_documentTabViewmodelFactory.RDTTextureViewModel(texa, this));
         }
         if (cls is CMesh mesh && mesh.RenderResourceBlob != null && mesh.RenderResourceBlob.GetValue() is rendRenderTextureBlobPC)
         {
@@ -301,9 +295,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         }
         if (cls is CReflectionProbeDataResource probe && probe.TextureData.RenderResourceBlobPC.GetValue() is rendRenderTextureBlobPC)
         {
-#if WOLVENKIT_WPF
-            TabItemViewModels.Add(_documentTabViewmodelFactory.RDTLayeredPreviewViewModel(probe, this));
-#endif
+            TabItemViewModels.Add(_documentTabViewmodelFactory.RDTTextureViewModel(probe, this));
         }
         if (cls is Multilayer_Mask mlmask)
         {
@@ -313,11 +305,9 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         }
         if (cls is inkTextureAtlas atlas)
         {
-#if WOLVENKIT_WPF
             var tab = _documentTabViewmodelFactory.RDTInkTextureAtlasViewModel(atlas, this);
             tab.ChangeEvent += OnPartNameChanged;
             TabItemViewModels.Add(tab);
-#endif
         }
         if (cls is inkWidgetLibraryResource library)
         {
@@ -427,10 +417,10 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         {
             switch (tab)
             {
-#if WOLVENKIT_WPF
                 case RDTInkTextureAtlasViewModel inkTextureTab:
                     inkTextureTab.ChangeEvent -= OnPartNameChanged;
                     break;
+#if WOLVENKIT_WPF
                 case RDTMeshViewModel meshTab:
                     meshTab.OnSectorNodeSelected -= OnSectorNodeSelected;
                     break;
