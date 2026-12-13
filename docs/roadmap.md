@@ -41,8 +41,8 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - **Texture preview:** Upstream `RDTTextureViewModel` / `RedImage` uses `DirectXTexNet` (Windows x64 `DirectXTexNetImpl.dll`). Preserve upstream predicates and integration points while introducing a cross-platform texture decode/display path.
 - **3D / mesh / entity / world viewers:** Upstream uses `HelixToolkit.Wpf.SharpDX` and WPF Media3D. Preserve upstream `RedDocumentViewModel` tab wiring for the Avalonia 3D viewport port.
 
-### 4. Upstream revision sync, Linux x64 physical runtime, and CI
-- Evaluate updating the pinned `WolvenKit/WolvenKit` revision (`c6065b22`) to incorporate newer upstream patches once aligned with contributors.
+### 4. Linux x64 physical runtime and CI
+- Upstream pin is updated to `8597a211` (`10.0.0-beta.2-nightly.2026-12-13`).
 - Physically verify the `linux-x64` self-contained build (`libkraken.so`) on an x86_64 Linux host.
 - Expand automated cross-platform CI across macOS ARM64, Windows x64, and Linux.
 

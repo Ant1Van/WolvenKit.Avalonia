@@ -1,6 +1,6 @@
 # Architecture overview
 
-WolvenKit Avalonia ports the pinned upstream [WolvenKit](https://github.com/WolvenKit/WolvenKit) (`c6065b22f70cb0a53913f5440d112ab1b7dd00a4`) desktop application to Avalonia using the original **in-process architecture**.
+WolvenKit Avalonia ports the pinned upstream [WolvenKit](https://github.com/WolvenKit/WolvenKit) (`8597a211b1d19d25a667489185843fffccd26322`) desktop application to Avalonia using the original **in-process architecture**.
 
 ## Current in-process Desktop architecture
 

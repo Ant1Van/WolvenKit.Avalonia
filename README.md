@@ -2,7 +2,7 @@
 
 **A cross-platform Avalonia port of the original WolvenKit desktop application for Cyberpunk 2077 modding (Windows, macOS, Linux).**
 
-WolvenKit Avalonia ports the pinned [WolvenKit](https://github.com/WolvenKit/WolvenKit) (`c6065b22f70cb0a53913f5440d112ab1b7dd00a4`) in-process architecture to Avalonia (.NET 10, Avalonia 12.1.6), directly reusing original upstream `Core`, `RED4`, `Common`, `Modkit`, and `App` implementations wherever technically possible.
+WolvenKit Avalonia ports the pinned [WolvenKit](https://github.com/WolvenKit/WolvenKit) (`8597a211b1d19d25a667489185843fffccd26322`) in-process architecture to Avalonia (.NET 10, Avalonia 12.1.6), directly reusing original upstream `Core`, `RED4`, `Common`, `Modkit`, and `App` implementations wherever technically possible.
 
 The Desktop application runs original `GenericHost`, `AppArchiveManager`, `HashServiceExt`, `ProjectManager`, `Red4ParserService`, `CR2WReader`, `RedDocumentViewModel`, `Oodle`/`KrakenNative` compression, and WolvenKit Resources 2.3.0 dependency lookups directly in-process.
 
@@ -60,7 +60,7 @@ Place this repository alongside the pinned upstream and Kraken checkouts:
 ```text
 workspace/
 ├── WolvenKit.Avalonia/       # This repository
-├── upstream/                 # WolvenKit/WolvenKit at c6065b22f70cb0a53913f5440d112ab1b7dd00a4
+├── upstream/                 # WolvenKit/WolvenKit at 8597a211b1d19d25a667489185843fffccd26322
 └── native-audit/
     └── candidate-A/          # WolvenKit/kraken at f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1
         └── simde/            # Pinned SIMDe submodule
@@ -70,7 +70,7 @@ Exact clone commands and verification steps are in [Build on macOS ARM64](docs/b
 
 ### 3. Build and run on Linux / Windows (directly with `dotnet`)
 
-Once `upstream/` is checked out at `c6065b22f70cb0a53913f5440d112ab1b7dd00a4` next to `WolvenKit.Avalonia/`:
+Once `upstream/` is checked out at `8597a211b1d19d25a667489185843fffccd26322` next to `WolvenKit.Avalonia/`:
 
 ```sh
 # 1. Build upstream WolvenKit.Core and WolvenKit.RED4 once

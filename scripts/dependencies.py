@@ -6,7 +6,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = ROOT.parent
 UPSTREAM = WORKSPACE / "upstream"
-UPSTREAM_REVISION = "c6065b22f70cb0a53913f5440d112ab1b7dd00a4"
+UPSTREAM_REVISION = "8597a211b1d19d25a667489185843fffccd26322"
 KRAKEN = WORKSPACE / "native-audit/candidate-A"
 KRAKEN_REVISION = "f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1"
 SIMDE_REVISION = "e9cc73da14ab6bc2bf7c2bb4f1c2645415515d8b"

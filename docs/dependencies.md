@@ -8,7 +8,7 @@ This page identifies those inputs, how they enter the build and what remains to 
 
 | Input | Repository | Commit / revision | Expected location relative to this repository |
 | --- | --- | --- | --- |
-| Original WolvenKit | [WolvenKit/WolvenKit](https://github.com/WolvenKit/WolvenKit) | `c6065b22f70cb0a53913f5440d112ab1b7dd00a4` | `../upstream` |
+| Original WolvenKit | [WolvenKit/WolvenKit](https://github.com/WolvenKit/WolvenKit) | `8597a211b1d19d25a667489185843fffccd26322` | `../upstream` |
 | Kraken source candidate | [WolvenKit/kraken](https://github.com/WolvenKit/kraken) | `f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1` | `../native-audit/candidate-A` |
 | SIMDe | Submodule of the pinned Kraken checkout | `e9cc73da14ab6bc2bf7c2bb4f1c2645415515d8b` | `../native-audit/candidate-A/simde` |
 
@@ -20,7 +20,7 @@ From a new parent `workspace/` directory, after cloning or copying the WolvenKit
 
 ```sh
 git clone https://github.com/WolvenKit/WolvenKit.git upstream
-git -C upstream checkout c6065b22f70cb0a53913f5440d112ab1b7dd00a4
+git -C upstream checkout 8597a211b1d19d25a667489185843fffccd26322
 
 mkdir -p native-audit
 git clone https://github.com/WolvenKit/kraken.git native-audit/candidate-A

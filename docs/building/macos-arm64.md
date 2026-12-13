@@ -29,7 +29,7 @@ Clone and check out the exact pinned revisions from the parent `workspace/` dire
 
 ```sh
 git clone https://github.com/WolvenKit/WolvenKit.git upstream
-git -C upstream checkout c6065b22f70cb0a53913f5440d112ab1b7dd00a4
+git -C upstream checkout 8597a211b1d19d25a667489185843fffccd26322
 
 mkdir -p native-audit
 git clone https://github.com/WolvenKit/kraken.git native-audit/candidate-A
