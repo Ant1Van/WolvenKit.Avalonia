@@ -58,7 +58,9 @@ public partial class MainWindow : Window
             path => _ = ConvertProjectFileToJsonAsync(path),
             path => _ = ConvertProjectFileFromJsonAsync(path),
             path => _ = CopyProjectRelativePathAsync(path),
-            RevealInFileManager);
+            RevealInFileManager,
+            path => _ = ExportProjectFileAsync(path),
+            path => _ = ImportProjectFileAsync(path));
         AddHandler(TreeViewItem.ExpandedEvent, DirectoryExpanded);
         Opened += async (_, _) =>
         {

@@ -10,6 +10,9 @@ using WolvenKit.App.Helpers;
 using WolvenKit.App.ViewModels.Documents;
 using WolvenKit.App.ViewModels.Shell;
 using WolvenKit.Common.Conversion;
+using WolvenKit.Common.Interfaces;
+using WolvenKit.Common.Model;
+using WolvenKit.Common.Model.Arguments;
 using WolvenKit.Common.Services;
 using WolvenKit.Core.Interfaces;
 using WolvenKit.RED4.Archive;
@@ -770,6 +773,83 @@ public partial class MainWindow
         catch (Exception error)
         {
             viewModel.ReportError($"Install Mod failed: {error.Message}");
+        }
+    }
+
+    private async Task ExportProjectFileAsync(string fullPath)
+    {
+        if (!File.Exists(fullPath) || viewModel.ProjectRootPath is not { } rootPath)
+            return;
+        try
+        {
+            var modTools = Locator.Current.GetService<IModTools>()
+                ?? throw new InvalidOperationException("IModTools is unavailable.");
+            var modDir = new DirectoryInfo(viewModel.ProjectModDirectory ?? Path.Combine(rootPath, "source", "archive"));
+            var rawDir = new DirectoryInfo(Path.Combine(rootPath, "source", "raw"));
+            rawDir.Create();
+
+            var fileInfo = new FileInfo(fullPath);
+            var baseDir = fullPath.StartsWith(modDir.FullName, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
+                ? modDir
+                : fileInfo.Directory ?? modDir;
+
+            var depotPath = readerSettings?.MaterialRepositoryPath;
+            if (string.IsNullOrWhiteSpace(depotPath))
+            {
+                depotPath = Path.Combine(WolvenKit.App.Services.ISettingsManager.GetAppData(), "Depot");
+                if (readerSettings is not null)
+                    readerSettings.MaterialRepositoryPath = depotPath;
+            }
+            Directory.CreateDirectory(depotPath);
+
+            var args = new GlobalExportArgs();
+            args.Get<GeneralExportArgs>().MaterialRepositoryPath = depotPath;
+            args.Get<MeshExportArgs>().MaterialRepo = depotPath;
+            viewModel.ReportStatus($"Exporting {fileInfo.Name}…");
+            var ok = await Task.Run(() => modTools.Export(fileInfo, args, baseDir, rawDir));
+            viewModel.ProjectExplorer.Refresh();
+            if (ok)
+                viewModel.ReportStatus($"Exported {fileInfo.Name} to source/raw.");
+            else
+                viewModel.ReportError($"Export did not produce output for {fileInfo.Name}. Check Log for details.");
+        }
+        catch (Exception error)
+        {
+            viewModel.ReportError($"Export failed: {error.Message}");
+        }
+    }
+
+    private async Task ImportProjectFileAsync(string fullPath)
+    {
+        if (!File.Exists(fullPath) || viewModel.ProjectRootPath is not { } rootPath)
+            return;
+        try
+        {
+            var modTools = Locator.Current.GetService<IModTools>()
+                ?? throw new InvalidOperationException("IModTools is unavailable.");
+            var modDir = new DirectoryInfo(viewModel.ProjectModDirectory ?? Path.Combine(rootPath, "source", "archive"));
+            var rawDir = new DirectoryInfo(Path.Combine(rootPath, "source", "raw"));
+            modDir.Create();
+
+            var fileInfo = new FileInfo(fullPath);
+            var baseDir = fullPath.StartsWith(rawDir.FullName, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
+                ? rawDir
+                : fileInfo.Directory ?? rawDir;
+            var rel = Path.GetRelativePath(baseDir.FullName, fileInfo.FullName);
+            var rawRelative = new RedRelativePath(baseDir, rel);
+
+            var args = new GlobalImportArgs();
+            viewModel.ReportStatus($"Importing {fileInfo.Name}…");
+            var ok = await Task.Run(() => modTools.Import(rawRelative, args, modDir));
+            viewModel.ProjectExplorer.Refresh();
+            if (ok)
+                viewModel.ReportStatus($"Imported {fileInfo.Name} to source/archive.");
+            else
+                viewModel.ReportError($"Import did not produce output for {fileInfo.Name}. Check Log for details.");
+        }
+        catch (Exception error)
+        {
+            viewModel.ReportError($"Import failed: {error.Message}");
         }
     }
 

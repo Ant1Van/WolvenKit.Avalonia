@@ -22,6 +22,8 @@ public partial class ProjectExplorerView : UserControl
     private WorkbenchViewModel? workbench;
     private Action? showArchives;
     private Action<string>? openFile;
+    private Action<string>? exportFile;
+    private Action<string>? importFile;
     private Action<string>? convertToJson;
     private Action<string>? convertFromJson;
     private Action<string>? copyRelativePath;
@@ -60,11 +62,14 @@ public partial class ProjectExplorerView : UserControl
 
     internal void Connect(WorkbenchViewModel model, Action activateArchives, Action<string>? onOpenFile = null,
         Action<string>? onConvertToJson = null, Action<string>? onConvertFromJson = null,
-        Action<string>? onCopyRelativePath = null, Action<string>? onRevealInFileManager = null)
+        Action<string>? onCopyRelativePath = null, Action<string>? onRevealInFileManager = null,
+        Action<string>? onExportFile = null, Action<string>? onImportFile = null)
     {
         workbench = model;
         showArchives = activateArchives;
         openFile = onOpenFile;
+        exportFile = onExportFile;
+        importFile = onImportFile;
         convertToJson = onConvertToJson;
         convertFromJson = onConvertFromJson;
         copyRelativePath = onCopyRelativePath;
@@ -107,6 +112,8 @@ public partial class ProjectExplorerView : UserControl
             ItemsSource = new[]
             {
                 Menu("Open", OpenSelectedFile),
+                Menu("Export (to raw)", ExportSelectedFile),
+                Menu("Import (to archive)", ImportSelectedFile),
                 Menu("Convert to JSON", ConvertSelectedToJson),
                 Menu("Convert from JSON", ConvertSelectedFromJson),
                 Menu("Copy Relative Path", CopySelectedRelativePath),
@@ -136,6 +143,22 @@ public partial class ProjectExplorerView : UserControl
         var selected = Explorer.SelectedList ?? Explorer.SelectedTree;
         if (selected is { IsDirectory: false } && Explorer.ClipboardPath(selected) is { } path)
             openFile?.Invoke(path);
+    }
+
+    private void ExportSelectedFile(object? sender, RoutedEventArgs args)
+    {
+        if (!CanAct) return;
+        var selected = Explorer.SelectedList ?? Explorer.SelectedTree;
+        if (selected is { IsDirectory: false } && Explorer.ClipboardPath(selected) is { } path)
+            exportFile?.Invoke(path);
+    }
+
+    private void ImportSelectedFile(object? sender, RoutedEventArgs args)
+    {
+        if (!CanAct) return;
+        var selected = Explorer.SelectedList ?? Explorer.SelectedTree;
+        if (selected is { IsDirectory: false } && Explorer.ClipboardPath(selected) is { } path)
+            importFile?.Invoke(path);
     }
 
     private void ConvertSelectedToJson(object? sender, RoutedEventArgs args)

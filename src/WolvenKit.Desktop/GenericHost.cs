@@ -13,9 +13,11 @@ using WolvenKit.App.ViewModels.Shell;
 using WolvenKit.App.ViewModels.Tools;
 using WolvenKit.App.Services;
 using WolvenKit.Common;
+using WolvenKit.Common.Interfaces;
 using WolvenKit.Common.Services;
 using WolvenKit.Core.Interfaces;
 using WolvenKit.Core.Services;
+using WolvenKit.Modkit.RED4;
 using WolvenKit.RED4.CR2W;
 using WolvenKit.Projects;
 
@@ -63,6 +65,7 @@ public static class GenericHost
             services.AddSingleton<ITweakDBService, TweakDBService>();
             services.AddSingleton<ILocKeyService, LocKeyServiceExt>();
             services.AddSingleton<IModifierViewStateService, ModifierViewStateService>();
+            services.AddSingleton<IModTools, ModTools>();
             services.AddSingleton<Cr2WTools>();
             services.AddTransient<IDocumentTabViewmodelFactory, DocumentTabViewmodelFactory>();
             services.AddTransient<IChunkViewmodelFactory, ChunkViewmodelFactory>();
