@@ -13,6 +13,8 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="DynamicData" Version="9.1.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.2" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.12-pre20260709125052" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.2" />
     <PackageReference Include="Semver" Version="3.0.0" />
     <PackageReference Include="Serilog" Version="4.2.0" />
@@ -21,22 +23,42 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4" ExcludeAssets="all" PrivateAssets="all" Condition="!$(RuntimeIdentifier.StartsWith('win-')) and !('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows')))" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Annotations.cs" Link="Annotations.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Constants.cs" Link="Constants.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Enums.cs" Link="Enums.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/GameType.cs" Link="GameType.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/ObjectDumper.cs" Link="ObjectDumper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Conversion/inkWidgetSerializer.cs" Link="Common/Conversion/inkWidgetSerializer.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Exceptions/GameMismatchException.cs" Link="Common/Exceptions/GameMismatchException.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Exceptions/InvalidChunkTypeException.cs" Link="Common/Exceptions/InvalidChunkTypeException.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Exceptions/InvalidGameContextException.cs" Link="Common/Exceptions/InvalidGameContextException.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Extensions/DictionaryExtensions.cs" Link="Common/DictionaryExtensions.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Extensions/EnumerableExtensions.cs" Link="Common/EnumerableExtensions.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Extensions/FileSystemInfoExtensions.cs" Link="Common/FileSystemInfoExtensions.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Extensions/JsonElementExtensions.cs" Link="Common/JsonElementExtensions.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Extensions/Stringextensions.cs" Link="Common/Stringextensions.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/WolvenTesting.cs" Link="Common/WolvenTesting.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Tools/ProcessUtil.cs" Link="Common/ProcessUtil.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/IArchiveManager.cs" Link="Common/IArchiveManager.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/IFileSystemViewModel.cs" Link="Common/IFileSystemViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/IGameArchive.cs" Link="Common/IGameArchive.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/IGameFile.cs" Link="Common/IGameFile.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/IModTools.cs" Link="Common/IModTools.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Interfaces/ISelectableViewModel.cs" Link="Common/ISelectableViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/Arguments/*.cs" Link="Common/Arguments/%(Filename)%(Extension)" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/Database/*.cs" Link="Common/Database/%(Filename)%(Extension)" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/RedRelativePath.cs" Link="Common/RedRelativePath.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/SAsciiString.cs" Link="Common/SAsciiString.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/WinFormsEnums.cs" Link="Common/WinFormsEnums.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/WitcherPackSettings.cs" Link="Common/WitcherPackSettings.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/WolvenkitFileModel.cs" Link="Common/WolvenkitFileModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/PhysX/BigConvexData.cs" Link="PhysX/BigConvexData.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/PhysX/PhysXHelper.cs" Link="PhysX/PhysXHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/PhysX/PhysXMesh.cs" Link="PhysX/PhysXMesh.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/RED4/GeometryCacheReader.cs" Link="RED4/GeometryCacheReader.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/GeometryCacheService.cs" Link="Services/GeometryCacheService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/IWindowFactory.cs" Link="Services/IWindowFactory.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/PercentProgressService.cs" Link="Services/PercentProgressService.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/IRedParserService.cs" Link="Services/IRedParserService.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/RED4/CommonFunctions.cs" Link="Common/CommonFunctions.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/RED4/Red4ParserService.cs" Link="Common/Red4ParserService.cs" />

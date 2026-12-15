@@ -70,6 +70,7 @@ public static class GenericHost
             services.AddSingleton<ILocKeyService, LocKeyServiceExt>();
             services.AddSingleton<IModifierViewStateService, ModifierViewStateService>();
             services.AddSingleton<IModTools, ModTools>();
+            services.AddSingleton<GeometryCacheService>();
             services.AddSingleton<ScriptService>();
             services.AddSingleton<IConsoleFunctions, ConsoleFunctions>();
             services.AddSingleton<ImportExportHelper>();

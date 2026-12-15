@@ -49,6 +49,13 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Replaced Windows-only `NAudio` `.wem` → `.wav` decoding in `Uncook.cs` with pure managed `NVorbis` (`0.10.5`, MIT) + 16-bit PCM WAV writer (and `ffmpeg` fallback for `.mp3`), and ported `OpusTools` / `OpusInfo` with cross-platform `opusenc`/`opusdec`/`ffmpeg` resolution.
 - Packaged upstream `wwtools.dll` (Windows x64) and `libwwtools.so` (Linux x64) in `WolvenKit.Desktop.csproj` (macOS ARM64 `libwwtools.dylib` is not yet provided by upstream `WolvenKit.Core`).
 
+### 6. Complete `WolvenKit.Common` cross-platform parity (101/102 compiled upstream files): 3D LUT, PhysX/`GeometryCacheService`, `inkWidgetSerializer`, `RedDBContext`
+- **Status:** **Verified** on **macOS ARM64** (203 automated tests including real Steam `03_night_city.geometry_cache` PhysX `BV4TriangleMesh`/`ConvexMesh` parsing, real Steam 3D LUT `.xbm` → `.cube` & `512×512` Hald PNG conversion, `inkWidgetSerializer` XML output, and EF Core SQLite `RedDBContext` round-trips); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Covered **101/102** compiled upstream `WolvenKit.Common` files (**91** linked directly from `upstream/` + **10** cross-platform ports; only Windows-only `Extensions/TexHelperExtensions.cs` for `DirectXTexNet.TexHelper` is excluded; the 21 `RED3/**` files are excluded by upstream `WolvenKit.Common.csproj` itself).
+- Ported `PhysX/*` (`Structs`, `BV4Tree`, `BV4TriangleMesh`, `ConvexHullData`, `ConvexMesh`) from `SharpDX` to `System.Numerics.Vector3` + sequential `Matrix3x3`, linked `GeometryCacheReader` and `GeometryCacheService` directly from `upstream/`, and registered `GeometryCacheService` in `GenericHost`.
+- Implemented cross-platform `RedImage.Lut.cs` and DX10 3D volume DDS decoding in `RedImage.cs` (`SaveToCube`, `GetLutCube`, `CreateFromLutCube`, `SaveToHald`, `GetHaldPreview`, `.cube` file loading).
+- Linked `Model/Database/*` (`RedDBContext`, `RedArchive`, `RedFile`, `RedFileUse`) with cross-platform `Microsoft.EntityFrameworkCore.Sqlite` (`9.0.2`, MIT) + `SQLitePCLRaw.lib.e_sqlite3` (`2.1.12-pre20260709125052`), `Conversion/inkWidgetSerializer.cs`, `Services/PercentProgressService.cs`, `ObjectDumper.cs`, and remaining utilities/exceptions/interfaces.
+
 ## Next engineering priorities
 
 ### 1. Remaining App-level backend services & ViewModels

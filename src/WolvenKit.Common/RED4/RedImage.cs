@@ -64,6 +64,7 @@ public partial class RedImage : IDisposable
     public static ILoggerService? LoggerService { private get; set; }
 
     private byte[] _rgbaPixels;
+    private float[]? _volumeRgbaFloat;
     private int _width;
     private int _height;
     private byte[]? _rawDdsBytes;
@@ -124,6 +125,7 @@ public partial class RedImage : IDisposable
             ".jpg" or ".jpeg" => LoadFromJPGFile(filePath),
             ".png" => LoadFromPNGFile(filePath),
             ".tif" or ".tiff" => LoadFromTIFFFile(filePath),
+            ".cube" => CreateFromLutCube(File.ReadAllLines(filePath)),
             _ => FromWICBuffer(File.ReadAllBytes(filePath))
         };
     }
@@ -210,6 +212,10 @@ public partial class RedImage : IDisposable
         if (buffer.Length < 128)
             return null;
 
+        // Fast-path DX10 3D volume textures (e.g. Cyberpunk 2077 3D LUTs in R32F / R16F / R8G8B8A8 / R10G10B10A2)
+        if (TryLoadDx10VolumeDds(buffer, format, out var volumeImage))
+            return volumeImage;
+
         using var ms = new MemoryStream(buffer);
         var dds = DdsFile.Load(ms);
         var decoder = new BcDecoder();
@@ -245,6 +251,134 @@ public partial class RedImage : IDisposable
         if (dds.dx10Header.miscFlag == 4)
             red._miscFlags = TEX_MISC_FLAG.TEX_MISC_TEXTURECUBE;
         return red;
+    }
+
+    private static bool TryLoadDx10VolumeDds(byte[] buffer, DXGI_FORMAT overrideFormat, out RedImage? result)
+    {
+        result = null;
+        if (buffer.Length < 148)
+            return false;
+
+        // "DDS " magic + "DX10" fourCC at offset 84
+        if (BitConverter.ToUInt32(buffer, 0) != 0x20534444u || BitConverter.ToUInt32(buffer, 84) != 0x30315844u)
+            return false;
+
+        var height = (int)BitConverter.ToUInt32(buffer, 12);
+        var width = (int)BitConverter.ToUInt32(buffer, 16);
+        var depth = Math.Max(1, (int)BitConverter.ToUInt32(buffer, 24));
+        var mipLevels = Math.Max(1, (int)BitConverter.ToUInt32(buffer, 28));
+        var dx10Format = (DXGI_FORMAT)BitConverter.ToUInt32(buffer, 128);
+        var resourceDim = BitConverter.ToUInt32(buffer, 132); // 4 == TEXTURE3D
+        var arraySize = Math.Max(1, (int)BitConverter.ToUInt32(buffer, 140));
+        var fmt = overrideFormat != DXGI_FORMAT.DXGI_FORMAT_UNKNOWN ? overrideFormat : dx10Format;
+
+        if (resourceDim != 4 && depth <= 1)
+            return false;
+
+        var voxelCount = width * height * depth;
+        if (voxelCount <= 0)
+            return false;
+
+        var payloadOffset = 148;
+        var floatData = new float[voxelCount * 4];
+
+        switch (fmt)
+        {
+            case DXGI_FORMAT.DXGI_FORMAT_R32G32B32A32_FLOAT:
+            {
+                var needed = voxelCount * 16;
+                if (buffer.Length < payloadOffset + needed) return false;
+                Buffer.BlockCopy(buffer, payloadOffset, floatData, 0, needed);
+                break;
+            }
+            case DXGI_FORMAT.DXGI_FORMAT_R16G16B16A16_FLOAT:
+            {
+                var needed = voxelCount * 8;
+                if (buffer.Length < payloadOffset + needed) return false;
+                for (var i = 0; i < voxelCount * 4; i++)
+                {
+                    var bits = BitConverter.ToUInt16(buffer, payloadOffset + i * 2);
+                    floatData[i] = (float)BitConverter.UInt16BitsToHalf(bits);
+                }
+                break;
+            }
+            case DXGI_FORMAT.DXGI_FORMAT_R16G16B16A16_UNORM:
+            {
+                var needed = voxelCount * 8;
+                if (buffer.Length < payloadOffset + needed) return false;
+                for (var i = 0; i < voxelCount * 4; i++)
+                {
+                    floatData[i] = BitConverter.ToUInt16(buffer, payloadOffset + i * 2) / 65535f;
+                }
+                break;
+            }
+            case DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM:
+            case DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:
+            {
+                var needed = voxelCount * 4;
+                if (buffer.Length < payloadOffset + needed) return false;
+                for (var i = 0; i < voxelCount * 4; i++)
+                {
+                    floatData[i] = buffer[payloadOffset + i] / 255f;
+                }
+                break;
+            }
+            case DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM:
+            case DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
+            {
+                var needed = voxelCount * 4;
+                if (buffer.Length < payloadOffset + needed) return false;
+                for (var v = 0; v < voxelCount; v++)
+                {
+                    var s = payloadOffset + v * 4;
+                    var d = v * 4;
+                    floatData[d] = buffer[s + 2] / 255f;
+                    floatData[d + 1] = buffer[s + 1] / 255f;
+                    floatData[d + 2] = buffer[s] / 255f;
+                    floatData[d + 3] = buffer[s + 3] / 255f;
+                }
+                break;
+            }
+            case DXGI_FORMAT.DXGI_FORMAT_R10G10B10A2_UNORM:
+            {
+                var needed = voxelCount * 4;
+                if (buffer.Length < payloadOffset + needed) return false;
+                for (var v = 0; v < voxelCount; v++)
+                {
+                    var packed = BitConverter.ToUInt32(buffer, payloadOffset + v * 4);
+                    var d = v * 4;
+                    floatData[d] = (packed & 0x3FFu) / 1023f;
+                    floatData[d + 1] = ((packed >> 10) & 0x3FFu) / 1023f;
+                    floatData[d + 2] = ((packed >> 20) & 0x3FFu) / 1023f;
+                    floatData[d + 3] = ((packed >> 30) & 0x3u) / 3f;
+                }
+                break;
+            }
+            default:
+                return false;
+        }
+
+        var previewRgba = BuildSlice0Rgba(floatData, width, height);
+        result = new RedImage(previewRgba, width, height, fmt, buffer)
+        {
+            _volumeRgbaFloat = floatData,
+            _mipLevels = mipLevels,
+            _depth = depth,
+            _arraySize = arraySize,
+            _dimension = TEX_DIMENSION.TEX_DIMENSION_TEXTURE3D
+        };
+        return true;
+    }
+
+    private static byte[] BuildSlice0Rgba(float[] volumeFloat, int width, int height)
+    {
+        var pixelCount = width * height;
+        var rgba = new byte[pixelCount * 4];
+        for (var i = 0; i < pixelCount * 4; i++)
+        {
+            rgba[i] = (byte)Math.Clamp((int)MathF.Round(volumeFloat[i] * 255f), 0, 255);
+        }
+        return rgba;
     }
 
     public static RedImage FromRedFile(CR2WFile cr2wFile)
@@ -345,6 +479,26 @@ public partial class RedImage : IDisposable
             Buffer.BlockCopy(_rgbaPixels, bottom, _rgbaPixels, top, stride);
             Buffer.BlockCopy(temp, 0, _rgbaPixels, bottom, stride);
         }
+
+        if (_volumeRgbaFloat is not null && _depth > 0)
+        {
+            var rowFloats = _width * 4;
+            var sliceFloats = rowFloats * _height;
+            var rowTemp = new float[rowFloats];
+            for (var z = 0; z < _depth; z++)
+            {
+                var sliceBase = z * sliceFloats;
+                for (var y = 0; y < _height / 2; y++)
+                {
+                    var top = sliceBase + y * rowFloats;
+                    var bottom = sliceBase + (_height - 1 - y) * rowFloats;
+                    Array.Copy(_volumeRgbaFloat, top, rowTemp, 0, rowFloats);
+                    Array.Copy(_volumeRgbaFloat, bottom, _volumeRgbaFloat, top, rowFloats);
+                    Array.Copy(rowTemp, 0, _volumeRgbaFloat, bottom, rowFloats);
+                }
+            }
+        }
+
         _rawDdsBytes = null;
     }
 
@@ -420,9 +574,6 @@ public partial class RedImage : IDisposable
 
     public void SaveToTIFF(string szFile) => File.WriteAllBytes(szFile, SaveToTIFFMemory());
     public byte[] SaveToTIFFMemory() => SaveToPNGMemory();
-
-    public void SaveToHald(string szFile) => SaveToPNG(szFile);
-    public void SaveToCube(string szFile) => throw new NotSupportedException("3D LUT .cube export is not yet ported.");
 
     public CBitmapTexture SaveToXBM(XbmImportArgs args, bool vFlip)
     {

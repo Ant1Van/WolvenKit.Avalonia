@@ -73,7 +73,7 @@ Their filenames are listed here to make the build's data inputs transparent. The
 
 The original **WPF application shell** and its full ViewModels are not compiled into the Avalonia frontend. The original **Common assembly** is also not a runtime dependency merely because selected source files retain `WolvenKit.Common.*` namespaces.
 
-The workbench does not yet reimplement the original 3D viewers (Phase 4), app-level WScript editor/audio player UI, or platform-specific WPF services. `WolvenKit.Modkit` is at 72/72 upstream file parity using `Microsoft.ClearScript.V8` (`7.4.5`, MIT, with per-RID `Microsoft.ClearScript.V8.Native.*` packages in `WolvenKit.Desktop.csproj`) and pure managed `NVorbis` (`0.10.5`, MIT) in place of `NAudio`.
+The workbench does not yet reimplement the original 3D viewers (Phase 4), app-level WScript editor/audio player UI, or platform-specific WPF services. `WolvenKit.Modkit` is at 72/72 upstream file parity using `Microsoft.ClearScript.V8` (`7.4.5`, MIT, with per-RID `Microsoft.ClearScript.V8.Native.*` packages in `WolvenKit.Desktop.csproj`) and pure managed `NVorbis` (`0.10.5`, MIT) in place of `NAudio`. `WolvenKit.Common` is at 101/102 compiled upstream file parity (excluding only Windows-only `TexHelperExtensions.cs` for `DirectXTexNet`) using `Microsoft.EntityFrameworkCore.Sqlite` (`9.0.2`, MIT) for `RedDBContext`, `System.Numerics.Vector3` for PhysX `GeometryCacheService`, and `SkiaSharp` + `BCnEncoder.Net` for `RedImage` / `RedImage.Lut`.
 
 ## Generated sources and build artifacts
 
