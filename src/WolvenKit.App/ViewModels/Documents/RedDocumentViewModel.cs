@@ -43,6 +43,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
     private readonly IArchiveManager _archiveManager;
     private readonly IHookService _hookService;
     private readonly Cr2WTools _cr2WTools;
+    private readonly INodeWrapperFactory _nodeWrapperFactory;
 
 
     private readonly AppViewModel _appViewModel;
@@ -64,6 +65,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         IHookService hookService,
         Cr2WTools cr2WTools,
         ISettingsManager settingsManager,
+        INodeWrapperFactory nodeWrapperFactory,
         bool isReadyOnly = false) : base(path)
     {
         _documentTabViewmodelFactory = documentTabViewmodelFactory;
@@ -75,6 +77,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         _archiveManager = archiveManager;
         _hookService = hookService;
         _cr2WTools = cr2WTools;
+        _nodeWrapperFactory = nodeWrapperFactory;
 
         _appViewModel = appViewModel;
         _embedHashSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -343,7 +346,6 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         }
         if (cls is scnSceneResource sceneResource)
         {
-#if WOLVENKIT_WPF
             var combinedSceneTab = new SceneGraphViewModel(sceneResource, this, _chunkViewmodelFactory, _nodeWrapperFactory);
             TabItemViewModels.Insert(0, combinedSceneTab);
 
@@ -352,13 +354,11 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
                 TabItemViewModels.Add(new RDTGraphViewModel2(sceneResource, this, _nodeWrapperFactory));
             }
 
-#endif
             return;
         }
 
         if (cls is questQuestPhaseResource questPhaseResource)
         {
-#if WOLVENKIT_WPF
             var combinedQuestPhaseTab = new QuestPhaseGraphViewModel(questPhaseResource, this, _chunkViewmodelFactory, _nodeWrapperFactory);
             TabItemViewModels.Insert(0, combinedQuestPhaseTab);
 
@@ -367,25 +367,20 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
                 TabItemViewModels.Add(new RDTGraphViewModel2(questPhaseResource, this, _nodeWrapperFactory));
             }
 
-#endif
             return;
         }
 
         if (cls is AIbehaviorResource behaviorResource)
         {
-#if WOLVENKIT_WPF
             var behaviorTab = new BehaviorGraphViewModel(behaviorResource, this, _chunkViewmodelFactory);
             TabItemViewModels.Insert(0, behaviorTab);
 
-#endif
             return;
         }
 
         if (_globals.Value.ENABLE_NODE_EDITOR && cls is graphGraphResource)
         {
-#if WOLVENKIT_WPF
             TabItemViewModels.Add(new RDTGraphViewModel2(cls, this, _nodeWrapperFactory));
-#endif
         }
     }
 

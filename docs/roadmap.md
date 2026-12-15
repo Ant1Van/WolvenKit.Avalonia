@@ -36,12 +36,18 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Upstream **Export Tool** (`ExportViewModel`, `ExportableItemViewModel`), **Import Tool** (`ImportViewModel`, `ImportableItemViewModel`), `ImportExportHelper`, **Tweak Browser** (`TweakBrowserViewModel` + `TweakXL` YAML export), **LocKey Browser** (`LocKeyBrowserViewModel`), **Log** (`LogViewModel` + `AppLogSink`), and **Settings** dialog ported and wired in `GenericHost`.
 - Cross-platform **Texture Preview** (`RDTTextureViewModel`: `.xbm`, `.cubemap`, `.texarray`, `.envprobe`, PNG export, in-place `.xbm` texture replacement) and **inkTextureAtlas Part Mapping** (`RDTInkTextureAtlasViewModel`: slot selector, cropped thumbnails, Redscript copy, PNG export) enabled in `RedDocumentViewModel`.
 
+### 4. Upstream Graph Editor backend & interactive 2D Avalonia editor (`.questphase`, `.scene`, `.behavior`)
+- **Status:** **Verified** on **macOS ARM64** (192 automated tests including real Steam `.questphase`, `.scene`, and `.behavior` parsing, MSAGL layout, and live mutations + GUI acceptance); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Linked 115+ upstream GraphEditor node wrappers, services (`NodeSelectionService`, `NodePropertiesSelectionService`, `NodePropertyUpdateService`, `GraphClipboardManager`, `TimelineService`, `RedTypeTemplateService`), and `AutomaticGraphLayout` directly from `upstream/`.
+- Adapted `RedGraph` (`Quest`, `Scene`, `Behavior`), `QuestPhaseGraphViewModel`, `SceneGraphViewModel`, `BehaviorGraphViewModel`, and `RDTGraphViewModel2` to Avalonia geometry/media types and un-guarded them in `RedDocumentViewModel`.
+- Added interactive Avalonia `GraphEditorView` with pan/zoom, macOS trackpad pinch/scroll & right-click context menu, node creation/duplication/deletion, socket drag-to-connect/disconnect, and comment boxes.
+
 ## Next engineering priorities
 
 ### 1. Remaining backend tools & scripting
 - **WScript** (`AppScriptService` + `WScriptDocumentViewModel` using cross-platform `ClearScript.V8`).
 - **Audio conversion** (`OpusTools` and `.wem` ↔ `.wav`/`.ogg` without Windows-only `NAudio.WinForms`).
-- **Node graph ViewModels & utilities** (`QuestPhaseGraphViewModel`, `SceneGraphViewModel`, `BehaviorGraphViewModel`, `HashToolViewModel`, `ArchiveXlItemService`, `TweakXLDocumentViewModel`).
+- **Utilities** (`HashToolViewModel`, `ArchiveXlItemService`, `TweakXLDocumentViewModel`).
 
 ### 2. Avalonia UI 1:1 parity
 - Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout, themes, and file-type icons on top of the ported upstream ViewModels.

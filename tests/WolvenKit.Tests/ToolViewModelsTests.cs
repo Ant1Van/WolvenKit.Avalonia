@@ -10,6 +10,7 @@ using Xunit;
 
 namespace WolvenKit.Tests;
 
+[Collection("GenericHost")]
 public sealed class ToolViewModelsTests
 {
     [Fact]

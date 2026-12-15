@@ -17,6 +17,7 @@ using Xunit;
 
 namespace WolvenKit.Tests;
 
+[Collection("GenericHost")]
 public sealed class ImportExportToolViewModelsTests
 {
     [Fact]

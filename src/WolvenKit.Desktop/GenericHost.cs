@@ -70,6 +70,15 @@ public static class GenericHost
             services.AddSingleton<IModTools, ModTools>();
             services.AddSingleton<ImportExportHelper>();
             services.AddSingleton<Cr2WTools>();
+            services.AddSingleton<INodeWrapperFactory, NodeWrapperFactory>();
+            services.AddSingleton<INodeSelectionService, NodeSelectionService>();
+            services.AddSingleton<NodePropertiesSelectionService>();
+            services.AddSingleton<IConverterCacheService, ConverterCacheService>();
+            services.AddSingleton<TimelineService>();
+            services.AddSingleton(provider => new RedTypeTemplateService(
+                provider.GetRequiredService<ILoggerService>(),
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Templates"),
+                ISettingsManager.GetUserTemplateDir()));
             services.AddTransient<IDocumentTabViewmodelFactory, DocumentTabViewmodelFactory>();
             services.AddTransient<IChunkViewmodelFactory, ChunkViewmodelFactory>();
             services.AddTransient<IDocumentViewmodelFactory, DocumentViewmodelFactory>();

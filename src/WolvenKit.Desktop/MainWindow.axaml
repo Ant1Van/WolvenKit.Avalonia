@@ -180,6 +180,18 @@
          </DataTemplate>
         </TabControl.ItemTemplate>
         <TabControl.DataTemplates>
+         <DataTemplate DataType="reader:SceneGraphViewModel">
+          <desktop:GraphEditorView />
+         </DataTemplate>
+         <DataTemplate DataType="reader:QuestPhaseGraphViewModel">
+          <desktop:GraphEditorView />
+         </DataTemplate>
+         <DataTemplate DataType="reader:BehaviorGraphViewModel">
+          <desktop:GraphEditorView />
+         </DataTemplate>
+         <DataTemplate DataType="reader:RDTGraphViewModel2">
+          <desktop:GraphEditorView />
+         </DataTemplate>
          <DataTemplate DataType="reader:RDTTextureViewModel">
           <desktop:TexturePreviewView />
          </DataTemplate>

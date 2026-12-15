@@ -22,6 +22,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Constants.cs" Link="Constants.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Enums.cs" Link="Enums.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/GameType.cs" Link="GameType.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Extensions/DictionaryExtensions.cs" Link="Common/DictionaryExtensions.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Extensions/EnumerableExtensions.cs" Link="Common/EnumerableExtensions.cs" />
@@ -50,6 +51,9 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Conversion/JsonHeader.cs" Link="Common/Conversion/JsonHeader.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Conversion/RedFileDto.cs" Link="Common/Conversion/RedFileDto.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Conversion/RedTypeDto.cs" Link="Common/Conversion/RedTypeDto.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Conversion/RedTypeTemplateConverter.cs" Link="Common/Conversion/RedTypeTemplateConverter.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Model/RedTypeTemplate*.cs" Link="Common/Model/%(Filename)%(Extension)" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/RedTypeTemplateService.cs" Link="Common/RedTypeTemplateService.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/RED4/CR2W/JSON/**/*.cs" Link="Common/RED4/CR2W/JSON/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/CRUIDService.cs" Link="Common/CRUIDService.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.Common/Services/HashService.cs" Link="Common/HashService.cs" />

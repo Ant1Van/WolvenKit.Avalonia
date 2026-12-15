@@ -24,6 +24,7 @@ public class DocumentViewmodelFactory : IDocumentViewmodelFactory
     private readonly IHookService _hookService;
     private readonly ISettingsManager _settingsManager;
     private readonly Cr2WTools _cr2WTools;
+    private readonly INodeWrapperFactory _nodeWrapperFactory;
 
     public DocumentViewmodelFactory(
         IDocumentTabViewmodelFactory tabViewmodelFactory,
@@ -36,7 +37,8 @@ public class DocumentViewmodelFactory : IDocumentViewmodelFactory
         IHookService hookService,
         ISettingsManager settingsManager,
         IHashService hashService,
-        Cr2WTools cr2WTools
+        Cr2WTools cr2WTools,
+        INodeWrapperFactory nodeWrapperFactory
     )
     {
         _tabViewmodelFactory = tabViewmodelFactory;
@@ -49,11 +51,12 @@ public class DocumentViewmodelFactory : IDocumentViewmodelFactory
         _hookService = hookService;
         _settingsManager = settingsManager;
         _cr2WTools = cr2WTools;
+        _nodeWrapperFactory = nodeWrapperFactory;
     }
 
     public RedDocumentViewModel RedDocumentViewModel(CR2WFile file, string path, AppViewModel appViewModel, bool isReadOnly = false)
         => new(file, path, appViewModel, _tabViewmodelFactory, _chunkViewmodelFactory, _projectManager, _loggerService, _globals,
             _parserService, _archiveManager, _hookService,
-            _cr2WTools, _settingsManager, isReadOnly);
+            _cr2WTools, _settingsManager, _nodeWrapperFactory, isReadOnly);
 
 }

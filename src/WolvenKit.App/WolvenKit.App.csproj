@@ -9,6 +9,7 @@
       <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath>
     </Reference>
     <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.2" />
+    <PackageReference Include="AutomaticGraphLayout" Version="1.1.12" />
     <PackageReference Include="Avalonia" Version="12.1.6" />
     <PackageReference Include="DiscordRichPresence" Version="1.2.1.24" />
     <PackageReference Include="Semver" Version="3.0.0" />
@@ -58,5 +59,29 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/StringHelpers/*.cs" Link="Reader/Helpers/StringHelpers/*.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/EditorDifficultyLevel/EditorDifficultyLevelFieldFactory.cs" Link="Reader/ViewModels/Tools/EditorDifficultyLevel/EditorDifficultyLevelFieldFactory.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/LocKeyServiceExt.cs" Link="Reader/Services/LocKeyServiceExt.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Comparers/RedTypeTemplateSelectionOptionComparer.cs" Link="Comparers/RedTypeTemplateSelectionOptionComparer.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Factories/INodeWrapperFactory.cs" Link="Factories/INodeWrapperFactory.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/DialogueImportHelper.cs" Link="Helpers/DialogueImportHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/RedTypeTemplateServiceHelper.cs" Link="Helpers/RedTypeTemplateServiceHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Interaction/Options/DialogueImportDialogOptions.cs" Link="Interaction/Options/DialogueImportDialogOptions.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Interaction/Options/SceneInputDialogOptions.cs" Link="Interaction/Options/SceneInputDialogOptions.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/Timeline/TimelineEvent.cs" Link="Models/Timeline/TimelineEvent.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/GraphClipboardManager.cs" Link="Services/GraphClipboardManager.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/INodeSelectionService.cs" Link="Services/INodeSelectionService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/IRefreshableDetails.cs" Link="Services/IRefreshableDetails.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/NodePropertiesSelectionService.cs" Link="Services/NodePropertiesSelectionService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/NodePropertyUpdateService.cs" Link="Services/NodePropertyUpdateService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/NodeSelectionService.cs" Link="Services/NodeSelectionService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/TimelineService.cs" Link="Services/TimelineService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/DialogViewModel.cs" Link="ViewModels/Dialogs/DialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/SceneInputDialogViewModel.cs" Link="ViewModels/Dialogs/SceneInputDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/GraphDocumentSearchHelper.cs" Link="ViewModels/Documents/GraphDocumentSearchHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/QuestPhaseTabDefinition.cs" Link="ViewModels/Documents/QuestPhaseTabDefinition.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/RDTGraphViewModel2.cs" Link="ViewModels/Documents/RDTGraphViewModel2.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/**/*.cs"
+             Exclude="$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/BaseConnectorViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/NodeViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/GraphCommentViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/RedGraph.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/RedGraph.Behavior.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/RedGraph.Quest.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/RedGraph.Scene.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/GraphNodeStyling.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Behavior/BehaviorNodeViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Quest/Internal/BaseQuestViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Quest/questSceneNodeDefinitionWrapper.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Scene/Internal/BaseSceneViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Scene/scnQuestNodeWrapper.cs"
+             Link="ViewModels/GraphEditor/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
