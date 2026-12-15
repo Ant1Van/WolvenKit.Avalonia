@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
+using NVorbis;
 using WolvenKit.Common;
 using WolvenKit.Common.Conversion;
 using WolvenKit.Common.DDS;
@@ -779,16 +780,27 @@ namespace WolvenKit.Modkit.RED4
 
             if (opusExportArgs.DumpAllToJson)
             {
-                File.WriteAllText(Path.Combine(rawOutDir.FullName, relPath + ".json"), JsonConvert.SerializeObject(opusinfo));
+                var jsonPath = Path.Combine(rawOutDir.FullName, relPath.Replace('\\', Path.DirectorySeparatorChar) + ".json");
+                Directory.CreateDirectory(Path.GetDirectoryName(jsonPath)!);
+                File.WriteAllText(jsonPath, JsonConvert.SerializeObject(opusinfo));
             }
 
-            if (opusExportArgs.ExportAll || opusExportArgs.SelectedForExport.Count > 0)
+            if (opusExportArgs.ExportAll)
             {
-                _loggerService.Warning("Opus audio export is deferred to the cross-platform audio phase.");
-                return false;
+                _loggerService.Warning("Exporting all sounds from OpusPaks, this may take a while!");
+                foreach (var progress in OpusTools.ExportAllOpus(opusinfo, _archiveManager, opusExportArgs.UseMod, opusExportArgs.UseProject, rawOutDir))
+                {
+                    _progressService.Report(progress);
+                }
+                return true;
             }
 
-            return true;
+            if (opusExportArgs.SelectedForExport.Count == 0)
+            {
+                return true;
+            }
+
+            return OpusTools.ExportOpusUsingHash(opusinfo, _archiveManager, opusExportArgs.SelectedForExport, opusExportArgs.UseMod, opusExportArgs.UseProject, rawOutDir);
         }
 
 
@@ -1287,7 +1299,7 @@ namespace WolvenKit.Modkit.RED4
 
         #endregion NewMeshExporter
 
-        private static void UncookWem(FileInfo outfile, WemExportArgs args)
+        private void UncookWem(FileInfo outfile, WemExportArgs args)
         {
             if (args.FileName is null)
             {
@@ -1302,14 +1314,22 @@ namespace WolvenKit.Modkit.RED4
 
             if (!Wem.TryConvert(File.ReadAllBytes(args.FileName), out var oggBuffer))
             {
+                _loggerService.Warning($"Failed to convert WEM to OGG for \"{args.FileName}\". Ensure native wwtools is available for this platform.");
                 return;
             }
 
             switch (args.wemExportType)
             {
                 case WemExportTypes.Wav:
+                {
+                    WriteOggBufferToWav(oggBuffer, wemOutFile);
+                    break;
+                }
                 case WemExportTypes.Mp3:
-                    throw new NotSupportedException($"WEM to {args.wemExportType} conversion is deferred to the cross-platform audio phase; export as Ogg instead.");
+                {
+                    ConvertOggBufferToMp3(oggBuffer, wemOutFile);
+                    break;
+                }
                 case WemExportTypes.Ogg:
                 {
                     File.WriteAllBytes(wemOutFile, oggBuffer);
@@ -1318,6 +1338,88 @@ namespace WolvenKit.Modkit.RED4
                 }
                 default:
                     throw new ArgumentOutOfRangeException();
+            }
+        }
+
+        internal static void WriteOggBufferToWav(byte[] oggBuffer, string wavOutPath)
+        {
+            using var ms = new MemoryStream(oggBuffer, writable: false);
+            using var vorbis = new VorbisReader(ms, closeOnDispose: false);
+
+            var sampleRate = vorbis.SampleRate;
+            var channels = vorbis.Channels;
+            const short bitsPerSample = 16;
+            var blockAlign = (short)(channels * (bitsPerSample / 8));
+            var byteRate = sampleRate * blockAlign;
+
+            using var pcmStream = new MemoryStream();
+            var floatBuffer = new float[channels * 4096];
+            var byteBuffer = new byte[floatBuffer.Length * 2];
+            int samplesRead;
+            while ((samplesRead = vorbis.ReadSamples(floatBuffer, 0, floatBuffer.Length)) > 0)
+            {
+                for (var i = 0; i < samplesRead; i++)
+                {
+                    var clamped = Math.Clamp(floatBuffer[i], -1.0f, 1.0f);
+                    var sample = (short)Math.Round(clamped * short.MaxValue);
+                    byteBuffer[i * 2] = (byte)(sample & 0xFF);
+                    byteBuffer[i * 2 + 1] = (byte)((sample >> 8) & 0xFF);
+                }
+                pcmStream.Write(byteBuffer, 0, samplesRead * 2);
+            }
+
+            var dataSize = (int)pcmStream.Length;
+            using var fs = new FileStream(wavOutPath, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var bw = new BinaryWriter(fs);
+            bw.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+            bw.Write(36 + dataSize);
+            bw.Write(System.Text.Encoding.ASCII.GetBytes("WAVE"));
+            bw.Write(System.Text.Encoding.ASCII.GetBytes("fmt "));
+            bw.Write(16);
+            bw.Write((short)1); // PCM
+            bw.Write((short)channels);
+            bw.Write(sampleRate);
+            bw.Write(byteRate);
+            bw.Write(blockAlign);
+            bw.Write(bitsPerSample);
+            bw.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+            bw.Write(dataSize);
+            pcmStream.Position = 0;
+            pcmStream.CopyTo(fs);
+        }
+
+        private static void ConvertOggBufferToMp3(byte[] oggBuffer, string mp3OutPath)
+        {
+            var tempOgg = Path.Combine(Path.GetTempPath(), $"wk-wem-{Guid.NewGuid():N}.ogg");
+            try
+            {
+                File.WriteAllBytes(tempOgg, oggBuffer);
+                var psi = new System.Diagnostics.ProcessStartInfo("ffmpeg")
+                {
+                    Arguments = $"-y -loglevel error -i \"{tempOgg}\" -codec:a libmp3lame -qscale:a 2 \"{mp3OutPath}\"",
+                    UseShellExecute = false,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                };
+                using var proc = System.Diagnostics.Process.Start(psi)
+                    ?? throw new NotSupportedException("MP3 export requires ffmpeg in PATH; export as Wav or Ogg instead.");
+                var err = proc.StandardError.ReadToEnd();
+                proc.WaitForExit();
+                if (proc.ExitCode != 0 || !File.Exists(mp3OutPath))
+                {
+                    throw new InvalidOperationException($"ffmpeg failed to encode MP3: {err}");
+                }
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                throw new NotSupportedException("MP3 export requires ffmpeg in PATH; export as Wav or Ogg instead.");
+            }
+            finally
+            {
+                if (File.Exists(tempOgg))
+                {
+                    File.Delete(tempOgg);
+                }
             }
         }
 

@@ -9,6 +9,8 @@ using Avalonia.Media;
 using WolvenKit.App.ViewModels.Exporters;
 using WolvenKit.App.ViewModels.Importers;
 using WolvenKit.App.ViewModels.Tools;
+using WolvenKit.Common.Model.Arguments;
+using WolvenKit.Modkit.RED4.Opus;
 
 namespace WolvenKit.Desktop;
 
@@ -324,6 +326,63 @@ public sealed class ImportExportToolView : UserControl
                 editor = tb;
             }
 
+            else if (propType == typeof(List<uint>))
+            {
+                var currentList = currentVal as List<uint> ?? [];
+                var tb = new TextBox
+                {
+                    Text = string.Join(", ", currentList),
+                    PlaceholderText = "Comma- or space-separated uint hashes (e.g. 331177022)"
+                };
+
+                void ApplyListText(string? raw)
+                {
+                    var parsed = new List<uint>();
+                    if (!string.IsNullOrWhiteSpace(raw))
+                    {
+                        foreach (var token in raw.Split([',', ';', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            if (uint.TryParse(token.Trim(), out var v) && !parsed.Contains(v))
+                            {
+                                parsed.Add(v);
+                            }
+                        }
+                    }
+                    prop.SetValue(args, parsed);
+                }
+
+                tb.TextChanged += (_, _) => ApplyListText(tb.Text);
+
+                if (args is OpusExportArgs && File.Exists(item.BaseFile))
+                {
+                    var panel = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+                    var pickBtn = new Button
+                    {
+                        Content = "Pick Hashes…",
+                        Margin = new Thickness(6, 0, 0, 0),
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    pickBtn.Click += async (_, _) =>
+                    {
+                        var picked = await ShowOpusHashPickerAsync(item.BaseFile, prop.GetValue(args) as List<uint> ?? []);
+                        if (picked is not null)
+                        {
+                            prop.SetValue(args, picked);
+                            tb.Text = string.Join(", ", picked);
+                        }
+                    };
+                    Grid.SetColumn(tb, 0);
+                    Grid.SetColumn(pickBtn, 1);
+                    panel.Children.Add(tb);
+                    panel.Children.Add(pickBtn);
+                    editor = panel;
+                }
+                else
+                {
+                    editor = tb;
+                }
+            }
+
             if (editor is null)
                 continue;
 
@@ -331,5 +390,103 @@ public sealed class ImportExportToolView : UserControl
             row.Children.Add(editor);
             propertiesHost.Children.Add(row);
         }
+    }
+
+    private async Task<List<uint>?> ShowOpusHashPickerAsync(string opusInfoPath, List<uint> initialSelected)
+    {
+        OpusInfo info;
+        try
+        {
+            await using var fs = File.OpenRead(opusInfoPath);
+            info = new OpusInfo(fs);
+        }
+        catch (Exception ex)
+        {
+            onError?.Invoke($"Failed to read OpusInfo: {ex.Message}");
+            return null;
+        }
+
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        var selected = new HashSet<uint>(initialSelected);
+        var allHashes = info.OpusHashes;
+
+        var searchBox = new TextBox { PlaceholderText = $"Filter {allHashes.Length} hashes…", Margin = new Thickness(0, 0, 0, 6) };
+        var countText = new TextBlock { FontSize = 12, Foreground = Brush.Parse("#AEB5C0"), Margin = new Thickness(0, 0, 0, 6) };
+        var list = new ListBox { SelectionMode = SelectionMode.Single };
+
+        void UpdateCount() => countText.Text = $"Total: {allHashes.Length} | Selected: {selected.Count} (showing up to 500 matches)";
+
+        void RefreshList()
+        {
+            var q = searchBox.Text?.Trim();
+            IEnumerable<uint> filtered = string.IsNullOrEmpty(q)
+                ? allHashes
+                : allHashes.Where(h => h.ToString().Contains(q, StringComparison.Ordinal));
+            list.ItemsSource = filtered.Take(500).ToList();
+            UpdateCount();
+        }
+
+        list.ItemTemplate = new FuncDataTemplate<uint>((hash, _) =>
+        {
+            var cb = new CheckBox
+            {
+                Content = hash.ToString(),
+                IsChecked = selected.Contains(hash),
+                Margin = new Thickness(2)
+            };
+            cb.IsCheckedChanged += (_, _) =>
+            {
+                if (cb.IsChecked == true) selected.Add(hash);
+                else selected.Remove(hash);
+                UpdateCount();
+            };
+            return cb;
+        });
+
+        searchBox.TextChanged += (_, _) => RefreshList();
+        RefreshList();
+
+        List<uint>? result = null;
+        var okBtn = new Button { Content = "Apply", Background = Brush.Parse("#3C78C7"), Foreground = Brushes.White };
+        var clearBtn = new Button { Content = "Clear" };
+        var cancelBtn = new Button { Content = "Cancel" };
+
+        var dialog = new Window
+        {
+            Title = "Select Opus Hashes to Export",
+            Width = 420,
+            Height = 520,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+
+        okBtn.Click += (_, _) => { result = selected.ToList(); dialog.Close(); };
+        clearBtn.Click += (_, _) => { selected.Clear(); RefreshList(); };
+        cancelBtn.Click += (_, _) => dialog.Close();
+
+        var footer = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Spacing = 8,
+            Margin = new Thickness(0, 8, 0, 0),
+            Children = { clearBtn, cancelBtn, okBtn }
+        };
+
+        var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"), Margin = new Thickness(12) };
+        Grid.SetRow(searchBox, 0);
+        Grid.SetRow(countText, 1);
+        Grid.SetRow(list, 2);
+        Grid.SetRow(footer, 3);
+        layout.Children.Add(searchBox);
+        layout.Children.Add(countText);
+        layout.Children.Add(list);
+        layout.Children.Add(footer);
+        dialog.Content = layout;
+
+        if (owner is not null)
+        {
+            await dialog.ShowDialog(owner);
+        }
+        return result;
     }
 }

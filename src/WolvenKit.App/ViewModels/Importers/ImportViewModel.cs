@@ -18,6 +18,7 @@ using WolvenKit.Common.Model.Arguments;
 using WolvenKit.Common.Services;
 using WolvenKit.Core.Interfaces;
 using WolvenKit.Core.Services;
+using WolvenKit.Modkit.RED4.Opus;
 using WolvenKit.RED4.CR2W;
 
 namespace WolvenKit.App.ViewModels.Importers;
@@ -160,10 +161,11 @@ public partial class ImportViewModel : AbstractImportExportViewModel
         var wavItems = Items
             .Where(x => x.IsChecked || (all && (VisibleItemPaths.Count == 0 || VisibleItemPaths.Contains(x.BaseFile))))
             .Where(x => x.Extension.Equals(nameof(ERawFileFormat.wav), StringComparison.OrdinalIgnoreCase))
+            .Select(x => x.BaseFile)
             .ToList();
         if (wavItems.Count > 0)
         {
-            _loggerService.Warning($"Skipped {wavItems.Count} .wav file(s): OpusTools audio import is not yet ported.");
+            await Task.Run(() => OpusTools.ImportWavs(_archiveManager, wavItems, new DirectoryInfo(rawDir), new DirectoryInfo(modDir)));
         }
 
         IsProcessing = false;

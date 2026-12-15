@@ -12,7 +12,20 @@
 <ItemGroup Condition="'$(WolvenKitReaderCodec)' != ''">
   <None Include="$(WolvenKitReaderCodec)" Link="native/osx-arm64/libwkcodec.dylib" CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>
+<ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+  <PackageReference Include="Microsoft.ClearScript.V8.Native.osx-arm64" Version="7.4.5" />
+</ItemGroup>
+<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+  <PackageReference Include="Microsoft.ClearScript.V8.Native.win-x64" Version="7.4.5" />
+</ItemGroup>
+<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64'">
+  <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-x64" Version="7.4.5" />
+</ItemGroup>
+<ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">
+  <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-arm64" Version="7.4.5" />
+</ItemGroup>
 <ItemGroup>
   <None Include="../WindowsCoreRed4Smoke/Fixtures/windows-smoke.archive" Link="Fixtures/windows-smoke.archive" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="Fixtures/test-tone.ogg" Link="Fixtures/test-tone.ogg" CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>
 </Project>

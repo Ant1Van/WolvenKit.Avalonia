@@ -21,7 +21,7 @@ def require(condition, message):
 
 def verify(evidence):
     lines = []
-    forbidden = ('sharpdx', 'directxtex', 'helixtoolkit', 'naudio', 'clearscript', 'syncfusion', 'avalonia.win32', 'avalonia.x11', 'presentationframework', 'windowsdesktop', 'nativeassets.win32')
+    forbidden = ('sharpdx', 'directxtex', 'helixtoolkit', 'naudio', 'syncfusion', 'avalonia.win32', 'avalonia.x11', 'presentationframework', 'windowsdesktop', 'nativeassets.win32')
     for directory in [ROOT / 'artifacts/phase2/macos-arm64/app']:
         packages = set()
         for path in directory.glob('*.deps.json'):

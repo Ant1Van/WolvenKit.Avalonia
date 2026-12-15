@@ -42,12 +42,18 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Adapted `RedGraph` (`Quest`, `Scene`, `Behavior`), `QuestPhaseGraphViewModel`, `SceneGraphViewModel`, `BehaviorGraphViewModel`, and `RDTGraphViewModel2` to Avalonia geometry/media types and un-guarded them in `RedDocumentViewModel`.
 - Added interactive Avalonia `GraphEditorView` with pan/zoom, macOS trackpad pinch/scroll & right-click context menu, node creation/duplication/deletion, socket drag-to-connect/disconnect, and comment boxes.
 
+### 5. Complete `WolvenKit.Modkit` parity (72/72 upstream files): WScript V8, `RED4/Tasks/*`, `OpusTools`, and `NVorbis`
+- **Status:** **Verified** on **macOS ARM64** (197 automated tests including live V8 JavaScript execution via `ScriptService` + `ScriptFunctions`, `ConsoleFunctions.HashTask`, `NVorbis` OGG → 16-bit PCM WAV, and real Steam `audio_2_soundbanks.archive` `OpusTools`/`OpusInfo` export); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Linked all 14 `RED4/Tasks/*.cs` (`IConsoleFunctions` / `ConsoleFunctions`) and all 6 `Scripting/*.cs` (`ScriptService`, `ScriptFunctions`, `ScriptFile`, `ImportExportArgsConverter`, `ScriptRedTypeTemplate*`) directly from `upstream/` (68 linked + 4 cross-platform ports = **72/72** files, 0 unported).
+- Integrated `Microsoft.ClearScript.V8` (`7.4.5`, MIT) with platform-conditional `Microsoft.ClearScript.V8.Native.<rid>` (`osx-arm64`, `win-x64`, `linux-x64`, `linux-arm64`) and registered `ScriptService` and `IConsoleFunctions` in `GenericHost`.
+- Replaced Windows-only `NAudio` `.wem` → `.wav` decoding in `Uncook.cs` with pure managed `NVorbis` (`0.10.5`, MIT) + 16-bit PCM WAV writer (and `ffmpeg` fallback for `.mp3`), and ported `OpusTools` / `OpusInfo` with cross-platform `opusenc`/`opusdec`/`ffmpeg` resolution.
+- Packaged upstream `wwtools.dll` (Windows x64) and `libwwtools.so` (Linux x64) in `WolvenKit.Desktop.csproj` (macOS ARM64 `libwwtools.dylib` is not yet provided by upstream `WolvenKit.Core`).
+
 ## Next engineering priorities
 
-### 1. Remaining backend tools & scripting
-- **WScript** (`AppScriptService` + `WScriptDocumentViewModel` using cross-platform `ClearScript.V8`).
-- **Audio conversion** (`OpusTools` and `.wem` ↔ `.wav`/`.ogg` without Windows-only `NAudio.WinForms`).
-- **Utilities** (`HashToolViewModel`, `ArchiveXlItemService`, `TweakXLDocumentViewModel`).
+### 1. Remaining App-level backend services & ViewModels
+- **App-level WScript UI & document tools** (`AppScriptService`, `WScriptDocumentViewModel`, `TweakXLDocumentViewModel`, `CvmTools`, `CvmDependencyTools`, `SearchAndReplace`, `ProjectResourceTools`).
+- **Audio player & utilities** (`AudioPlayerViewModel`, `HashToolViewModel`, `ArchiveXlItemService`, optional `libwwtools.dylib` for macOS ARM64 `.wem` conversion).
 
 ### 2. Avalonia UI 1:1 parity
 - Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout, themes, and file-type icons on top of the ported upstream ViewModels.
