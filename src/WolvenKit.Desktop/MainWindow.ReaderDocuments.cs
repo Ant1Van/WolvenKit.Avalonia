@@ -82,6 +82,15 @@ public partial class MainWindow
         {
             ImportToolHost.Connect(importVm, viewModel.ReportStatus, viewModel.ReportError, () => viewModel.ProjectExplorer.Refresh());
         }
+        if (Splat.Locator.Current.GetService<WolvenKit.App.Services.AppScriptService>() is { } appScriptService)
+        {
+            appScriptService.SetAppViewModel(shell);
+            shell.FileOpenRequested += path => _ = OpenProjectFileAsync(path);
+            if (Splat.Locator.Current.GetService<WolvenKit.App.ViewModels.Dialogs.ScriptManagerViewModel>() is { } scriptManagerVm)
+            {
+                ScriptManagerHost.Connect(scriptManagerVm, appScriptService, viewModel.ReportStatus, viewModel.ReportError, () => viewModel.ProjectExplorer.Refresh());
+            }
+        }
     }
 
     private async void OpenSettings(object? sender, RoutedEventArgs e)

@@ -84,4 +84,19 @@
              Exclude="$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/BaseConnectorViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/NodeViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/GraphCommentViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/RedGraph.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/RedGraph.Behavior.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/RedGraph.Quest.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/RedGraph.Scene.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/GraphNodeStyling.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Behavior/BehaviorNodeViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Quest/Internal/BaseQuestViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Quest/questSceneNodeDefinitionWrapper.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Scene/Internal/BaseSceneViewModel.cs;$(UpstreamRoot)/WolvenKit.App/ViewModels/GraphEditor/Nodes/Scene/scnQuestNodeWrapper.cs"
              Link="ViewModels/GraphEditor/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Enums.cs" Link="Enums.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Extensions/ICommandExtensions.cs" Link="Extensions/ICommandExtensions.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Interaction/InteractionEnums.cs" Link="Interaction/InteractionEnums.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Scripting/ScriptFunctionWrapper.cs" Link="Scripting/ScriptFunctionWrapper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Scripting/ScriptSettingsDictionary.cs" Link="Scripting/ScriptSettingsDictionary.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Scripting/UiScriptFunctions.cs" Link="Scripting/UiScriptFunctions.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/AppScriptService.Hook.cs" Link="Services/AppScriptService.Hook.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/AppScriptService.Ui.cs" Link="Services/AppScriptService.Ui.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/IScriptableControl.cs" Link="Services/IScriptableControl.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/WScriptDocumentViewModel.cs" Link="ViewModels/Documents/WScriptDocumentViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Scripting/ScriptDirectoryViewModel.cs" Link="ViewModels/Scripting/ScriptDirectoryViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Scripting/ScriptFileViewModel.cs" Link="ViewModels/Scripting/ScriptFileViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Scripting/ScriptViewModel.cs" Link="ViewModels/Scripting/ScriptViewModel.cs" />
+  </ItemGroup>
 </Project>

@@ -147,6 +147,9 @@
     <TabItem Header="Log">
      <desktop:LogToolView x:Name="LogToolHost" />
     </TabItem>
+    <TabItem Header="Scripts">
+     <desktop:ScriptManagerView x:Name="ScriptManagerHost" />
+    </TabItem>
    </TabControl>
    <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="#3B3E45" />
    <Grid Grid.Column="2" RowDefinitions="44,Auto,Auto,Auto,*,Auto" Margin="14,8,12,8">

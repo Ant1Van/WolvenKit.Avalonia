@@ -56,11 +56,15 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Implemented cross-platform `RedImage.Lut.cs` and DX10 3D volume DDS decoding in `RedImage.cs` (`SaveToCube`, `GetLutCube`, `CreateFromLutCube`, `SaveToHald`, `GetHaldPreview`, `.cube` file loading).
 - Linked `Model/Database/*` (`RedDBContext`, `RedArchive`, `RedFile`, `RedFileUse`) with cross-platform `Microsoft.EntityFrameworkCore.Sqlite` (`9.0.2`, MIT) + `SQLitePCLRaw.lib.e_sqlite3` (`2.1.12-pre20260709125052`), `Conversion/inkWidgetSerializer.cs`, `Services/PercentProgressService.cs`, `ObjectDumper.cs`, and remaining utilities/exceptions/interfaces.
 
+### 7. App-level WScript engine & Script Manager (`AppScriptService`, `AppScriptFunctions`, `WScriptDocumentViewModel`, `ScriptManagerViewModel`)
+- **Status:** **Verified** on **macOS ARM64** (207 automated tests including live V8 `wkit.*` host API, `onImportFromJson` hook scripts, `ui.AddMenuItem` + `IScriptableControl`, `ScriptManagerViewModel`, and `WScriptDocumentViewModel`); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Linked 13 upstream scripting files directly (`AppScriptService.Hook`, `AppScriptService.Ui`, `IScriptableControl`, `UiScriptFunctions`, `ScriptFunctionWrapper`, `ScriptSettingsDictionary`, `WScriptDocumentViewModel`, `ViewModels/Scripting/*`, `InteractionEnums`, `ICommandExtensions`, `Enums`) and ported 4 cross-platform files (`AppScriptService`, `AppScriptFunctions`, `ScriptDocumentWrapper`, `ScriptManagerViewModel`).
+- Registered `AppScriptService` and `ScriptManagerViewModel` in `GenericHost`, added thread-safe script cache locking, and connected a minimal **Scripts** tab (`ScriptManagerView`) bound directly to the upstream ViewModels.
+
 ## Next engineering priorities
 
-### 1. Remaining App-level backend services & ViewModels
-- **App-level WScript UI & document tools** (`AppScriptService`, `WScriptDocumentViewModel`, `TweakXLDocumentViewModel`, `CvmTools`, `CvmDependencyTools`, `SearchAndReplace`, `ProjectResourceTools`).
-- **Audio player & utilities** (`AudioPlayerViewModel`, `HashToolViewModel`, `ArchiveXlItemService`, optional `libwwtools.dylib` for macOS ARM64 `.wem` conversion).
+### 1. Remaining App-level CR2W, Project, TweakXL & ArchiveXL tools
+- `CvmTools`, `CvmDependencyTools`, `SearchAndReplace`, `DocumentTools`, `ProjectResourceTools`, `ArchiveXlItemService`, `TweakXLDocumentViewModel`, `RDTTextViewModel`, `HashToolViewModel`, `TemplateFileTools`.
 
 ### 2. Avalonia UI 1:1 parity
 - Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout, themes, and file-type icons on top of the ported upstream ViewModels.

@@ -13,6 +13,19 @@ public static class DispatcherHelper
 
     private static readonly object s_repeatingActionsLock = new();
 
+    public static void RunOnMainThread(Action action, DispatcherPriority? priority = null)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+
+        if (Avalonia.Application.Current is null || Dispatcher.UIThread.CheckAccess())
+        {
+            action();
+            return;
+        }
+
+        Dispatcher.UIThread.Invoke(action, priority ?? DispatcherPriority.Normal);
+    }
+
     #region repeating actions
 
     /// <summary>
