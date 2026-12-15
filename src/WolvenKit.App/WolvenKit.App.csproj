@@ -53,6 +53,7 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/EditorDifficultyLevel/EditorDifficultyLevel.cs" Link="ViewModels/Tools/EditorDifficultyLevel.cs" />
     <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.App/Resources/launchprofiles.json" LogicalName="WolvenKit.App.Resources.launchprofiles.json" />
     <EmbeddedResource Include="$(UpstreamRoot)/WolvenKit.App/Resources/WolvenKitFileDefinitions.xml" LogicalName="WolvenKit.App.Resources.WolvenKitFileDefinitions.xml" />
+    <Content Include="$(UpstreamRoot)/WolvenKit/Resources/TemplateFiles/**" Link="Resources/TemplateFiles/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Globals.cs" Link="Reader/Globals.cs" />
@@ -98,5 +99,37 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Scripting/ScriptDirectoryViewModel.cs" Link="ViewModels/Scripting/ScriptDirectoryViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Scripting/ScriptFileViewModel.cs" Link="ViewModels/Scripting/ScriptFileViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Scripting/ScriptViewModel.cs" Link="ViewModels/Scripting/ScriptViewModel.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Constants.cs" Link="Constants.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Equipment_Enums.cs" Link="Equipment_Enums.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/AppFileHelper.cs" Link="Helpers/AppFileHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/ChunkViewModel/CvmDependencyTools.cs" Link="Helpers/ChunkViewModel/CvmDependencyTools.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/ChunkViewModel/CvmMaterialTools.cs" Link="Helpers/ChunkViewModel/CvmMaterialTools.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/ChunkViewModel/CvmTools.cs" Link="Helpers/ChunkViewModel/CvmTools.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/ChunkViewModel/ICvmTools.cs" Link="Helpers/ChunkViewModel/ICvmTools.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/CvmDropdownHelper.cs" Link="Helpers/CvmDropdownHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/ExportArgsWrapper.cs" Link="Helpers/ExportArgsWrapper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/FilePathHelper.cs" Link="Helpers/FilePathHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/ImportArgsWrapper.cs" Link="Helpers/ImportArgsWrapper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/SceneEditingHelper.cs" Link="Helpers/SceneEditingHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/SceneLipsyncTools.cs" Link="Helpers/SceneLipsyncTools.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/TemplateFiles/TemplateFileTools.RadioExt.cs" Link="Helpers/TemplateFiles/TemplateFileTools.RadioExt.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/TemplateFileTools.cs" Link="Helpers/TemplateFileTools.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/TypeHelper.cs" Link="Helpers/TypeHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/YamlHelper.cs" Link="Helpers/YamlHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/SelectAnimationPathViewModel.cs" Link="ViewModels/Dialogs/SelectAnimationPathViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/TypeSelectorDialogViewModel.cs" Link="ViewModels/Dialogs/TypeSelectorDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/ArchiveXlItemService.cs" Link="Services/ArchiveXlItemService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/ChalkboardService.cs" Link="Services/ChalkboardService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/ProjectFileDiff.cs" Link="Services/ProjectFileDiff.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/AddPropFileDialogViewModel.cs" Link="ViewModels/Dialogs/AddPropFileDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/AddRadioExtFilesDialogViewModel.cs" Link="ViewModels/Dialogs/AddRadioExtFilesDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/SearchAndReplaceDialogViewModel.cs" Link="ViewModels/Dialogs/SearchAndReplaceDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/RDTTextViewModel.cs" Link="ViewModels/Documents/RDTTextViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/TweakEntryViewModel.cs" Link="ViewModels/Documents/TweakEntryViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/TweakXLDocumentViewModel.cs" Link="ViewModels/Documents/TweakXLDocumentViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.SearchAndReplace.cs" Link="ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.SearchAndReplace.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/HashToolViewModel.cs" Link="ViewModels/Tools/HashToolViewModel.cs" />
   </ItemGroup>
 </Project>

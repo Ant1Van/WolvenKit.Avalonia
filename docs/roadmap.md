@@ -61,19 +61,22 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Linked 13 upstream scripting files directly (`AppScriptService.Hook`, `AppScriptService.Ui`, `IScriptableControl`, `UiScriptFunctions`, `ScriptFunctionWrapper`, `ScriptSettingsDictionary`, `WScriptDocumentViewModel`, `ViewModels/Scripting/*`, `InteractionEnums`, `ICommandExtensions`, `Enums`) and ported 4 cross-platform files (`AppScriptService`, `AppScriptFunctions`, `ScriptDocumentWrapper`, `ScriptManagerViewModel`).
 - Registered `AppScriptService` and `ScriptManagerViewModel` in `GenericHost`, added thread-safe script cache locking, and connected a minimal **Scripts** tab (`ScriptManagerView`) bound directly to the upstream ViewModels.
 
+### 8. App-level CR2W, Project, ArchiveXL & TweakXL tools (`CvmTools`, `DocumentTools`, `ProjectResourceTools`, `TemplateFileTools`, `ArchiveXlItemService`, `InkatlasImageGenerator`)
+- **Status:** **Verified** on **macOS ARM64** (211 automated tests including SkiaSharp `InkatlasImageGenerator` icon & `.inkatlas` generation, `ChunkViewModel.SearchAndReplace`, `CvmTools` material operations, `YamlHelper`, `ProjectFileDiff`, `SceneEditingHelper` lipsync helpers, and full `GenericHost` DI resolution); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Linked 30 pure-.NET upstream tool/helper/ViewModel files directly (`CvmTools`, `ICvmTools`, `CvmMaterialTools`, `CvmDependencyTools`, `ChunkViewModel.SearchAndReplace`, `SearchAndReplaceDialogViewModel`, `CvmDropdownHelper`, `TemplateFileTools`, `TemplateFileTools.RadioExt`, `SceneEditingHelper`, `SceneLipsyncTools`, `ArchiveXlItemService`, `YamlHelper`, `ProjectFileDiff`, `ChalkboardService`, `TweakXLDocumentViewModel`, `TweakEntryViewModel`, `RDTTextViewModel`, `HashToolViewModel`, `Constants`, `Equipment_Enums`, `AppFileHelper`, `FilePathHelper`, `TypeHelper`, `ExportArgsWrapper`, `ImportArgsWrapper`, `AddPropFileDialogViewModel`, `AddRadioExtFilesDialogViewModel`, `SelectAnimationPathViewModel`, `TypeSelectorDialogViewModel`) and packaged upstream `Resources/TemplateFiles/**`.
+- Ported 5 cross-platform files without WPF/Windows graphics dependencies: `InkatlasImageGenerator` (SkiaSharp replacing `System.Drawing.Bitmap`), `DocumentTools` & `ProjectResourceTools` (stripped `HelixToolkit.SharpDX.Core`), `InkCache` (Avalonia `ResourceDictionary`), and `RedTypeTemplateDropdownViewModel` (Avalonia-compatible sorted collection).
+- Registered `ICvmTools`/`CvmTools`, `DocumentTools`, `ProjectResourceTools`, `TemplateFileTools`, `SceneLipsyncTools`, `ArchiveXlItemService`, `MeshTools`, `HashToolViewModel`, and `SearchAndReplaceDialogViewModel` in `GenericHost`.
+
 ## Next engineering priorities
 
-### 1. Remaining App-level CR2W, Project, TweakXL & ArchiveXL tools
-- `CvmTools`, `CvmDependencyTools`, `SearchAndReplace`, `DocumentTools`, `ProjectResourceTools`, `ArchiveXlItemService`, `TweakXLDocumentViewModel`, `RDTTextViewModel`, `HashToolViewModel`, `TemplateFileTools`.
+### 1. Avalonia UI 1:1 parity
+- Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout, themes, file-type icons, and UI surfaces on top of the completed backend services and upstream ViewModels.
 
-### 2. Avalonia UI 1:1 parity
-- Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout, themes, and file-type icons on top of the ported upstream ViewModels.
-
-### 3. Phase 4 — Cross-platform 3D rendering architecture
+### 2. Phase 4 — Cross-platform 3D rendering architecture
 - Shared REDengine scene preparation layer (geometry, materials, textures, skeletons, shaders) feeding platform backends (Windows x64: `HelixToolkit.SharpDX`/DX11, macOS ARM64: native Metal/MetalKit, Linux: `HelixToolkit.Nex`/Vulkan candidate).
 
-### 4. Cross-platform physical runtime & CI
-- Physically verify the newest Modkit/Tools/Texture Preview features on **Windows x64**, **Linux ARM64**, and **Linux x64** (`libkraken.so`).
+### 3. Cross-platform physical runtime & CI
+- Physically verify the newest Modkit/Tools/Texture Preview/Graph Editor/WScript features on **Windows x64**, **Linux ARM64**, and **Linux x64** (`libkraken.so`).
 - Expand automated cross-platform CI across macOS ARM64, Windows x64, and Linux.
 
 ## Historical records

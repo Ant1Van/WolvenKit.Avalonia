@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WolvenKit.App.Factories;
+using WolvenKit.App.Interaction;
 using WolvenKit.App.Models;
 using WolvenKit.App.Models.Docking;
 using WolvenKit.App.Services;
@@ -327,4 +328,15 @@ public partial class AppViewModel : ObservableObject
     }
 
     public void CloseFile(IDocumentViewModel documentViewModel) => DockedViews.Remove(documentViewModel);
+
+    public bool ShowConfirmationDialog(string dialogMessage, string dialogTitle = "")
+    {
+        var result = Interactions.ShowConfirmation((
+            dialogMessage,
+            dialogTitle,
+            WMessageBoxImage.Question,
+            WMessageBoxButtons.YesNo));
+
+        return result == WMessageBoxResult.Yes;
+    }
 }

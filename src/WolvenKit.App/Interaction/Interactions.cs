@@ -17,6 +17,17 @@ public static class Interactions
     public static Func<(string text, string caption, WMessageBoxImage image, WMessageBoxButtons buttons), WMessageBoxResult> ShowConfirmation { get; set; } =
         _ => WMessageBoxResult.OK;
 
+    public static Func<(string text, string caption), bool> ShowQuestionYesNo { get; set; } =
+        args => ShowConfirmation((args.text, args.caption, WMessageBoxImage.Question, WMessageBoxButtons.YesNo)) is WMessageBoxResult.Yes or WMessageBoxResult.OK;
+
+    public static Func<(string text, string caption), bool?> ShowQuestionYesNoCancel { get; set; } =
+        args => ShowConfirmation((args.text, args.caption, WMessageBoxImage.Question, WMessageBoxButtons.YesNoCancel)) switch
+        {
+            WMessageBoxResult.Yes or WMessageBoxResult.OK => true,
+            WMessageBoxResult.No => false,
+            _ => null,
+        };
+
     public static Func<string, string, WMessageBoxButtons, WMessageBoxImage, Task<WMessageBoxResult>> ShowMessageBoxHandler { get; set; } =
         (_, _, buttons, _) => Task.FromResult(buttons is WMessageBoxButtons.YesNo or WMessageBoxButtons.YesNoCancel ? WMessageBoxResult.Yes : WMessageBoxResult.OK);
 
