@@ -14,7 +14,19 @@ public partial class AppViewModel
     public void RequestFileOpen(string fullPath) => FileOpenRequested?.Invoke(fullPath);
 
     [RelayCommand]
-    private void CloseModal() => ModalCloseRequested?.Invoke();
+    private void CloseModal()
+    {
+        if (ActiveDialog is not null)
+        {
+            ActiveDialog = null;
+        }
+        else if (ActiveOverlay is not null)
+        {
+            ActiveOverlay = null;
+        }
+
+        ModalCloseRequested?.Invoke();
+    }
 
     [RelayCommand]
     private Task CheckForScriptUpdates()

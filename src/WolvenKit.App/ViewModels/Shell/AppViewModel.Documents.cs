@@ -13,6 +13,7 @@ using WolvenKit.App.Interaction;
 using WolvenKit.App.Models;
 using WolvenKit.App.Models.Docking;
 using WolvenKit.App.Services;
+using WolvenKit.App.ViewModels.Dialogs;
 using WolvenKit.App.ViewModels.Documents;
 using WolvenKit.Common;
 using WolvenKit.Common.Services;
@@ -54,6 +55,67 @@ public partial class AppViewModel : ObservableObject
 
     [ObservableProperty]
     private string _title = "WolvenKit";
+
+    [ObservableProperty]
+    private DialogViewModel? _activeDialog;
+
+    [ObservableProperty]
+    private DialogViewModel? _activeOverlay;
+
+    public bool HasActiveDialog => ActiveDialog is not null;
+
+    partial void OnActiveDialogChanged(DialogViewModel? value) => OnPropertyChanged(nameof(HasActiveDialog));
+
+    public Task SetActiveDialog(DialogViewModel? modalVm)
+    {
+        ActiveDialog = modalVm;
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand]
+    private void CloseDialog()
+    {
+        ActiveDialog = null;
+    }
+
+    [RelayCommand]
+    private async Task SaveFile()
+    {
+        if (ActiveDocument is DocumentViewModel doc)
+        {
+            await doc.Save(null!);
+        }
+        else if (ActiveDocument?.SaveCommand.CanExecute(null) == true)
+        {
+            ActiveDocument.SaveCommand.Execute(null);
+        }
+    }
+
+    public Task<bool> AddFileToModAsync(ulong hash)
+    {
+        if (_projectManager.ActiveProject is not { } activeProject)
+        {
+            return Task.FromResult(false);
+        }
+
+        var lookup = _archiveManager.Lookup(hash);
+        if (!lookup.HasValue || lookup.Value is not IGameFile gameFile)
+        {
+            return Task.FromResult(false);
+        }
+
+        var relativePath = gameFile.Name.Replace('\\', Path.DirectorySeparatorChar);
+        var fullPath = Path.Combine(activeProject.ModDirectory, relativePath);
+        var directory = Path.GetDirectoryName(fullPath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        using var fs = new FileStream(fullPath, FileMode.Create, FileAccess.Write);
+        gameFile.Extract(fs);
+        return Task.FromResult(true);
+    }
 
     [RelayCommand]
     private async Task OpenRedFileAsync(FileEntry? file)

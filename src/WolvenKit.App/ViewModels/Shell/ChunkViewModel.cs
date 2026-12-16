@@ -17,11 +17,14 @@ using DynamicData.Binding;
 using WolvenKit.App.Extensions;
 using WolvenKit.App.Factories;
 using WolvenKit.App.Helpers;
+using WolvenKit.App.Interaction;
 using WolvenKit.App.Models;
 using WolvenKit.App.Models.Nodify;
 using WolvenKit.App.Services;
+using WolvenKit.App.ViewModels.Dialogs;
 using WolvenKit.App.ViewModels.Documents;
 using WolvenKit.App.ViewModels.GraphEditor.Nodes;
+using WolvenKit.App.ViewModels.Tools;
 using WolvenKit.App.ViewModels.Tools.EditorDifficultyLevel;
 using WolvenKit.Common;
 using WolvenKit.Common.Model;
@@ -36,8 +39,10 @@ using WolvenKit.RED4.Archive;
 using WolvenKit.RED4.Archive.Buffer;
 using WolvenKit.RED4.Archive.CR2W;
 using WolvenKit.RED4.CR2W;
+using WolvenKit.RED4.CR2W.JSON;
 using WolvenKit.RED4.Types;
 using YamlDotNet.Serialization;
+using static WolvenKit.App.ViewModels.Dialogs.DialogViewModel;
 using static WolvenKit.RED4.Types.RedReflection;
 using CKeyValuePair = WolvenKit.RED4.Types.CKeyValuePair;
 using IRedArray = WolvenKit.RED4.Types.IRedArray;
@@ -47,6 +52,7 @@ using Mat4 = System.Numerics.Matrix4x4;
 using Quat = System.Numerics.Quaternion;
 using Vec3 = System.Numerics.Vector3;
 using Vec4 = System.Numerics.Vector4;
+using V2310 =  WolvenKit.RED4.Types.Legacy.V2310;
 
 namespace WolvenKit.App.ViewModels.Shell;
 
@@ -64,6 +70,8 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
     private readonly ILocKeyService _locKeyService;
     private readonly Red4ParserService _parserService;
     private readonly CRUIDService _cruidService;
+    private readonly ICvmTools _cvmTools;
+    private readonly RedTypeTemplateService _redTypeTemplateService;
 
 
     private static readonly List<string> s_hiddenProperties = new()
@@ -102,6 +110,8 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         ILocKeyService locKeyService,
         Red4ParserService parserService,
         CRUIDService cruidService,
+        ICvmTools cvmTools,
+        RedTypeTemplateService redTypeTemplateService,
         ChunkViewModel? parent = null,
         bool isReadOnly = false
     )
@@ -117,6 +127,8 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         _locKeyService = locKeyService;
         _parserService = parserService;
         _cruidService = cruidService;
+        _cvmTools = cvmTools;
+        _redTypeTemplateService = redTypeTemplateService;
 
         _appViewModel = appViewModel;
         _data = data;
@@ -162,13 +174,15 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         ITweakDBService tweakDbService,
         ILocKeyService locKeyService,
         Red4ParserService parserService,
+        ICvmTools cvmTools,
         CRUIDService cruidService,
+        RedTypeTemplateService redTypeTemplateService,
         bool isReadOnly = false
     )
         : this(data, nameof(RDTDataViewModel), appViewModel,
             chunkViewmodelFactory, tabViewmodelFactory, hashService, loggerService, projectManager,
             settingsManager, archiveManager, tweakDbService, locKeyService, parserService,
-            cruidService, null, isReadOnly)
+            cruidService, cvmTools,  redTypeTemplateService,null, isReadOnly)
     {
         _tab = tab;
         RelativePath = _tab.Parent.RelativePath;
@@ -186,13 +200,15 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         ITweakDBService tweakDbService,
         ILocKeyService locKeyService,
         Red4ParserService parserService,
+        ICvmTools cvmTools,
         CRUIDService cruidService,
+        RedTypeTemplateService redTypeTemplateService,
         bool isReadOnly = false
     )
         : this(export, nameof(ReferenceSocket), appViewModel,
             chunkViewmodelFactory, tabViewmodelFactory, hashService, loggerService, projectManager,
             settingsManager, archiveManager, tweakDbService, locKeyService, parserService,
-            cruidService, null, isReadOnly
+            cruidService, cvmTools, redTypeTemplateService, null, isReadOnly
         )
     {
         Socket = socket;
@@ -339,6 +355,174 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         }
     }
 
+    partial void OnDataChanged(IRedType value)
+    {
+        CalculateIsDefault();
+        CalculateValue();
+        CalculateDescriptor();
+
+        // Certain properties should not be editable by or visible to the user, based on current editor mode
+        CalculateEditorDifficultyVisibility();
+
+        if (Parent is null)
+        {
+            return;
+        }
+
+        Parent.CalculateIsDefault();
+
+        // Always try to notify for graph sync, regardless of Tab state
+        NotifyPropertyUpdateForGraphSync();
+
+        if (Tab is not null)
+        {
+            if (Parent.Data is IRedArray arr)
+            {
+                // use PropertyName for now, since Name doesn't always work
+                var index = int.Parse(PropertyName);
+                if (index != -1)
+                {
+                    arr[index] = Data;
+                    Tab.Parent.SetIsDirty(true);
+                    Parent.NotifyChain(nameof(Data));
+
+                    // Notify property update service for graph sync
+                    NotifyPropertyUpdateForGraphSync();
+                }
+
+                Parent.CalculateDescriptor();
+                if (Parent.IsValueExtrapolated)
+                {
+                    Parent.CalculateValue();
+                }
+
+                if (Data is CName &&
+                    Parent.Parent?.ResolvedData is meshMeshAppearance or redTagList or entVisualTagsSchema)
+                {
+                    Parent.Parent?.CalculateValue();
+                }
+
+                return;
+            }
+
+            var parentData = Parent.Data switch
+            {
+                IRedBaseHandle handle => handle.GetValue(),
+                CVariant cVariant => cVariant.Value,
+                _ => Parent.Data
+            };
+
+            if (parentData is RedBaseClass rbc)
+            {
+                if (Data is RedDummy)
+                {
+                    rbc.ResetProperty(PropertyName);
+                }
+                else
+                {
+                    rbc.SetProperty(PropertyName, Data);
+                }
+
+                Tab.Parent.SetIsDirty(true);
+                Parent.NotifyChain(nameof(Data));
+
+                // Notify property update service for graph sync
+                NotifyPropertyUpdateForGraphSync();
+            }
+            else
+            {
+                var pi = parentData?.GetType().GetProperty(PropertyName);
+                if (pi is not null)
+                {
+                    if (pi.CanWrite)
+                    {
+                        pi.SetValue(parentData, Data is RedDummy ? null : Data);
+                    }
+                    else
+                    {
+                        Parent.Data = parentData is IRedRef
+                            ? RedTypeManager.CreateAndInitRedType(parentData.RedType, Data)
+                            : throw new Exception();
+                    }
+
+                    Tab.Parent.SetIsDirty(true);
+                    Parent.NotifyChain(nameof(Data));
+
+                    // Notify property update service for graph sync
+                    NotifyPropertyUpdateForGraphSync();
+                }
+            }
+        }
+
+        // For materials: Update display of other entry
+        if (Parent.Data is CMeshMaterialEntry meshMaterialEntry)
+        {
+            string[] keys =
+            {
+                "localMaterialBuffer.materials", "preloadLocalMaterialInstances", "externalMaterials",
+                "preloadExternalMaterials",
+            };
+
+            ushort idx = meshMaterialEntry.Index;
+
+            foreach (var key in keys)
+            {
+                if (GetRootModel().GetPropertyChild(key) is not ChunkViewModel list || list.Properties.Count <= idx)
+                {
+                    continue;
+                }
+
+                list.Properties[idx].CalculateDescriptor();
+                list.Properties[idx].CalculateValue();
+            }
+        }
+        // if we were an external material instance without a descriptor because we haven't been unique, update all
+        else if (Data is CResourceAsyncReference<IMaterial> or CResourceAsyncReference<CMesh>)
+        {
+            CalculateDescriptor();
+        }
+
+        // Recalculate parent / grandparent descriptor? (For extrapolated descriptions/values based on child content)
+        if (Parent is null)
+        {
+            return;
+        }
+
+        // refresh parent's default state on chunkmask changes
+        if (Name is "chunkMask")
+        {
+            Parent.CalculateIsDefault();
+        }
+        else if ((s_descriptorPropNames.Contains(Name))
+                 || ResolvedData is IRedResourceAsyncReference
+                 || ResolvedData is IRedResourceReference
+                 || (ResolvedData is WorldPosition && Parent.ResolvedData is WorldTransform)
+                 || Parent.ResolvedData is IRedResourceAsyncReference
+                 || Parent.ResolvedData is CKeyValuePair
+                 || Parent.ResolvedData is Multilayer_Layer
+                 || Parent.ResolvedData is CMeshMaterialEntry
+                 || Parent.ResolvedData is localizationPersistenceOnScreenEntry
+                 || Parent.ResolvedData is IRedArray
+                 || Parent.ResolvedData is appearancePartComponentOverrides
+                )
+        {
+            Parent.CalculateIsDefault();
+            Parent.CalculateDescriptor();
+            Parent.CalculateValue();
+        }
+        else if (Parent.IsValueExtrapolated)
+        {
+            Parent.CalculateValue();
+        }
+
+        if (Parent.Parent?.IsValueExtrapolated is not true)
+        {
+            return;
+        }
+
+        Parent.CalculateDescriptor();
+        Parent.Parent.CalculateValue();
+    }
 
     #endregion Constructors
 
@@ -396,155 +580,6 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
     //[NotifyCanExecuteChangedFor(nameof(DeleteItemCommand))]
     private IRedType _data;
 
-    partial void OnDataChanged(IRedType value)
-    {
-        CalculateIsDefault();
-        CalculateValue();
-        CalculateDescriptor();
-        CalculateEditorDifficultyVisibility();
-
-        if (Parent is null)
-        {
-            return;
-        }
-
-        Parent.CalculateIsDefault();
-
-        if (Tab is not null)
-        {
-            if (Parent.Data is IRedArray arr)
-            {
-                var index = int.Parse(PropertyName);
-                if (index != -1)
-                {
-                    arr[index] = Data;
-                    Tab.Parent.SetIsDirty(true);
-                    Parent.NotifyChain(nameof(Data));
-                }
-
-                Parent.CalculateDescriptor();
-                if (Parent.IsValueExtrapolated)
-                {
-                    Parent.CalculateValue();
-                }
-
-                if (Data is CName &&
-                    Parent.Parent?.ResolvedData is meshMeshAppearance or redTagList or entVisualTagsSchema)
-                {
-                    Parent.Parent?.CalculateValue();
-                }
-
-                return;
-            }
-
-            var parentData = Parent.Data switch
-            {
-                IRedBaseHandle handle => handle.GetValue(),
-                CVariant cVariant => cVariant.Value,
-                _ => Parent.Data
-            };
-
-            if (parentData is RedBaseClass rbc)
-            {
-                if (Data is RedDummy)
-                {
-                    rbc.ResetProperty(PropertyName);
-                }
-                else
-                {
-                    rbc.SetProperty(PropertyName, Data);
-                }
-
-                Tab.Parent.SetIsDirty(true);
-                Parent.NotifyChain(nameof(Data));
-            }
-            else
-            {
-                var pi = parentData?.GetType().GetProperty(PropertyName);
-                if (pi is not null)
-                {
-                    if (pi.CanWrite)
-                    {
-                        pi.SetValue(parentData, Data is RedDummy ? null : Data);
-                    }
-                    else
-                    {
-                        Parent.Data = parentData is IRedRef
-                            ? RedTypeManager.CreateAndInitRedType(parentData.RedType, Data)
-                            : throw new InvalidOperationException($"Cannot write read-only property {PropertyName}.");
-                    }
-
-                    Tab.Parent.SetIsDirty(true);
-                    Parent.NotifyChain(nameof(Data));
-                }
-            }
-        }
-
-        if (Parent.Data is CMeshMaterialEntry meshMaterialEntry)
-        {
-            string[] keys =
-            {
-                "localMaterialBuffer.materials", "preloadLocalMaterialInstances", "externalMaterials",
-                "preloadExternalMaterials",
-            };
-
-            var idx = meshMaterialEntry.Index;
-
-            foreach (var key in keys)
-            {
-                if (GetRootModel().GetPropertyChild(key) is not ChunkViewModel list || list.Properties.Count <= idx)
-                {
-                    continue;
-                }
-
-                list.Properties[idx].CalculateDescriptor();
-                list.Properties[idx].CalculateValue();
-            }
-        }
-        else if (Data is CResourceAsyncReference<IMaterial> or CResourceAsyncReference<CMesh>)
-        {
-            CalculateDescriptor();
-        }
-
-        if (Parent is null)
-        {
-            return;
-        }
-
-        if (Name is "chunkMask")
-        {
-            Parent.CalculateIsDefault();
-        }
-        else if (s_descriptorPropNames.Contains(Name)
-                 || ResolvedData is IRedResourceAsyncReference
-                 || ResolvedData is IRedResourceReference
-                 || (ResolvedData is WorldPosition && Parent.ResolvedData is WorldTransform)
-                 || Parent.ResolvedData is IRedResourceAsyncReference
-                 || Parent.ResolvedData is CKeyValuePair
-                 || Parent.ResolvedData is Multilayer_Layer
-                 || Parent.ResolvedData is CMeshMaterialEntry
-                 || Parent.ResolvedData is localizationPersistenceOnScreenEntry
-                 || Parent.ResolvedData is IRedArray
-                 || Parent.ResolvedData is appearancePartComponentOverrides)
-        {
-            Parent.CalculateIsDefault();
-            Parent.CalculateDescriptor();
-            Parent.CalculateValue();
-        }
-        else if (Parent.IsValueExtrapolated)
-        {
-            Parent.CalculateValue();
-        }
-
-        if (Parent.Parent?.IsValueExtrapolated is not true)
-        {
-            return;
-        }
-
-        Parent.CalculateDescriptor();
-        Parent.Parent.CalculateValue();
-    }
-
     [ObservableProperty] private ResourcePath _relativePath;
 
     [ObservableProperty] private bool _isSelected;
@@ -565,7 +600,7 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
 
     [ObservableProperty] private Avalonia.Point _location;
 
-    public bool ShouldShowWorldNodeDataImport => Data is worldCompiledNodeInstanceSetupInfo;
+    public bool ShouldShowWorldNodeDataImport => Data is ICompiledNodeInstanceSetupInfo;
 
     public bool ShouldShowExportNodeData =>
         Parent is not null && Parent.Data is DataBuffer rb && rb.Data is worldNodeDataBuffer;
@@ -1021,6 +1056,28 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
     }
 
 
+    /// <summary>
+    /// Used for view display
+    /// </summary>
+    public int ArrayIndexWidth
+    {
+        get
+        {
+            var fontSize = 13 * _settingsManager.UiScalePercentage;
+            var width = IsInArray ? UIHelper.GetTextWidth(DisplayName, fontSize) : DisplayName.Length;
+
+            if (Parent is null)
+            {
+                return width;
+            }
+
+            var totalIndex = Parent.PropertyCount.ToString().Length;
+            var totalWidth = UIHelper.GetTextWidth(new string('0', Math.Max(2, totalIndex)), fontSize);
+
+            return Math.Max(width, totalWidth);
+        }
+    }
+
     public string XPath
     {
         get
@@ -1106,6 +1163,425 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
 
     #endregion Properties
 
+    #region commands
+
+    private TweakXL GetTXL()
+    {
+        var recordName = Name;
+        IRedType? tdbEntry = null;
+
+        var txl = new TweakXL();
+
+        switch (Parent?.Data)
+        {
+            case gamedataTweakDBRecord tweakDBRecord:
+                recordName = $"{Parent.Name}.{Name}";
+                break;
+            case TweakDBID tweakDBID:
+                recordName = $"{tweakDBID.ResolvedText}.{Name}";
+                break;
+            case IRedArray:
+                break;
+            case null:
+                break;
+            default:
+                throw new NotImplementedException("Unknown parent type found for TweakXL override.");
+        }
+
+        switch (Data)
+        {
+            case gamedataTweakDBRecord tweakDBRecord:
+                tdbEntry = tweakDBRecord;
+                txl.ID = recordName;
+                txl.Type = tweakDBRecord.GetType().Name;
+                break;
+            case TweakDBID tweakDBID:
+                tdbEntry = TweakDBService.GetFlat(tweakDBID);
+                tdbEntry ??= TweakDBService.GetRecord(tweakDBID);
+                txl.ID = tweakDBID;
+                if (TweakDBService.TryGetType(tweakDBID, out var type))
+                {
+                    txl.Type = type.Name;
+                }
+
+                break;
+            case IRedType redType:
+                tdbEntry = Data;
+                txl.ID = recordName;
+                txl.Value = redType;
+                break;
+            default:
+                throw new NotImplementedException("Unknown record type found for TweakXL override.");
+        }
+
+        // if a record was found, parse its data
+        if (tdbEntry is gamedataTweakDBRecord record)
+        {
+            record.GetPropertyNames().ForEach(name => txl.Properties.Add(name, record.GetProperty(name).NotNull()));
+        }
+
+        return txl;
+    }
+
+    private string GetTXLString(TweakXL txl)
+    {
+        var serializer = new SerializerBuilder()
+            .WithTypeConverter(new TweakXLYamlTypeConverter(_locKeyService, _tweakDbService))
+            .WithIndentedSequences()
+            .Build();
+        var yaml = serializer.Serialize(new TweakXLFile { txl });
+        return yaml;
+    }
+
+
+    [RelayCommand]
+    private void CopyTXLOverride()
+    {
+        var yaml = GetTXLString(GetTXL());
+        if (!string.IsNullOrEmpty(yaml))
+        {
+            Interactions.SetClipboardText(yaml);
+        }
+    }
+
+    [RelayCommand]
+    private void CopyTXLOverrideName()
+    {
+        if (GetTXL()?.ID.GetResolvedText() is string str && str != "")
+        {
+            Interactions.SetClipboardText(str);
+        }
+    }
+
+    [RelayCommand]
+    private void CreateTXLOverride()
+    {
+        if (_projectManager.ActiveProject is not { } activeProject)
+        {
+            return;
+        }
+
+        var txl = GetTXL();
+
+        var tweakFolderPath = activeProject.GetResourceTweakDirectory(_settingsManager.UseAuthorNameAsSubfolder, true);
+        var path = Path.Combine(tweakFolderPath, $"{txl.ID.ResolvedText}.yaml");
+
+        try
+        {
+            var yaml = GetTXLString(txl);
+            File.WriteAllText(path, yaml);
+
+            _loggerService.Success($"TweakXL YAML written for {txl.ID.ResolvedText}.");
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Error(ex);
+        }
+    }
+
+    public bool CanBeDroppedOn(ChunkViewModel target) => PropertyType == target.PropertyType;
+
+    private bool CanOpenRef() =>
+        Data is IRedRef r && r.DepotPath != ResourcePath.Empty; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanOpenRef))]
+    private void OpenRef()
+    {
+        if (Data is IRedRef r)
+        {
+            _appViewModel.OpenFileFromDepotPath(r.DepotPath);
+        }
+    }
+
+    private bool CanAddRef() =>
+        Data is IRedRef r && r.DepotPath != ResourcePath.Empty; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanAddRef))]
+    private async Task AddRef()
+    {
+        if (Data is IRedRef r)
+        {
+            await _appViewModel.AddFileToModAsync(r.DepotPath.GetRedHash());
+        }
+    }
+
+    private bool CanAddHandle() =>
+        PropertyType.IsAssignableTo(typeof(IRedBaseHandle)); // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanAddHandle))]
+    private async Task AddHandle()
+    {
+        var data = RedTypeManager.CreateAndInitRedType(PropertyType);
+        if (data is not IRedBaseHandle handle)
+        {
+            return;
+        }
+
+        var types = AssemblyTypeIndex.GetConcreteClassesAssignableTo(handle.InnerType)
+            .Select(x => new TypeEntry(x.Name, "", x))
+            .ToList();
+        var allowCreating = handle.InnerType.IsAssignableTo(typeof(inkWidgetLogicController)) ||
+                            handle.InnerType.IsAssignableTo(typeof(inkIWidgetController));
+
+        if (!allowCreating)
+        {
+            switch (types.Count)
+            {
+                case 0:
+                    return;
+                case 1 when _redTypeTemplateService.IsOnlyNoneOrDefaultAvailable((Type)types[0].UserData!):
+                    var templateDescriptor = _redTypeTemplateService.GetTemplateDescriptor((Type)types[0].UserData!);
+                    if (templateDescriptor is null)
+                    {
+                        HandlePointer((Type)types[0].UserData!, "");
+                    }
+                    else
+                    {
+                        var src = _redTypeTemplateService.TemplateExists(templateDescriptor, TemplateSource.User) ?
+                                RedTypeTemplateSelectionOptionSource.User : RedTypeTemplateSelectionOptionSource.System;
+                        HandlePointer((Type)types[0].UserData!, "", new RedTypeTemplateSelectionOption(templateDescriptor, src));
+                    }
+                    return;
+            }
+        }
+
+        await _appViewModel.SetActiveDialog(
+            new TypeSelectorDialogViewModel(_redTypeTemplateService, _loggerService, types, allowCreating) { DialogHandler = HandlePointer });
+    }
+
+    private bool CanAddItemToArray() =>
+        Parent is not null && !IsReadOnly && (PropertyType.IsAssignableTo(typeof(IRedArray)) ||
+                                              PropertyType.IsAssignableTo(
+                                                  typeof(
+                                                      IRedLegacySingleChannelCurve))); // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanAddItemToArray))]
+    private async Task AddItemToArray()
+    {
+        ArgumentNullException.ThrowIfNull(Parent);
+
+        if (!PropertyType.IsAssignableTo(typeof(IRedArray)))
+        {
+            return;
+        }
+
+        if (!CreateArray())
+        {
+            throw new Exception("Error while accessing or creating the array!");
+        }
+
+        if (Data is not IRedArray arr)
+        {
+            return;
+        }
+
+        var innerType = arr.InnerType;
+        DialogHandlerDelegate handler = HandleChunk;
+        if (innerType.IsAssignableTo(typeof(IRedBaseHandle)))
+        {
+            handler = HandleChunkPointer;
+            innerType = innerType.GenericTypeArguments[0];
+        }
+        else if (innerType.IsGenericType) // handles CResoruceReference<>, etc
+        {
+            innerType = innerType.GetGenericTypeDefinition();
+        }
+
+        var types = AssemblyTypeIndex.GetConcreteClassesAssignableTo(innerType)
+            .Select(x => new TypeEntry(x.Name, "", x))
+            .ToList();
+
+        // no inheritable
+        if (types.Count == 1 && _redTypeTemplateService.IsOnlyNoneOrDefaultAvailable(innerType))
+        {
+            var type = arr.InnerType;
+            if (type == typeof(CKeyValuePair))
+            {
+                types = TypeHelper.GetCKeyValueEntryTypes();
+                await _appViewModel.SetActiveDialog(
+                    new TypeSelectorDialogViewModel(_redTypeTemplateService, _loggerService, types)
+                    {
+                        DialogHandler = HandleCKeyValuePair
+                    });
+
+                return;
+            }
+
+            IRedType newItem;
+            if (type == typeof(IRedCurvePoint))
+            {
+                newItem = CurvePoint.Create(arr.GetType().GetGenericArguments()[0]);
+            }
+            else
+            {
+                newItem = _redTypeTemplateService.CreateTypeInstance(type);
+                ConfigureNewItem(newItem, arr);
+            }
+
+            if (newItem is IRedBaseHandle handle)
+            {
+                var pointee = _redTypeTemplateService.CreateTypeInstance(handle.InnerType);
+                ConfigureNewItem(pointee, arr);
+                handle.SetValue((RedBaseClass)pointee);
+            }
+
+            InsertChild(-1, newItem);
+            return;
+        }
+
+        if (innerType.IsValueType)
+        {
+            InsertChild(-1, RedTypeManager.CreateAndInitRedType(innerType));
+            return;
+        }
+
+        await _appViewModel.SetActiveDialog(new TypeSelectorDialogViewModel(_redTypeTemplateService, _loggerService, types)
+        {
+            DialogHandler = handler
+        });
+    }
+
+    private bool CanSaveBufferToDisk() =>
+        Data is IRedBufferWrapper { Buffer.MemSize: > 0 }; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanSaveBufferToDisk))]
+    private void SaveBufferToDisk()
+    {
+        if (Data is not IRedBufferWrapper { Buffer.MemSize: > 0 } buffer)
+        {
+            throw new Exception();
+        }
+
+        var path = Interactions.ShowSaveFileDialog(("Save buffer", "bin files (*.bin)|*.bin|All files (*.*)|*.*", "buffer.bin", null));
+        if (!string.IsNullOrEmpty(path))
+        {
+            File.WriteAllBytes(path, buffer.Buffer.GetBytes());
+        }
+    }
+
+    private bool CanLoadBufferFromDisk() =>
+        PropertyType.IsAssignableTo(typeof(IRedBufferWrapper)); // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanLoadBufferFromDisk))]
+    private void LoadBufferFromDisk()
+    {
+        var files = Interactions.ShowOpenFileDialog(("Load buffer", "bin files (*.bin)|*.bin|All files (*.*)|*.*", false, null));
+        if (files.Length == 0 || string.IsNullOrEmpty(files[0]) || !File.Exists(files[0]))
+        {
+            return;
+        }
+
+        if (Data is RedDummy)
+        {
+            if (PropertyType == typeof(DataBuffer))
+            {
+                Data = new DataBuffer();
+            }
+
+            if (PropertyType == typeof(SharedDataBuffer))
+            {
+                Data = new SharedDataBuffer();
+            }
+
+            if (PropertyType == typeof(SerializationDeferredDataBuffer))
+            {
+                Data = new SerializationDeferredDataBuffer();
+            }
+        }
+
+        ((IRedBufferWrapper)Data!).Buffer.SetBytes(File.ReadAllBytes(files[0]));
+
+        Tab?.Parent.SetIsDirty(true);
+    }
+
+    //
+    [GeneratedRegex(@"^[-=_]+$")]
+    private static partial Regex PlaceholderRegex();
+
+    private bool CanDeleteDuplicateEntries() => ResolvedData is JsonResource;
+
+    [RelayCommand(CanExecute = nameof(CanDeleteDuplicateEntries))]
+    private void DeleteDuplicateEntries()
+    {
+        if (ResolvedData is not JsonResource { Root: IRedHandle<ISerializable> handle }
+            || handle.GetValue() is not localizationPersistenceOnScreenEntries entries
+            || entries.Entries.Count == 0)
+        {
+            return;
+        }
+
+        HashSet<CString> seen = [];
+        var uniqueEntries = entries.Entries.Where(entry =>
+                PlaceholderRegex().IsMatch(entry.SecondaryKey) || seen.Add(entry.SecondaryKey))
+            .ToList();
+
+        var numDuplicates = entries.Entries.Count - uniqueEntries.Count;
+        if (numDuplicates == 0)
+        {
+            _loggerService.Info($"No duplicate entries in file");
+            return;
+        }
+
+        entries.Entries.Clear();
+        foreach (var entry in uniqueEntries)
+        {
+            entries.Entries.Add(entry);
+        }
+
+        GetPropertyChild("root", "entries")?.RecalculateProperties();
+        GetPropertyChild("root")?.RecalculateProperties();
+
+        RecalculateProperties();
+        Tab?.Parent.SetIsDirty(true);
+
+        _loggerService.Info($"Deleted {numDuplicates} duplicate entries");
+    }
+
+    private bool CanRegenerateIds() => ResolvedData is physicsMaterialLibraryResource;
+
+    [RelayCommand(CanExecute = nameof(CanRegenerateIds))]
+    private void RegenerateIds()
+    {
+        if (ResolvedData is not physicsMaterialLibraryResource physicsMaterialLibraryResource)
+        {
+            return;
+        }
+
+        if (physicsMaterialLibraryResource.MaterialNames.Count != physicsMaterialLibraryResource.MaterialValues.Count)
+        {
+            _loggerService.Error("Unk1 and Unk2 arrays have different sizes, cannot regenerate IDs. Please check the file.");
+            return;
+        }
+
+        physicsMaterialLibraryResource.DefaultMaterial.Chunk!.Id = 8318271712852409784;
+        for (var i = 0; i < physicsMaterialLibraryResource.MaterialNames.Count; i++)
+        {
+            var name = physicsMaterialLibraryResource.MaterialNames[i].GetResolvedText();
+            if (name is null)
+            {
+                _loggerService.Error("Unk1 array contains unresolvable names, cannot regenerate IDs. Please check the file.");
+                return;
+            }
+
+            var material = physicsMaterialLibraryResource.MaterialValues[i].Chunk;
+            if (material is null)
+            {
+                _loggerService.Error("Unk2 array contains null materials, cannot regenerate IDs. Please check the file.");
+                return;
+            }
+
+            material.Id = ResourcePath.CalculateHash($@"base\physics\{name}");
+        }
+
+        RecalculateProperties();
+        Tab?.Parent.SetIsDirty(true);
+    }
+
+    private bool CanAdjustSubmeshCount() => ResolvedData is CMesh;
+
+    [RelayCommand(CanExecute = nameof(CanAdjustSubmeshCount))]
+    private void AdjustSubmeshCount() => _cvmTools.AdjustSubmeshCount(this);
+
     public ChunkViewModel? GetPropertyChild(params string[] propertyNames)
     {
         if (propertyNames.Length == 0)
@@ -1124,6 +1600,466 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         return cvm.GetPropertyChild(propertyNames.Skip(1).ToArray());
     }
 
+    // Dynamic Properties
+
+    private bool CanCreateDynamicProperty() => ResolvedData is IDynamicClass; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanCreateDynamicProperty))]
+    private async Task CreateDynamicProperty()
+    {
+        if (ResolvedData is RedBaseClass rbc)
+        {
+            //var existing = new ObservableCollection<string>();
+            //existing.Add("inkWidgetReference");
+            //var existing = new ObservableCollection<string>(AppDomain.CurrentDomain.GetAssemblies().SelectMany(s => s.GetTypes()).Where(p => typeof(inkWidgetReference).IsAssignableFrom(p) && p.IsClass).Select(x => x.Name));
+
+            //var types = pkg.Chunks
+            //    .Select(x => new TypeEntry(x.GetType().Name, "", x.GetType()))
+            //    .DistinctBy(x => x.Name)
+            //    .ToList();
+
+            var types = AssemblyTypeIndex.GetConcreteClassesAssignableTo(typeof(inkWidgetReference))
+                .Select(x => new TypeEntry(x.Name, "", x))
+                .ToList();
+
+            await _appViewModel.SetActiveDialog(new TypeSelectorDialogViewModel(_redTypeTemplateService, _loggerService, types)
+            {
+                DialogHandler = HandleNewDynamicProperty
+            });
+        }
+    }
+
+    public void HandleNewDynamicProperty(DialogViewModel? sender)
+    {
+        _appViewModel.CloseDialogCommand.Execute(null);
+
+        if (sender is not TypeSelectorDialogViewModel { SelectedEntry.UserData: Type selectedType } tsdvm ||
+            ResolvedData is not RedBaseClass rbc)
+        {
+            return;
+        }
+
+        var propertyName = Interactions.Rename("");
+        var instance =
+            _redTypeTemplateService.CreateTypeInstanceFromSelectionOption(tsdvm.RedTypeTemplateDropdownViewModel
+                .SelectedRedTypeTemplate, selectedType);
+        rbc.AddDynamicProperty(propertyName, selectedType);
+        rbc.SetProperty(propertyName, instance);
+        //if (Data is IRedBaseHandle handle)
+        //{
+        //    handle.SetValue(rbc);
+        //}
+        Tab?.Parent.SetIsDirty(true);
+        RecalculateProperties(instance);
+    }
+
+    private bool CanRenameDynamicClass() => ResolvedData is IDynamicClass; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanRenameDynamicClass))]
+    private void RenameDynamicClass()
+    {
+        if (ResolvedData is IDynamicClass dbc)
+        {
+            dbc.ClassName = Interactions.Rename(dbc.ClassName!);
+            Tab?.Parent.SetIsDirty(true);
+            RecalculateProperties();
+        }
+    }
+
+    private bool CanAddItemToCompiledData()
+    {
+        return ResolvedPropertyType is not null &&
+               PropertyType.IsAssignableTo(typeof(IRedBufferPointer)); // TODO RelayCommand check notify
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAddItemToCompiledData))]
+    private async Task AddItemToCompiledData()
+    {
+        ArgumentNullException.ThrowIfNull(ResolvedPropertyType);
+        if (Data is RedDummy)
+        {
+            Data = RedTypeManager.CreateAndInitRedType(ResolvedPropertyType);
+            if (Data is IRedBufferPointer ptr)
+            {
+                ptr.SetValue(new RedBuffer { Data = new RedPackage { Chunks = new List<RedBaseClass>() } });
+            }
+        }
+
+        if (Data is DataBuffer { Data: null } db2)
+        {
+            if (Parent?.Data is worldStreamingSector)
+            {
+                db2.Buffer = RedBuffer.CreateBuffer(0, new byte[] { 0 });
+                db2.Data = new worldNodeDataBuffer();
+            }
+
+            if (Name == "rawData")
+            {
+                db2.Buffer = RedBuffer.CreateBuffer(0, new byte[] { 0 });
+                db2.Data = new CR2WList();
+            }
+        }
+
+
+        if (Data is IRedBufferPointer db)
+        {
+            var types = new List<TypeEntry>();
+
+            if (db.GetValue().Data is worldNodeDataBuffer nodeBuffer)
+            {
+                if (_redTypeTemplateService.IsOnlyNoneOrDefaultAvailable(typeof(worldCompiledNodeInstanceSetupInfo)))
+                {
+                    nodeBuffer.Add(_redTypeTemplateService.CreateTypeInstance(typeof(worldCompiledNodeInstanceSetupInfo)));
+                    return;
+                }
+
+                types.Add(new TypeEntry(typeof(worldCompiledNodeInstanceSetupInfo).Name, "", typeof(worldCompiledNodeInstanceSetupInfo)));
+            }
+
+            if (Parent?.ResolvedData is entEntityInstanceData)
+            {
+                types.AddRange(TypeHelper.GetEntityInstanceDataTypes());
+            }
+            else if (db.GetValue().Data is RedPackage pkg)
+            {
+                types = pkg.Chunks
+                    .Select(x => new TypeEntry(x.GetType().Name, "", x.GetType()))
+                    .DistinctBy(x => x.Name)
+                    .ToList();
+            }
+
+            if (types.Count == 0)
+            {
+                throw new WolvenKitException(0x5002,
+                    $"You can't create new items for {Data.RedType} yet. Please create a ticket and tell us what you need here.");
+            }
+
+            await _appViewModel.SetActiveDialog(new TypeSelectorDialogViewModel(_redTypeTemplateService, _loggerService, types) { DialogHandler = HandleChunk });
+        }
+    }
+
+    private bool CanDeleteItem() =>
+        !IsReadOnly && IsInArray && Tab is not null && Data is not null; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanDeleteItem))]
+    private void DeleteItem()
+    {
+        if (Parent is null)
+        {
+            return;
+        }
+
+        ArgumentNullException.ThrowIfNull(Tab);
+        ArgumentNullException.ThrowIfNull(Data);
+        int newSelectionIndex = -1;
+        try
+        {
+            switch (Parent.Data)
+            {
+                case IRedArray ary:
+                {
+                    var childIdx = NodeIdxInParent;
+                    if (childIdx < ary.Count)
+                    {
+                        ary.RemoveAt(childIdx);
+                        newSelectionIndex = childIdx;
+                    }
+                    else
+                    {
+                        _loggerService.Error("Something went wrong here. Please reload the file (Hotkey: Ctrl+R)");
+                    }
+
+                    break;
+                }
+                case IRedLegacySingleChannelCurve curve:
+                {
+                    curve.Remove((IRedCurvePoint)Data);
+                    if (curve.Count == 0)
+                    {
+                        //Parent.ResolvedData = null;
+                        //Parent.Data = null; // TODO ???
+                    }
+
+                    break;
+                }
+                case IRedBufferPointer db
+                    when db.GetValue().Data is RedPackage pkg && !pkg.Chunks.Remove((RedBaseClass)Data):
+                    _loggerService.Error("Unable to delete chunk");
+                    return;
+                case IRedBufferPointer db2 when db2.GetValue().Data is CR2WList list:
+                    list.Files.RemoveAll(x => x.RootChunk == Data);
+                    break;
+                case IRedBufferPointer db3 when db3.GetValue().Data is worldNodeDataBuffer dict:
+                    dict.Remove((worldCompiledNodeInstanceSetupInfo)Data);
+                    //dict.RemoveAt(((worldNodeData)Data).NodeIndex);
+                    break;
+                default:
+                    _loggerService.Error("Unknown collection - unable to delete chunk");
+                    return;
+            }
+
+            Parent.RecalculateProperties();
+
+            // Notify for graph sync when array items are deleted
+            NotifyPropertyUpdateForGraphSync();
+
+            if (!Tab.HasActiveSearch)
+            {
+                newSelectionIndex = Math.Min(newSelectionIndex, Parent.TVProperties.Count) - 1;
+                newSelectionIndex = Math.Max(0, newSelectionIndex);
+                if (Parent.TVProperties.Count > 0 && newSelectionIndex > 0 &&
+                    newSelectionIndex < Parent.TVProperties.Count)
+                {
+                    Tab.SetSelection(Parent.TVProperties[newSelectionIndex]);
+                }
+                else
+                {
+                    Tab.SetSelection(Parent.TVProperties.LastOrDefault() ?? Parent);
+                }
+            }
+
+            Tab.Parent.SetIsDirty(true);
+        }
+        catch (Exception ex) { _loggerService.Error(ex); }
+    }
+
+    private bool CanImportWorldNodeData() =>
+        Data is worldCompiledNodeInstanceSetupInfo && PropertyCount > 0; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanImportWorldNodeData))]
+    private async Task ImportWorldNodeData() => await ImportWorldNodeDataAsync(true);
+
+    [RelayCommand(CanExecute = nameof(CanImportWorldNodeData))] // TODO RelayCommand check notify
+    private async Task ImportWorldNodeDataWithoutCoords() => await ImportWorldNodeDataAsync(false);
+
+    public void DeleteNodesInParent(List<ChunkViewModel> nodes)
+    {
+        ArgumentNullException.ThrowIfNull(Parent);
+        ArgumentNullException.ThrowIfNull(Tab);
+
+        Parent.DeleteNodes(nodes);
+    }
+
+    public void DeleteNodes(List<ChunkViewModel> nodes)
+    {
+        ArgumentNullException.ThrowIfNull(Tab);
+
+        if (nodes.Count == 0) // Exception was seen in the wild, better catch this
+        {
+            return;
+        }
+
+        var indices = nodes.Select(_ => _.NodeIdxInParent).ToList();
+
+        try
+        {
+            switch (Data)
+            {
+                case IRedBufferPointer db3 when db3.GetValue().Data is IRedArray dict:
+                {
+                    if (indices.Count == 0)
+                    {
+                        _loggerService.Warning("Please select something first");
+                    }
+                    else
+                    {
+                        DeleteFullSelection(indices, dict);
+                    }
+
+                    break;
+                }
+                case IRedArray db4:
+                    DeleteFullSelection(indices, db4);
+                    break;
+                case IRedLegacySingleChannelCurve curve:
+                {
+                    foreach (var index in indices.OrderByDescending(x => x))
+                    {
+                        curve.RemoveAt(index);
+                    }
+
+                    break;
+                }
+                case RedDummy:
+                    _loggerService.Warning($"Parent.Data is RedDummy");
+                    return;
+                default:
+                    _loggerService.Warning($"Unsupported type : {Data.NotNull().GetType().Name}");
+                    return;
+            }
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Warning($"Something went wrong while trying to delete the selection : {ex}");
+        }
+
+        ReindexChildren();
+
+        // Notify Syncfusion once – grid updates rows safely
+        NotifyChain(nameof(Properties));
+
+        // Notify for graph sync when array items are deleted
+        NotifyPropertyUpdateForGraphSync();
+
+
+        var newSelectionIndex = Math.Min(indices.First(), TVProperties.Count) - 1;
+        newSelectionIndex = Math.Max(0, newSelectionIndex);
+        newSelectionIndex = Math.Min(newSelectionIndex, TVProperties.Count - 1);
+        if (newSelectionIndex >= 0 && newSelectionIndex < TVProperties.Count)
+        {
+            Tab.SetSelection(TVProperties[newSelectionIndex]);
+        }
+        else
+        {
+            Tab.SetSelection(this);
+        }
+
+        Tab.Parent.SetIsDirty(true);
+    }
+
+    private bool CanDeleteSelection() =>
+        IsInArray && Tab is not null && Parent is not null; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanDeleteSelection))]
+    private void DeleteSelection()
+    {
+        ArgumentNullException.ThrowIfNull(Parent);
+        ArgumentNullException.ThrowIfNull(Tab);
+
+        DeleteNodesInParent(Parent.DisplayProperties
+            .Where(_ => _.IsSelected)
+            .Select(_ => _)
+            .ToList());
+    }
+
+    [RelayCommand(CanExecute = nameof(CanDeleteSelection))]
+    private void DeleteAllButSelection()
+    {
+        ArgumentNullException.ThrowIfNull(Parent);
+        ArgumentNullException.ThrowIfNull(Tab);
+
+        DeleteNodesInParent(Parent.DisplayProperties
+            .Where(_ => !_.IsSelected)
+            .Select(_ => _)
+            .ToList());
+    }
+
+    private bool CanExportNodeData() =>
+        IsInArray && Parent?.Data is DataBuffer rb && Parent?.Parent?.Data is worldStreamingSector &&
+        rb.Data is worldNodeDataBuffer; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanExportNodeData))]
+    private void ExportNodeData()
+    {
+        try
+        {
+            if (Parent?.Data is DataBuffer rb && Parent?.Parent?.Data is worldStreamingSector &&
+                rb.Data is worldNodeDataBuffer wndb)
+            {
+                WriteObjectToJSON(wndb.ToList());
+            }
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Error(ex);
+        }
+    }
+
+    private bool CanExportChunk() => PropertyCount > 0; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanExportChunk))]
+    private void ExportChunk()
+    {
+        var filename = XPath;
+        if (!string.IsNullOrEmpty(Descriptor) && Descriptor != "root")
+        {
+            filename = Descriptor;
+        }
+
+        var savePath = Interactions.ShowSaveFileDialog(("Export chunk", "JSON files (*.json)|*.json|All files (*.*)|*.*", filename + ".json", null));
+        if (!string.IsNullOrEmpty(savePath))
+        {
+            var json = RedJsonSerializer.Serialize(ResolvedData);
+
+            if (string.IsNullOrEmpty(json))
+            {
+                throw new SerializationException();
+            }
+
+            File.WriteAllText(savePath, json);
+            _loggerService.Success($"{ResolvedType} written to: {savePath}");
+        }
+    }
+
+    private bool CanOpenChunk() =>
+        Data is RedBaseClass && Parent is not null && Tab is not null; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanOpenChunk))]
+    private void OpenChunk()
+    {
+        ArgumentNullException.ThrowIfNull(Tab);
+        if (Data is not RedBaseClass cls)
+        {
+            return;
+        }
+
+        var redDocumentTabViewModel =
+            _tabViewmodelFactory.RDTDataViewModel(cls, Tab.Parent, _appViewModel, _chunkViewmodelFactory);
+        Tab.Parent.TabItemViewModels.Add(redDocumentTabViewModel);
+    }
+
+    private bool CanRenameProperty() =>
+        Parent is not null && Parent.ResolvedData is IDynamicClass; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanRenameProperty))]
+    private void RenameProperty()
+    {
+        try
+        {
+            if (Parent is not null && Parent.ResolvedData is RedBaseClass rbc)
+            {
+                var newName = Interactions.Rename(PropertyName);
+                rbc.RenameDynamicProperty(PropertyName, newName);
+                Tab?.Parent.SetIsDirty(true);
+                Parent.RecalculateProperties();
+            }
+        }
+        catch (Exception ex) { _loggerService.Error(ex); }
+    }
+
+    private bool CanDeleteProperty() =>
+        Parent is not null && Parent.ResolvedData is IDynamicClass; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanDeleteProperty))]
+    private void DeleteProperty()
+    {
+        try
+        {
+            if (Parent is not null && Parent.ResolvedData is RedBaseClass rbc)
+            {
+                rbc.RemoveDynamicProperty(PropertyName);
+                Tab?.Parent.SetIsDirty(true);
+                Parent.RecalculateProperties();
+            }
+        }
+        catch (Exception ex) { _loggerService.Error(ex); }
+    }
+
+    private bool CanCopyHandle() => Data is IRedBaseHandle; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanCopyHandle))]
+    private void CopyHandle()
+    {
+        try
+        {
+            if (Data is IRedBaseHandle irbh)
+            {
+                RedDocumentTabViewModel.CopiedChunk = irbh;
+            }
+        }
+        catch (Exception ex) { _loggerService.Error(ex); }
+    }
+
     public static bool IsHandle(IRedType? irb, bool weakHandleOnly = false)
     {
         var propertyType = irb?.GetType();
@@ -1139,6 +2075,282 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         }
 
         return gt == typeof(CWeakHandle<>) || gt == typeof(CHandle<>);
+    }
+
+    private bool CanResetObject() => Parent != null;
+
+    [RelayCommand(CanExecute = nameof(CanResetObject))]
+    private void ResetObject()
+    {
+        if (Parent == null)
+        {
+            return;
+        }
+
+        if (ParentData is RedBaseClass redBaseClass &&
+            redBaseClass.GetPropertyDefaultValue(PropertyName) is IRedType defaultValue)
+        {
+            Data = defaultValue;
+            RecalculateProperties(Data);
+            Parent.CalculateIsDefault();
+
+            NotifyPropertyUpdateForGraphSync();
+            return;
+        }
+
+        Data = new RedDummy();
+        RecalculateProperties(Data);
+
+        NotifyPropertyUpdateForGraphSync();
+    }
+
+    /// <summary>
+    /// Handles data copy for pasting into another node.
+    /// </summary>
+    /// <param name="copyAsHandle">Copy reference instead of data?</param>
+    public IRedType? CopyData(bool copyAsHandle = false)
+    {
+        try
+        {
+            return Data switch
+            {
+                IRedBaseHandle baseHandle when copyAsHandle => baseHandle,
+                IRedCloneable irc => (IRedType)irc.DeepCopy(),
+                _ => Data
+            };
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Error(ex);
+        }
+
+        return null;
+    }
+
+    // Visibility check: ShouldShowRenumberArrayIndexProperties
+    private bool CanReindexChildDataIndexProperties()
+    {
+        return IsArray && Properties.Count > 0 &&
+               ResolvedData is CArray<CMeshMaterialEntry> or CArray<worldCompiledEffectPlacementInfo>;
+    }
+
+    // Renumber index property of children - this is useful for e.g. material definitions after paste
+    [RelayCommand(CanExecute = nameof(CanReindexChildDataIndexProperties))]
+    private void ReindexChildDataIndexProperties()
+    {
+        if (!IsArray)
+        {
+            return;
+        }
+
+        // For materials, we need to hold two different kinds of index counter
+        var numExternalMaterials = 0;
+        var numLocalMaterials = 0;
+
+        for (var i = 0; i < Properties.Count; i++)
+        {
+            var prop = Properties[i];
+            if (prop.ResolvedData is not CMeshMaterialEntry materialDefinition)
+            {
+                prop.SetDataIndexProperty(i);
+                continue;
+            }
+
+            // Check if material is a local or an external instance; renumber index
+            if (materialDefinition.IsLocalInstance)
+            {
+                prop.SetDataIndexProperty(numLocalMaterials);
+                numLocalMaterials += 1;
+            }
+            else
+            {
+                prop.SetDataIndexProperty(numExternalMaterials);
+                numExternalMaterials += 1;
+            }
+        }
+
+        RecalculateProperties();
+        CalculateDescriptor();
+        CalculateValue();
+    }
+
+    private void PasteChunk()
+    {
+        try
+        {
+            if (RedDocumentTabViewModel.CopiedChunk is null)
+            {
+                return;
+            }
+
+            Tab?.ClearSelection();
+
+            object copy;
+            if (RedDocumentTabViewModel.CopiedChunk is IRedCloneable irc)
+            {
+                copy = irc.DeepCopy();
+            }
+            else if (RedDocumentTabViewModel.CopiedChunk.GetType().IsValueType)
+            {
+                copy = RedDocumentTabViewModel.CopiedChunk;
+            }
+            else
+            {
+                return;
+            }
+
+            switch (ResolvedData)
+            {
+                case IRedArray when !CreateArray():
+                    throw new Exception("Error while accessing or creating the array!");
+                case IRedArray:
+                {
+                    var clone = copy;
+                    if (clone is IRedType redtype)
+                    {
+                        InsertChild(-1, redtype);
+                        RecalculateProperties();
+                    }
+
+                    break;
+                }
+                default:
+                {
+                    if (Parent != null && Parent.ResolvedData is IRedArray)
+                    {
+                        var clone = copy;
+                        if (clone is IRedType redtype)
+                        {
+                            Parent.InsertChild(Parent.GetIndexOf(this) + 1, redtype);
+                            Parent?.RecalculateProperties();
+                        }
+                    }
+
+                    break;
+                }
+            }
+
+            Tab?.Parent.SetIsDirty(true);
+
+            // Notify for graph sync when chunk is pasted
+            NotifyPropertyUpdateForGraphSync();
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Error(ex);
+        }
+    }
+
+    private bool CanDeleteAll() =>
+        !IsReadOnly &&
+        (IsArray && PropertyCount > 0 ||
+         IsInArray && Parent is not null && Parent.PropertyCount > 0); // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanDeleteAll))]
+    private void DeleteAll()
+    {
+        if (IsArray)
+        {
+            ClearChildren();
+        }
+        else if (IsInArray && Parent is not null)
+        {
+            Parent.ClearChildren();
+        }
+    }
+
+    private bool CanDuplicateChunk() => IsInArray && Parent is not null; // TODO RelayCommand check notify
+
+    [RelayCommand(CanExecute = nameof(CanDuplicateChunk))]
+    private void DuplicateChunk() => DuplicateChunk(-1);
+
+    public ChunkViewModel? DuplicateChunk(int index, bool pasteAsNew = false)
+    {
+        if (Parent is null || Data is RedDummy)
+        {
+            return null;
+        }
+
+        Tab?.RemoveFromSelection(this);
+
+        if (index == -1)
+        {
+            index = NodeIdxInParent + 1;
+        }
+
+        var newData = Data;
+        if (Data is IRedCloneable irc)
+        {
+            newData = (IRedType)irc.DeepCopy();
+        }
+
+        Parent.InsertChild(index, newData);
+
+        Tab?.Parent.SetIsDirty(true);
+
+        Parent.NotifyPropertyUpdateForGraphSync();
+
+        var newSibling = Parent.GetChildNode(Math.Min(index, Parent.TVProperties.Count - 1));
+
+        if (newSibling is not null && pasteAsNew)
+        {
+            newSibling.AdjustPropertiesAfterPasteAsNewItem();
+        }
+
+        // Unless shift key is pressed, we want to regenerate CRUIDs
+        if (IsShiftKeyPressed || newSibling is null)
+        {
+            return newSibling;
+        }
+
+        newSibling.RecalculateProperties();
+        foreach (var newSiblingProperty in newSibling.Properties)
+        {
+            if (newSiblingProperty.ResolvedData is CRUID cruid)
+            {
+                newSiblingProperty.GenerateCRUIDCommand.Execute(null);
+            }
+        }
+
+        Parent.CalculateDescriptor();
+        Parent.CalculateValue();
+        Parent.ReindexChildren();
+
+        Parent.NotifyChain(nameof(Data));
+
+        IsExpanded = false;
+
+        if (IsInGraphEditorContext())
+        {
+            // Invalidate converter cache for the selected graph node to prevent stale ChunkViewModels
+            try
+            {
+                var selectedNode = WolvenKit.App.Services.NodeSelectionService.Instance.SelectedNode;
+                if (selectedNode?.Data is WolvenKit.RED4.Types.RedBaseClass selectedNodeData)
+                {
+                    var assemblyQualifiedName = "WolvenKit.Converters.RedTypeToChunkViewModelCollectionConverter, WolvenKit";
+                    var converterType = System.Type.GetType(assemblyQualifiedName);
+                    var invalidateCacheMethod = converterType?.GetMethod("InvalidateCache", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                    invalidateCacheMethod?.Invoke(null, new object[] { selectedNodeData });
+                }
+            }
+            catch (Exception ex)
+            {
+                _loggerService.Error($"Failed to refresh graph editor property panel after duplicating chunk '{Name}': {ex.Message}");
+            }
+        }
+
+        return newSibling;
+    }
+
+    public ChunkViewModel? DuplicateAsNewChunk()
+    {
+        if (Parent is null)
+        {
+            return null;
+        }
+
+        return DuplicateChunk(Parent.Properties.Count, true);
     }
 
     private void ReindexChildren()
@@ -1168,6 +2380,198 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
 
         Parent?.GetPropertyChild("localMaterialBuffer")?.GetPropertyChild("materials")?.RecalculateProperties();
     }
+
+    public bool CanCopySelection() => (IsInArray && Parent is not null) || IsHandle(Data);
+
+    [RelayCommand(CanExecute = nameof(CanCopySelection))]
+    private void CopySelection()
+    {
+        if (Parent is null || Tab is not { SelectedChunks: IList lst })
+        {
+            return;
+        }
+
+        try
+        {
+            var ts = Parent.DisplayProperties.Where(property => lst.Contains(property)).ToList();
+
+            var indices = ts.Select(_ => int.Parse(_.Name)).ToList();
+
+            var fullselection = Parent.DisplayProperties
+                .Where(_ => indices.Contains(int.Parse(_.Name)))
+                .Select(_ => _.Data.NotNull())
+                .ToList();
+
+            // can't be merged with next block; will cause compiler errors
+            if (Parent.Data is IRedBufferPointer)
+            {
+                RedDocumentTabViewModel.ClearCopiedChunks();
+                foreach (var i in fullselection)
+                {
+                    AddToCopiedChunks(i);
+                }
+            }
+            else if (Parent.Data is IRedArray)
+            {
+                RedDocumentTabViewModel.ClearCopiedChunks();
+                foreach (var i in fullselection)
+                {
+                    AddToCopiedChunks(i);
+                }
+            }
+            else if (Parent.Data is RedDummy)
+            {
+                _loggerService.Warning($"Parent.Data is RedDummy");
+            }
+            else
+            {
+                _loggerService.Warning($"Cannot copy unsupported type: {Parent.Data.GetType().Name}");
+            }
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Error($"Something went wrong while trying to copy the selection : {ex}");
+        }
+
+        RefreshContextMenuFlags();
+    }
+
+    public bool CanPasteSelection(bool singleSelectOnly = false)
+    {
+        if (singleSelectOnly && RedDocumentTabViewModel.CopiedChunk is null)
+        {
+            return false;
+        }
+
+        if (IsHandle(Data) && singleSelectOnly)
+        {
+            return IsHandle(RedDocumentTabViewModel.CopiedChunk);
+        }
+
+        var copiedChunks = singleSelectOnly
+            ? [RedDocumentTabViewModel.CopiedChunk!]
+            : RedDocumentTabViewModel.GetCopiedChunks();
+
+        if (copiedChunks.Count == 0 ||
+            (ResolvedData is not IRedArray && Parent is not { ResolvedData: IRedArray }))
+        {
+            return false;
+        }
+
+        Type? innerType = null;
+        if (ResolvedData is IRedArray arr)
+        {
+            innerType = arr.InnerType;
+        }
+        else if (Parent is { ResolvedData: IRedArray pArr })
+        {
+            innerType = pArr.InnerType;
+        }
+
+        return innerType is not null &&
+               copiedChunks.All(c => CheckTypeCompatibility(innerType, c.GetType()) != TypeCompability.None);
+    }
+
+    private bool CanCopyArrayContents() => IsArray && Properties.Count > 0 && !Properties[0].IsArray;
+
+    [RelayCommand(CanExecute = nameof(CanCopyArrayContents))]
+    private void CopyArrayContents()
+    {
+        var fullselection = DisplayProperties
+            .Select(_ => _.Data.NotNull())
+            .ToList();
+
+        RedDocumentTabViewModel.ClearCopiedChunks();
+        foreach (var i in fullselection)
+        {
+            AddToCopiedChunks(i);
+        }
+    }
+
+    public void PasteAtIndex(List<IRedType> copiedData, int insertAtIndex = -1)
+    {
+        // this is technically unnecessary, but we don't have root nodes that are arrays anyway
+
+        if (copiedData.Count == 0)
+        {
+            return;
+        }
+
+        if (IsInArray)
+        {
+            ArgumentNullException.ThrowIfNull(Parent);
+            Parent.PasteAtIndex(copiedData, NodeIdxInParent + 1);
+            return;
+        }
+
+        if (PropertyType.IsAssignableTo(typeof(IRedArray)) && ResolvedData is RedDummy && !CreateArray())
+        {
+            throw new Exception("Error while accessing or creating the array!");
+        }
+
+        try
+        {
+            var index = insertAtIndex < 0 ? Properties.Count : insertAtIndex;
+
+            for (var i = 0; i < copiedData.Count; i++)
+            {
+                var e = copiedData[i];
+
+                if (ResolvedData is IRedBufferPointer db)
+                {
+                    if (db.GetValue().Data is RedPackage pkg)
+                    {
+                        if (index == -1 || index > pkg.Chunks.Count)
+                        {
+                            index = pkg.Chunks.Count;
+                        }
+
+                        pkg.Chunks.Insert(index, (RedBaseClass)e);
+                    }
+                    else if (db.GetValue().Data is CR2WList list)
+                    {
+                        if (index == -1 || index > list.Files.Count)
+                        {
+                            index = list.Files.Count;
+                        }
+
+                        list.Files.Insert(index, new CR2WFile() { RootChunk = (RedBaseClass)e });
+                    }
+                }
+
+                if (PropertyType.IsAssignableTo(typeof(IRedArray)))
+                {
+                    // index boundary checking will happen in insertChild
+
+                    if (InsertChild(index, e))
+                    {
+                        //RDTDataViewModel.CopiedChunk = null;
+                    }
+                }
+
+                index++;
+            }
+
+            // Notify for graph sync when items are pasted
+            NotifyPropertyUpdateForGraphSync();
+        }
+        catch (Exception ex) { _loggerService.Error(ex); }
+    }
+
+    private bool CanGenerateCRUID() => PropertyType == typeof(CRUID);
+
+    [RelayCommand(CanExecute = nameof(CanGenerateCRUID))]
+    private void GenerateCRUID()
+    {
+        if (!CanGenerateCRUID())
+        {
+            return;
+        }
+
+        Data = _cruidService.GenerateNewCRUID();
+    }
+
+    #endregion
 
     #region methods
 
@@ -1429,14 +2833,14 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
                     }
                 }
 
-                if (Data is worldCompiledNodeInstanceSetupInfo sst && Tab is { } dvm &&
-                    dvm.Chunks[0].Data is worldStreamingSector wss &&
-                    (int)(ulong)sst.NodeIdx < wss.Nodes.Count)
+                if (Data is ICompiledNodeInstanceSetupInfo cnisi && Tab is { } dvm &&
+                     dvm.Chunks[0].Data is worldStreamingSector wss &&
+                     (int)(ulong)cnisi.NodeIdx < wss.Nodes.Count)
                 {
                     try
                     {
                         var nodeChunk = _chunkViewmodelFactory.ChunkViewModel(
-                            wss.Nodes[(int)(ulong)sst.NodeIdx].NotNull(), "Node",
+                            wss.Nodes[(int)(ulong)cnisi.NodeIdx].NotNull(), "Node",
                             _appViewModel,
                             this, isreadonly);
                         nodeChunk.CalculateProperties();
@@ -1444,6 +2848,7 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
                     }
                     catch (Exception ex) { _loggerService?.Error(ex); }
                 }
+
 
                 break;
             }
@@ -1650,12 +3055,6 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
     }
 
     // TODO: This is obsolete with NodeIdxInParent - isn't it?
-
-    /// <summary>
-    /// Will return a ChunkViewModel if the node is an array and the index is valid
-    /// </summary>
-    /// <param name="index">numeric index of target node</param>
-    /// <returns>ChunkViewModel or null</returns>
     public int GetIndexOf(ChunkViewModel child)
     {
         if (child.NodeIdxInParent > -1)
@@ -1676,6 +3075,197 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         return -1;
     }
 
+    public void MoveChild(int index, ChunkViewModel item)
+    {
+        if (item.Parent == null || Tab == null)
+        {
+            return;
+        }
+
+        var oldParent = item.Parent;
+
+        IList? sourceList = null;
+        IList? destList = null;
+        if (oldParent.ResolvedData is IList il)
+        {
+            sourceList = il;
+        }
+        else if (oldParent.ResolvedData is IRedBufferPointer db)
+        {
+            if (db.GetValue().Data is RedPackage pkg)
+            {
+                sourceList = (IList)pkg.Chunks;
+            }
+            else if (db.GetValue().Data is CR2WList cl)
+            {
+                sourceList = cl.Files;
+            }
+        }
+
+        if (ResolvedData is IList il2)
+        {
+            destList = il2;
+        }
+        else if (ResolvedData is IRedBufferPointer db)
+        {
+            if (db.GetValue().Data is RedPackage pkg)
+            {
+                destList = (IList)pkg.Chunks;
+            }
+            else if (db.GetValue().Data is CR2WList cl)
+            {
+                destList = cl.Files;
+            }
+        }
+
+        if (sourceList is not null && destList is not null)
+        {
+            int oldIndex = -1, i = 0;
+            foreach (var thing in sourceList)
+            {
+                if (thing.GetHashCode() == item.Data.GetHashCode())
+                {
+                    oldIndex = i;
+                    break;
+                }
+
+                i++;
+            }
+
+            if (oldIndex > -1)
+            {
+                sourceList.RemoveAt(oldIndex);
+                if (oldIndex < index && sourceList.GetHashCode() == destList.GetHashCode())
+                {
+                    index--;
+                }
+
+                InsertChild(index, item.Data);
+                Tab?.Parent.SetIsDirty(true);
+                //RecalculateProperties();
+                if (sourceList.GetHashCode() != destList.GetHashCode())
+                {
+                    oldParent.RecalculateProperties();
+                    if (oldParent.Tab is not null && Tab is not null)
+                    {
+                        if (oldParent.Tab.Parent.GetHashCode() != Tab.Parent.GetHashCode())
+                        {
+                            oldParent.Tab.Parent.SetIsDirty(true);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private bool InsertArrayItem(IRedArray ira, int index, IRedType item)
+    {
+        var iraType = ira.GetType();
+        if (iraType.IsGenericType)
+        {
+            var arrayType = iraType.GetGenericTypeDefinition();
+            if (arrayType == typeof(CArray<>) || arrayType == typeof(CLegacySingleChannelCurve<>) ||
+                (arrayType == typeof(CStatic<>) && ira.Count < ira.MaxSize))
+            {
+                if (index == -1 || index > ira.Count)
+                {
+                    index = ira.Count;
+                }
+
+                ira.Insert(index, item);
+
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        else if (Data is IRedBufferPointer db)
+        {
+            if (index == -1 || index > ira.Count)
+            {
+                index = ira.Count;
+            }
+
+            ira.Insert(index, item);
+
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    private TypeCompability CheckTypeCompatibility(Type? destType, Type? srcType)
+    {
+        if (destType is null || srcType is null)
+        {
+            return TypeCompability.None;
+        }
+
+        if (destType.IsAssignableFrom(srcType))
+        {
+            return TypeCompability.Assignable;
+        }
+
+        if (destType.IsAssignableTo(typeof(IRedBaseHandle)) &&
+            destType.GetGenericArguments()[0].IsAssignableFrom(srcType))
+        {
+            return TypeCompability.ClassToHandle;
+        }
+
+        if (srcType.IsAssignableTo(typeof(IRedBaseHandle)) &&
+            srcType.GetGenericArguments()[0].IsAssignableFrom(destType))
+        {
+            return TypeCompability.HandleToClass;
+        }
+
+        return TypeCompability.None;
+    }
+
+    private bool CreateArray()
+    {
+        ArgumentNullException.ThrowIfNull(Parent);
+
+        if (ResolvedData is not IRedArray && !PropertyType.IsAssignableTo(typeof(IRedArray)) &&
+            !PropertyType.IsAssignableTo(typeof(IRedLegacySingleChannelCurve)))
+        {
+            return false;
+        }
+
+        if (Data is not RedDummy)
+        {
+            return true;
+        }
+
+        if (_flags == null || _flags.Equals(Flags.Empty))
+        {
+            if (System.Activator.CreateInstance(PropertyType) is IRedType o)
+            {
+                Data = o;
+                return true;
+            }
+        }
+        else
+        {
+            var flags = Flags.NotNull();
+            if (System.Activator.CreateInstance(PropertyType, flags.MoveNext() ? flags.Current : 0) is IRedType o)
+            {
+                Data = o;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Will return a ChunkViewModel if the node is an array and the index is valid
+    /// </summary>
+    /// <param name="index">numeric index of target node</param>
+    /// <returns>ChunkViewModel or null</returns>
     public ChunkViewModel? GetChildNode(int index)
     {
         if (!IsArray)
@@ -1700,6 +3290,199 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
 
         return children[index];
     }
+
+    public bool InsertChild(int index, IRedType item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var isEmpty = Properties.Count == 0;
+        try
+        {
+            if (ResolvedData is IRedArray ira)
+            {
+                index = Math.Min(index, ira.Count);
+                var comp = CheckTypeCompatibility(ira.InnerType, item.GetType());
+                switch (comp)
+                {
+                    case TypeCompability.None:
+                        return false;
+                    case TypeCompability.Assignable:
+                        InsertArrayItem(ira, index, item);
+                        break;
+                    case TypeCompability.HandleToClass:
+                    {
+                        InsertArrayItem(ira, index, ((IRedBaseHandle)item).GetValue().NotNull());
+                        break;
+                    }
+                    case TypeCompability.ClassToHandle:
+                    {
+                        var handle = (IRedBaseHandle)System.Activator.CreateInstance(ira.InnerType)!;
+                        handle.SetValue((RedBaseClass?)item);
+                        InsertArrayItem(ira, index, handle);
+                        break;
+                    }
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+            }
+            else if (Data is IRedArray ira2) // Not sure why, but seems to be important^^
+            {
+                index = Math.Min(index, ira2.Count - 1);
+                var comp = CheckTypeCompatibility(ira2.InnerType, item.GetType());
+                switch (comp)
+                {
+                    case TypeCompability.None:
+                        return false;
+                    case TypeCompability.Assignable:
+                        InsertArrayItem(ira2, index, item);
+                        break;
+                    case TypeCompability.HandleToClass:
+                    {
+                        InsertArrayItem(ira2, index, ((IRedBaseHandle)item).GetValue().NotNull());
+                        break;
+                    }
+                    case TypeCompability.ClassToHandle:
+                    {
+                        var handle = (IRedBaseHandle)System.Activator.CreateInstance(ira2.InnerType)!;
+                        handle.SetValue((RedBaseClass?)item);
+                        InsertArrayItem(ira2, index, handle);
+                        break;
+                    }
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+            }
+            else if (ResolvedData is IRedLegacySingleChannelCurve curve &&
+                     curve.ElementType.IsAssignableTo(item.GetType()))
+            {
+                curve.Add(0F, item);
+            }
+            else if (item is RedBaseClass rbc)
+            {
+                if (ResolvedData is IRedBufferPointer db)
+                {
+                    if (db.GetValue().Data is RedPackage pkg)
+                    {
+                        if (index == -1 || index > pkg.Chunks.Count)
+                        {
+                            index = pkg.Chunks.Count;
+                        }
+
+                        pkg.Chunks.Insert(index, rbc);
+                    }
+                    else if (db.GetValue().Data is CR2WList list)
+                    {
+                        if (index == -1 || index > list.Files.Count)
+                        {
+                            index = list.Files.Count;
+                        }
+
+                        list.Files.Insert(index, new CR2WFile() { RootChunk = rbc });
+                    }
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                return false;
+            }
+
+            RecalculateProperties(item);
+
+            // re-number children
+            ReindexChildren();
+            Tab?.Parent.SetIsDirty(true);
+
+            // Notify for graph sync when child is inserted
+            NotifyPropertyUpdateForGraphSync();
+
+            if (isEmpty)
+            {
+                IsExpanded = true;
+            }
+
+            if (Properties.Count > index && Tab is not null &&
+                Properties.LastOrDefault(x => x.NodeIdxInParent == index) is { } chunkModel)
+            {
+                Tab.AddToSelection(chunkModel);
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Error(ex);
+        }
+
+        return false;
+    }
+
+    private void SetDataIndexProperty(int newIndex)
+    {
+        if (ResolvedData is RedDummy || !IsInArray)
+        {
+            return;
+        }
+
+        switch (ResolvedData)
+        {
+            case worldCompiledEffectPlacementInfo info:
+                info.PlacementTagIndex = (CUInt8)newIndex;
+                break;
+            case CMeshMaterialEntry materialDefinition:
+                materialDefinition.Index = (CUInt16)newIndex;
+                break;
+            default:
+                return;
+        }
+
+        OnPropertyChanged(nameof(Data));
+
+        RecalculateProperties();
+        CalculateValue();
+        CalculateDescriptor();
+    }
+
+    /*
+     * QOL: Increment index property in new child
+     */
+    private void AdjustPropertiesAfterPasteAsNewItem()
+    {
+        if (Parent is null || !IsInArray || ResolvedData is RedDummy || IsShiftKeyPressed)
+        {
+            return;
+        }
+
+        switch (Parent.ResolvedData)
+        {
+            // For placement tags: set PlacementTagIndex to previous sibling's plus one
+            case CArray<worldCompiledEffectPlacementInfo> infoArray when
+                ResolvedData is worldCompiledEffectPlacementInfo info:
+
+                var effectsIndex = infoArray
+                    .OrderBy(mat => Int32.Parse(mat.PlacementTagIndex.ToString()))
+                    .Select(mat => mat.PlacementTagIndex)
+                    .Last();
+                SetDataIndexProperty(effectsIndex + 1);
+                break;
+
+            // For material definitions: Find highest index of local/external material and increment by one
+            case CArray<CMeshMaterialEntry> materialDefinitionArray when
+                ResolvedData is CMeshMaterialEntry materialDefinition:
+            {
+                var materialIndex =
+                    CvmMaterialTools.FindHighestMaterialIndex(materialDefinitionArray,
+                        materialDefinition.IsLocalInstance);
+                SetDataIndexProperty(materialIndex + 1);
+                break;
+            }
+            default:
+                return;
+        }
+    }
+
 
     public void RecalculateProperties(IRedType selectChild)
     {
@@ -1795,6 +3578,1314 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
 
     public bool HasChildren() => PropertyCount > 0;
 
+    public void HandlePointer(DialogViewModel? sender)
+    {
+        _appViewModel.CloseDialogCommand.Execute(null);
+        if (sender is TypeSelectorDialogViewModel { SelectedEntry: TypeEntry selectedEntry } tsdvm &&
+            selectedEntry.UserData is Type selectedType)
+        {
+            HandlePointer(selectedType, selectedEntry.Name, tsdvm.RedTypeTemplateDropdownViewModel.SelectedRedTypeTemplate);
+        }
+        else
+        {
+            _loggerService.Error("Could not create handle");
+        }
+    }
+
+    private void HandlePointer(Type type, string customName = "", RedTypeTemplateSelectionOption? templateDesc = null)
+    {
+        var instance = templateDesc == null ? RedTypeManager.CreateAndInitRedType(type) : _redTypeTemplateService.CreateTypeInstanceFromSelectionOption(templateDesc, type);
+
+        if (instance is DynamicBaseClass dbc)
+        {
+            if (string.IsNullOrEmpty(customName))
+            {
+                throw new ArgumentNullException(nameof(customName), "The name of DynamicClass needs to be set");
+            }
+
+            dbc.ClassName = customName;
+        }
+
+        var data = RedTypeManager.CreateAndInitRedType(PropertyType);
+        if (data is not IRedBaseHandle handle || instance is not RedBaseClass rbcInstance)
+        {
+            return;
+        }
+
+        if (Data is IRedArray arr)
+        {
+            ConfigureNewItem(instance, arr);
+        }
+
+        handle.SetValue(rbcInstance);
+        Data = data;
+
+        if (Parent?.ResolvedData is RedBaseClass rbc)
+        {
+            rbc.SetProperty(PropertyName, Data);
+        }
+
+        PropertyCount = -1;
+        // might not be needed
+        CalculateDescriptor();
+        _propertiesLoaded = false;
+        CalculateProperties();
+        OnPropertyChanged(nameof(Data));
+        Tab?.Parent.SetIsDirty(true);
+
+        // Notify for graph sync when handle is set
+        NotifyPropertyUpdateForGraphSync();
+    }
+
+    public void HandleCKeyValuePair(DialogViewModel? sender)
+    {
+        _appViewModel.CloseDialogCommand.Execute(null);
+        if (sender is not TypeSelectorDialogViewModel { SelectedEntry.UserData: Type selectedType } tsdvm)
+        {
+            return;
+        }
+
+        var inner =  _redTypeTemplateService.CreateTypeInstanceFromSelectionOption(
+            tsdvm.RedTypeTemplateDropdownViewModel.SelectedRedTypeTemplate, selectedType);
+
+        if (Data is IRedArray arr)
+        {
+            ConfigureNewItem(inner, arr);
+        }
+
+        var instance = new CKeyValuePair(CName.Empty, inner);
+        InsertChild(-1, instance);
+    }
+
+    public void HandleChunk(DialogViewModel? sender)
+    {
+        _appViewModel.CloseDialogCommand.Execute(null);
+        if (sender is not TypeSelectorDialogViewModel { SelectedEntry.UserData: Type selectedType } tsdvm)
+        {
+            return;
+        }
+
+        var instance = _redTypeTemplateService.CreateTypeInstanceFromSelectionOption(
+            tsdvm.RedTypeTemplateDropdownViewModel.SelectedRedTypeTemplate, selectedType);
+
+        if (Data is IRedArray arr)
+        {
+            ConfigureNewItem(instance, arr);
+        }
+
+        if (!InsertChild(-1, instance))
+        {
+            _loggerService.Error("Unable to insert child");
+        }
+    }
+
+    public void HandleChunkPointer(DialogViewModel? sender)
+    {
+        _appViewModel.CloseDialogCommand.Execute(null);
+        if (sender is not TypeSelectorDialogViewModel { SelectedEntry.UserData: Type selectedType } tsdvm ||
+            Data is not IRedArray arr)
+        {
+            return;
+        }
+
+        var newItem = RedTypeManager.CreateAndInitRedType(arr.InnerType);
+        if (newItem is not IRedBaseHandle handle)
+        {
+            return;
+        }
+
+        var instance = _redTypeTemplateService.CreateTypeInstanceFromSelectionOption(
+            tsdvm.RedTypeTemplateDropdownViewModel.SelectedRedTypeTemplate, selectedType);
+
+        if (instance is not RedBaseClass rbcInstance)
+        {
+            return;
+        }
+
+        ConfigureNewItem(rbcInstance, arr);
+
+        handle.SetValue(rbcInstance);
+        if (!InsertChild(-1, newItem))
+        {
+            _loggerService.Error("Unable to insert child");
+        }
+    }
+
+    private void ConfigureNewItem(IRedType newItem, IRedArray arr)
+    {
+        switch (newItem)
+        {
+            // Special handling for scnCinematicAnimSetSRRefId arrays - auto-assign next available index
+            case scnCinematicAnimSetSRRefId cinematicAnimSetSrRefId:
+                cinematicAnimSetSrRefId.Id = (uint)arr.Count;
+                break;
+            // Special handling for scnPerformerSymbol arrays - just calculate correct performer ID
+            case scnPerformerSymbol performerSymbol:
+                performerSymbol.PerformerId.Id = 1 + ((uint)arr.Count * 256);
+                break;
+            // Special handling for screenplay options - itemId: 2, 258, 514, 770, etc.
+            case scnscreenplayChoiceOption scnscreenplayChoiceOption:
+                scnscreenplayChoiceOption.ItemId.Id = 2 + ((uint)arr.Count * 256);
+                break;
+            // Special handling for screenplay lines - itemId: 0, 257, 513, 769, etc.
+            case scnscreenplayDialogLine scnscreenplayDialogLine:
+                // Calculate itemId: 0 + lineIndex * 256
+                scnscreenplayDialogLine.ItemId.Id = (uint)arr.Count * 256;
+                break;
+            // Special handling for scnPropDef arrays - calculate correct prop ID
+            case scnPropDef propDef:
+                propDef.PropId.Id = (uint)arr.Count;
+                break;
+            // Special handling for scnPlayerActorDef arrays - calculate ID continuing after actors
+            case scnPlayerActorDef playerActorDef when GetRootModel().ResolvedData is scnSceneResource scene:
+                // Calculate the next actor ID continuing after regular actors
+                playerActorDef.ActorId.Id = (uint)(scene.Actors.Count + arr.Count);
+                break;
+            case scnActorDef playerActorDefReg:
+                // Calculate the next actor ID based on current array count
+                playerActorDefReg.ActorId.Id = (uint)arr.Count;
+                break;
+        }
+    }
+
+    public void ClearChildren()
+    {
+        if (ResolvedData is IRedArray ary)
+        {
+            ary.Clear();
+        }
+        else if (ResolvedData is IRedLegacySingleChannelCurve curve)
+        {
+            curve.Clear();
+        }
+        else if (ResolvedData is IRedBufferPointer db && db.GetValue().Data is RedPackage pkg)
+        {
+            pkg.Chunks.Clear();
+        }
+        else if (ResolvedData is IRedBufferPointer db2 && db2.GetValue().Data is CR2WList list)
+        {
+            list.Files.Clear();
+        }
+        else
+        {
+            return;
+        }
+
+        IsDeleteReady = false;
+        Tab?.Parent.SetIsDirty(true);
+        RecalculateProperties();
+
+        // Notify for graph sync when array is cleared
+        NotifyPropertyUpdateForGraphSync();
+
+        DeleteAllCommand.NotifyCanExecuteChanged();
+    }
+
+    private async Task<bool> ImportWorldNodeDataAsync(bool updatecoords)
+    {
+        var files = Interactions.ShowOpenFileDialog(("Import world node data", "JSON files (*.json)|*.json|All files (*.*)|*.*", false, null));
+        if (files.Length > 0 && !string.IsNullOrEmpty(files[0]))
+        {
+            try
+            {
+                return await AddFromJsonAsync(files[0], updatecoords);
+            }
+            catch (Exception ex)
+            {
+                _loggerService.Error(ex);
+            }
+        }
+
+        return false;
+    }
+
+    public async Task<bool> AddFromJsonAsync(string filePath, bool updatecoords)
+    {
+        ArgumentNullException.ThrowIfNull(Data);
+
+        var tr = RedJsonSerializer.Serialize(Data);
+        var current = RedJsonSerializer.Deserialize<worldCompiledNodeInstanceSetupInfo>(tr);
+        //deepcopy of Data but not really
+
+        var text = File.ReadAllText(filePath);
+        if (string.IsNullOrEmpty(text) || current is null)
+        {
+            _loggerService.Error("Could not read file");
+            return false;
+        }
+
+        if (RedJsonSerializer.TryDeserialize<JsonAMM>(text, out var json0) &&
+            json0 is not null && json0.props is not null && json0.props.Count > 0)
+        {
+            AddFromAMM(json0.props, tr, updatecoords);
+        }
+        else if (RedJsonSerializer.TryDeserialize<JsonAMM2>(text, out var json1) &&
+                 json1 is not null && json1.childs is not null && json1.childs.Count > 0)
+        {
+            AddFromAMM2(json1, tr, updatecoords);
+        }
+        else if (RedJsonSerializer.TryDeserialize<List<List<object>>>(text, out var json2) &&
+                 json2 is not null)
+        {
+            AddFromUnreal(json2, tr, updatecoords);
+        }
+        else if (RedJsonSerializer.TryDeserialize<List<JsonObjectSpawner>>(text, out var json3) &&
+                 json3 is not null && json3.First() is not null && json3.First().pos is not null)
+        {
+            AddFromObjectSpawner(json3, tr, updatecoords);
+        }
+        else if (RedJsonSerializer.TryDeserialize<List<worldNodeData>>(text, out var json4) &&
+                 json4 is not null)
+        {
+            if (Parent?.Data is DataBuffer db && db.Buffer.Data is IRedArray ira && json4.Count == ira.Count)
+            {
+                AddFromBlender(json4, tr);
+            }
+            else
+            {
+                _loggerService.Warning("nodeData and your JSON must contain the same number of elements");
+                return false;
+            }
+        }
+        else if (RedJsonSerializer.TryDeserialize<List<worldCompiledNodeInstanceSetupInfo>>(text, out var json5) &&
+                 json5 is not null)
+        {
+            if (Parent?.Data is DataBuffer db && db.Buffer.Data is IRedArray ira && json5.Count == ira.Count)
+            {
+                AddFromBlender(json5, tr);
+            }
+            else
+            {
+                _loggerService.Warning("nodeData and your JSON must contain the same number of elements");
+                return false;
+            }
+        }
+        else
+        {
+            _loggerService.Warning("Could not recognize the format of your JSON");
+            return false;
+        }
+
+        if (Parent?.Data is DataBuffer dbf && dbf.Buffer.Data is IRedType irtt)
+        {
+            Tab?.Parent.SetIsDirty(true);
+            RecalculateProperties(irtt);
+        }
+
+        ArgumentNullException.ThrowIfNull(Tab);
+        _appViewModel.SaveFileCommand.SafeExecute();
+
+        await RefreshAsync();
+
+        _loggerService.Success($"Successfully imported from JSON");
+        return true;
+    }
+
+    public void WriteObjectToJSON(object irt)
+    {
+        try
+        {
+            var savePath = Interactions.ShowSaveFileDialog(("Export JSON", "JSON files (*.json)|*.json|All files (*.*)|*.*", Type + ".json", null));
+            if (!string.IsNullOrEmpty(savePath))
+            {
+                var json = RedJsonSerializer.Serialize(irt);
+                if (!string.IsNullOrEmpty(json))
+                {
+                    File.WriteAllText(savePath, json);
+                    _loggerService.Success($"{irt.GetType().Name} written to: {savePath}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _loggerService.Error(ex);
+        }
+    }
+
+    private void DeleteFullSelection(List<int> indices, IRedArray a)
+    {
+        var sortedList = indices.OrderByDescending(x => x).ToList();
+
+        if (sortedList is [-1])
+        {
+            a.Clear();
+            return;
+        }
+
+        // do not delete outside of the bounds of the array
+        foreach (var i in sortedList.Where(i => a.Count >= i))
+        {
+            try
+            {
+                a.RemoveAt(i);
+            }
+            catch (Exception ex)
+            {
+                _loggerService.Error(ex);
+            }
+        }
+
+        Tab?.Parent.SetIsDirty(true);
+        RecalculateProperties();
+
+        // Notify for graph sync when selection is deleted
+        NotifyPropertyUpdateForGraphSync();
+    }
+
+    private void DeleteFullSelection(List<IRedType> l, IRedArray a)
+    {
+        foreach (var i in l)
+        {
+            try
+            {
+                a.Remove(i);
+            }
+            catch (Exception ex)
+            {
+                _loggerService.Error(ex);
+            }
+        }
+
+        Tab?.Parent.SetIsDirty(true);
+        RecalculateProperties();
+
+        // Notify for graph sync when selection is deleted
+        NotifyPropertyUpdateForGraphSync();
+    }
+
+    private void AddToCopiedChunks(IRedType elem)
+    {
+        try
+        {
+            if (elem.GetType().IsValueType)
+            {
+                RedDocumentTabViewModel.AddToCopiedChunks(elem);
+            }
+            else if (elem is IRedCloneable irc)
+            {
+                RedDocumentTabViewModel.AddToCopiedChunks((IRedType)irc.DeepCopy());
+            }
+            else if (elem is worldCompiledNodeInstanceSetupInfo)
+            {
+                /*dynamic t = elem.GetType().GetProperty("Value").GetValue(elem, null);
+                var v = System.Activator.CreateInstance(t);*/
+                var tr = RedJsonSerializer.Serialize(elem);
+                var copied = RedJsonSerializer.Deserialize<worldCompiledNodeInstanceSetupInfo>(tr);
+                if (copied is not null)
+                {
+                    RedDocumentTabViewModel.AddToCopiedChunks(copied);
+                }
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        catch (Exception ex) { _loggerService.Error(ex); }
+    }
 
     #endregion
+
+
+    #region utils
+
+    private static Vec4 GetCenter(List<Vec4> poslist)
+    {
+        //minX + (maxX - minX)/2 == (maxX + minX)/2;
+        var (minX, maxX) = (poslist.Select(_ => _.X).Min(), poslist.Select(_ => _.X).Max());
+        var cX = (maxX + minX) / 2;
+
+        var (minY, maxY) = (poslist.Select(_ => _.Y).Min(), poslist.Select(_ => _.Y).Max());
+        var cY = (maxY + minY) / 2;
+
+        var (minZ, maxZ) = (poslist.Select(_ => _.Z).Min(), poslist.Select(_ => _.Z).Max());
+        var cZ = (maxZ + minZ) / 2;
+
+        var (minW, maxW) = (poslist.Select(_ => _.W).Min(), poslist.Select(_ => _.W).Max());
+        var cW = (maxW + minW) / 2;
+
+        return new Vec4(cX, cY, cZ, cW);
+    }
+
+    private static Vec4 GetCenter(List<List<object>> json)
+    {
+        var poslist =
+            json.Select(j =>
+                new Vec3()
+                {
+                    X = float.Parse(
+                        ((JsonElement)j[5])[0].GetRawText()
+                    ),
+                    Y = float.Parse(
+                        ((JsonElement)j[5])[1].GetRawText()
+                    ),
+                    Z = float.Parse(
+                        ((JsonElement)j[5])[2].GetRawText()
+                    )
+                }
+            ).ToList();
+
+        //minX + (maxX - minX)/2 == (maxX + minX)/2;
+        var (minX, maxX) = (poslist.Select(_ => _.X).Min(), poslist.Select(_ => _.X).Max());
+        var cX = (maxX + minX) / 2;
+
+        var (minY, maxY) = (poslist.Select(_ => _.Y).Min(), poslist.Select(_ => _.Y).Max());
+        var cY = (maxY + minY) / 2;
+
+        var (minZ, maxZ) = (poslist.Select(_ => _.Z).Min(), poslist.Select(_ => _.Z).Max());
+        var cZ = (maxZ + minZ) / 2;
+
+        return new Vec4(cX, cY, cZ, 1);
+    }
+
+    //private static Vec4 GetPos(Prop line)
+    //{
+    //    var posandrot = RedJsonSerializer.Deserialize<Vec7S>(PutQuotes(line.pos));
+    //    return new Vec4()
+    //    {
+    //        X = float.Parse(posandrot.x),
+    //        Y = float.Parse(posandrot.y),
+    //        Z = float.Parse(posandrot.z),
+    //        W = float.Parse(posandrot.w)
+    //    };
+    //}
+
+    private static List<Vec4> GetPos(List<Prop> props)
+    {
+        var poslist = new List<Vec4>();
+        foreach (var line in props)
+        {
+            var posandrot = RedJsonSerializer.Deserialize<Vec7S>(PutQuotes(line.pos)).NotNull();
+
+            ArgumentNullException.ThrowIfNull(posandrot.x);
+            ArgumentNullException.ThrowIfNull(posandrot.y);
+            ArgumentNullException.ThrowIfNull(posandrot.z);
+            ArgumentNullException.ThrowIfNull(posandrot.w);
+
+            var v = new Vec4()
+            {
+                X = float.Parse(posandrot.x),
+                Y = float.Parse(posandrot.y),
+                Z = float.Parse(posandrot.z),
+                W = float.Parse(posandrot.w)
+            };
+            poslist.Add(v);
+        }
+
+        return poslist;
+    }
+
+    private (Vec4, Quat) GetPosRot(Prop line)
+    {
+        var posAndRot = RedJsonSerializer.Deserialize<Vec7S>(PutQuotes(line.pos)).NotNull();
+
+        ArgumentNullException.ThrowIfNull(posAndRot);
+        ArgumentNullException.ThrowIfNull(posAndRot.x);
+        ArgumentNullException.ThrowIfNull(posAndRot.y);
+        ArgumentNullException.ThrowIfNull(posAndRot.z);
+        ArgumentNullException.ThrowIfNull(posAndRot.w);
+        ArgumentNullException.ThrowIfNull(posAndRot.yaw);
+        ArgumentNullException.ThrowIfNull(posAndRot.pitch);
+        ArgumentNullException.ThrowIfNull(posAndRot.roll);
+
+        // it really can't be null anymore
+        var v = new Vec4
+        {
+            X = float.Parse(posAndRot.x),
+            Y = float.Parse(posAndRot.y),
+            Z = float.Parse(posAndRot.z),
+            W = float.Parse(posAndRot.w)
+        };
+
+        var euler = new Vec3
+        {
+            X = (float)(Math.PI / 180) * float.Parse(posAndRot.yaw),
+            Y = (float)(Math.PI / 180) * float.Parse(posAndRot.pitch),
+            Z = (float)(Math.PI / 180) * float.Parse(posAndRot.roll)
+        };
+
+        var q = line.isunreal ? FixRotation2(euler) : FixRotation(euler);
+
+        return (v, q);
+    }
+
+    //private (List<Vec4>, List<Quat>) GetPosRot(List<Prop> props)
+    //{
+    //    var poslist = new List<Vec4>();
+    //    var rotlist = new List<Quat>();
+
+    //    foreach (var line in props)
+    //    {
+    //        var posandrot = RedJsonSerializer.Deserialize<Vec7S>(PutQuotes(line.pos));
+    //        var v = new Vec4()
+    //        {
+    //            X = float.Parse(posandrot.x),
+    //            Y = float.Parse(posandrot.y),
+    //            Z = float.Parse(posandrot.z),
+    //            W = float.Parse(posandrot.w)
+    //        };
+    //        poslist.Add(v);
+
+    //        var euler = new Vec3()
+    //        {
+    //            X = (float)(Math.PI / 180) * float.Parse(posandrot.yaw),
+    //            Y = (float)(Math.PI / 180) * float.Parse(posandrot.pitch),
+    //            Z = (float)(Math.PI / 180) * float.Parse(posandrot.roll)
+    //        };
+    //        var q = FixRotation(euler);
+
+    //        rotlist.Add(q);
+    //    }
+    //    return (poslist, rotlist);
+    //}
+
+    //private (List<Vec4>, List<Quat>, List<string>) GetPosRotApp(List<Prop> props)
+    //{
+    //    var poslist = new List<Vec4>();
+    //    var rotlist = new List<Quat>();
+    //    var applist = new List<string>();
+
+    //    foreach (var line in props)
+    //    {
+    //        var posandrot = RedJsonSerializer.Deserialize<Vec7S>(PutQuotes(line.pos));
+    //        var v = new Vec4()
+    //        {
+    //            X = float.Parse(posandrot.x),
+    //            Y = float.Parse(posandrot.y),
+    //            Z = float.Parse(posandrot.z),
+    //            W = float.Parse(posandrot.w)
+    //        };
+    //        poslist.Add(v);
+
+    //        var euler = new Vec3()
+    //        {
+    //            X = (float)(Math.PI / 180) * float.Parse(posandrot.yaw),
+    //            Y = (float)(Math.PI / 180) * float.Parse(posandrot.pitch),
+    //            Z = (float)(Math.PI / 180) * float.Parse(posandrot.roll)
+    //        };
+
+    //        var q = FixRotation(euler);
+
+    //        // (q.Y, q.Z) = (-q.Z, -q.Y);
+    //        rotlist.Add(q);
+
+    //        applist.Add(line.app);
+    //    }
+    //    return (poslist, rotlist, applist);
+    //}
+
+    private (List<Vec4>, List<Quat>, List<string>) GetPosRotApp(List<Child> props)
+    {
+        var poslist = new List<Vec4>();
+        var rotlist = new List<Quat>();
+        var applist = new List<string>();
+
+        foreach (var line in props)
+        {
+            var pos = line.pos;
+            var rot = line.rot;
+            var v = new Vec4() { X = pos.x, Y = pos.y, Z = pos.z, W = pos.w };
+            poslist.Add(v);
+
+            var euler = new Vec3()
+            {
+                X = (float)(Math.PI / 180) * rot.yaw,
+                Y = (float)(Math.PI / 180) * rot.pitch,
+                Z = (float)(Math.PI / 180) * rot.roll
+            };
+
+            var q = FixRotation(euler);
+
+            rotlist.Add(q);
+
+            if (line.app != null)
+            {
+                var app = line.app == "" ? "default" : line.app;
+                applist.Add(app);
+            }
+            else
+            {
+                applist.Add("default");
+            }
+        }
+
+        return (poslist, rotlist, applist);
+    }
+
+    private static string PutQuotes(string w)
+    {
+        w = w.Replace("{", "{\"");
+        w = w.Replace("}", "\"}");
+        w = w.Replace(", ", "\",\"");
+        w = w.Replace(" = ", "\":\"");
+        return w;
+    }
+
+    public async Task RefreshAsync()
+    {
+        var document = _appViewModel.ActiveDocument;
+
+        if (document is RedDocumentViewModel vm && Tab is not null)
+        {
+            Tab.Parent.TabItemViewModels.Clear();
+            await Task.Delay(1);
+
+            vm.PopulateItems();
+        }
+    }
+
+
+    public static Quat FixRotation(Vec3 euler) =>
+        Quat.CreateFromRotationMatrix(
+            Mat4.Identity
+            * Mat4.CreateFromAxisAngle(Vec3.UnitY, euler.Z)
+            * Mat4.CreateFromAxisAngle(Vec3.UnitX, euler.Y)
+            * Mat4.CreateFromAxisAngle(Vec3.UnitZ, euler.X)
+        );
+
+    public static Quat FixRotation2(Vec3 euler) =>
+        Quat.CreateFromRotationMatrix(
+            Mat4.Identity
+            * Mat4.CreateFromAxisAngle(Vec3.UnitZ, (float)Math.PI)
+            * Mat4.CreateFromAxisAngle(-Vec3.UnitX, euler.Y)
+            * Mat4.CreateFromAxisAngle(Vec3.UnitY, euler.Z)
+            * Mat4.CreateFromAxisAngle(-Vec3.UnitZ, euler.X)
+        );
+
+
+    private static Vec4 UpdateCoords(Vec4 pos, Vec4 center)
+    {
+        pos.X -= center.X;
+        pos.Y -= center.Y;
+        pos.Z -= center.Z;
+        //pos.W -= center.W;
+
+        return pos;
+    }
+
+    private static List<Vec4> UpdateCoords(List<Vec4> poslist, Vec4 center)
+    {
+        for (var i = 0; i < poslist.Count; i++)
+        {
+            var pos = poslist[i];
+            pos.X -= center.X;
+            pos.Y -= center.Y;
+            pos.Z -= center.Z;
+            //pos.W -= center.W;
+            poslist[i] = pos;
+        }
+
+        return poslist;
+    }
+
+    //private void AddToData(string tr, Prop line, string ff = "", bool updatecoords = true)
+    //{
+    //    if (Parent.Parent is not null &&
+    //        Parent.Parent.Data is not null &&
+    //        Parent.Parent.Data is worldStreamingSector)
+    //    {
+    //        //loads the mesh when found and scaled
+    //        if (GetScale(line) == Vec3.One)
+    //        {
+    //            AddEntity(tr, line, updatecoords);
+    //        }
+    //        else if (ff != "")
+    //        {
+    //            AddMesh(tr, line, updatecoords);
+    //        }
+    //    }
+    //}
+
+    private void AddEntity(string tr, Prop line, bool updatecoords = true, bool visible = true)
+    {
+        if (line.template_path is not null && Parent?.Parent?.Data is worldStreamingSector wss)
+        {
+            //var wss = (worldStreamingSector)Parent.Parent.Data;
+
+            worldNodeData? oldCurrent = null;
+            worldCompiledNodeInstanceSetupInfo? currentCurrent = null;
+
+            if (!RedJsonSerializer.TryDeserialize(tr, out oldCurrent) && !RedJsonSerializer.TryDeserialize(tr, out currentCurrent))
+            {
+                _loggerService.Error("Could not deserialize worldNodeData or worldCompiledNodeInstanceSetupInfo");
+                return;
+            }
+
+            var wen = new worldEntityNode();
+            var wenh = new CHandle<worldNode>(wen);
+            var index = wss.Nodes.Count;
+
+            //gotta figure out colliders
+            wen.IsVisibleInGame = visible;
+            wen.EntityTemplate = new CResourceAsyncReference<entEntityTemplate>(line.template_path);
+            wen.AppearanceName = string.IsNullOrEmpty(line.app) ? "default" : line.app;
+            wen.DebugName = Path.GetFileNameWithoutExtension(line.template_path) + "_" + index.ToString();
+
+            if (line.isdoor is bool b && b)
+            {
+                var eeid = new entEntityInstanceData();
+                var eeidh = new CHandle<entEntityInstanceData>(eeid);
+
+                wen.InstanceData = eeidh;
+                eeid.Buffer = new DataBuffer();
+
+                var pk = new RedPackage();
+                var dc = new DoorController();
+                pk.Chunks = new List<RedBaseClass>();
+
+                dc.PersistentState = new DoorControllerPS() { IsInteractive = true };
+                pk.Chunks.Add(dc);
+                eeid.Buffer.Data = pk;
+            }
+
+            ((IRedArray)wss.Nodes).Insert(index, wenh);
+
+            if (oldCurrent != null)
+            {
+                oldCurrent.QuestPrefabRefHash = Convert.ToUInt64(oldCurrent.GetHashCode()); // Add hash to make object interactible and persistent
+                SetCoords(oldCurrent, index, line, updatecoords);
+            }
+            else if (currentCurrent != null)
+            {
+                currentCurrent.GlobalNodeId.Hash = Convert.ToUInt64(currentCurrent.GetHashCode()); // Add hash to make object interactible and persistent
+                SetCoords(currentCurrent, index, line, updatecoords);
+            }
+        }
+    }
+
+    private void AddMesh(string tr, Prop line, bool updatecoords = true, Vec4 pos = default, Quat rot = default)
+    {
+        if (Parent?.Parent?.Data is not worldStreamingSector wss)
+        {
+            return;
+        }
+
+        worldNodeData? oldCurrent = null;
+        worldCompiledNodeInstanceSetupInfo? currentCurrent = null;
+
+        if (!RedJsonSerializer.TryDeserialize(tr, out oldCurrent) && !RedJsonSerializer.TryDeserialize(tr, out currentCurrent))
+        {
+            _loggerService.Error("Could not deserialize worldNodeData or worldCompiledNodeInstanceSetupInfo");
+            return;
+        }
+
+        //var cmesh = new worldStaticMeshNode();
+        var cmesh = new worldGenericProxyMeshNode();
+
+        var wenh = new CHandle<worldNode>(cmesh);
+        var index = wss.Nodes.Count;
+
+        cmesh.DebugName = Path.GetFileNameWithoutExtension(line.template_path) + "_" + index.ToString();
+        cmesh.ForceAutoHideDistance = 20000;
+        cmesh.NearAutoHideDistance = 0;
+        //not sure what these do
+        //cmesh.RemoveFromRainMap = true;
+        //cmesh.OccluderType = visWorldOccluderType.Exterior;
+
+        cmesh.Mesh = new CResourceAsyncReference<CMesh>(line.template_path);
+        cmesh.MeshAppearance = string.IsNullOrEmpty(line.app) ? "default" : line.app;
+
+        ((IRedArray)wss.Nodes).Insert(index, wenh);
+
+        if (oldCurrent != null)
+        {
+            SetCoords(oldCurrent, index, line, updatecoords);
+        }
+        else if (currentCurrent != null)
+        {
+            SetCoords(currentCurrent, index, line, updatecoords);
+        }
+    }
+
+    private void SetCoords(worldNodeData current, int index, Prop line, bool updatecoords = true, Vec4 pos = default,
+        Quat rot = default)
+    {
+        var newData = new worldCompiledNodeInstanceSetupInfo();
+
+        newData.Transform.Position.X = current.Position.X;
+        newData.Transform.Position.Y = current.Position.Y;
+        newData.Transform.Position.Z = current.Position.Z;
+        newData.Transform.Position.W = current.Position.W;
+
+        newData.SecondaryRefPointPosition.X = current.Pivot.X;
+        newData.SecondaryRefPointPosition.Y = current.Pivot.Y;
+        newData.SecondaryRefPointPosition.Z = current.Pivot.Z;
+
+        SetCoords(newData, index, line, updatecoords, pos, rot);
+    }
+
+    private void SetCoords(worldCompiledNodeInstanceSetupInfo current, int index, Prop line, bool updatecoords = true, Vec4 pos = default,
+        Quat rot = default)
+    {
+        if (pos == default || rot == default)
+        {
+            (pos, rot) = GetPosRot(line);
+        }
+
+        var scale = line.isunreal ? GetScale(line, 1) : GetScale(line);
+        var f = line.isunreal ? (float)0.01 : 1;
+        var s = line.isunreal ? -1 : 1;
+
+        if (line.center != default && updatecoords)
+        {
+            pos = UpdateCoords(pos, line.center);
+            current.Transform.Position.X += s * pos.X * f;
+            current.Transform.Position.Y += pos.Y * f;
+            current.Transform.Position.Z += pos.Z * f;
+            current.Transform.Position.W *= pos.W * f;
+        }
+        else
+        {
+            current.Transform.Position = Vec4.Multiply(f, pos);
+            current.Transform.Position.X = s * current.Transform.Position.X;
+        }
+
+        current.Transform.Orientation = rot;
+        //doesn't do anything in ents ?!?
+        current.Scale = scale;
+        current.SecondaryRefPointPosition.X = current.Transform.Position.X;
+        current.SecondaryRefPointPosition.Y = current.Transform.Position.Y;
+        current.SecondaryRefPointPosition.Z = current.Transform.Position.Z;
+        //definitely does not go to 5000
+        current.SecondaryRefPointDistance = 20000;
+        //seem to be doing something to the max distance, kinda
+        current.StreamingDistance = 20000;
+        // TODO: 2.5 check what this is now
+        //current.Uk11 = 20000;
+        current.NodeIdx = (ulong)index;
+        AddCurrent(current);
+    }
+
+    private void AddCurrent(worldCompiledNodeInstanceSetupInfo current)
+    {
+        if (Parent?.Data is DataBuffer db00 &&
+            db00.Buffer.Data is worldNodeDataBuffer db0)
+        {
+            if (!db0.Lookup.ContainsKey(current.NodeIdx))
+            {
+                db0.Lookup[current.NodeIdx] = new();
+            }
+
+            db0.Lookup[current.NodeIdx].Add(current);
+        }
+
+        if (Parent?.Data is DataBuffer db && db.Buffer.Data is IRedType irt)
+        {
+            if (irt is IRedArray ira && ira.InnerType.IsAssignableTo(current.GetType()))
+            {
+                var indexx = Parent.GetIndexOf(this) + 1;
+                if (indexx > ira.Count)
+                {
+                    indexx = ira.Count;
+                }
+
+                ira.Insert(indexx, current);
+            }
+        }
+    }
+
+    private List<Child> GetLines(JsonAMM2 json)
+    {
+        ArgumentNullException.ThrowIfNull(json.name, nameof(json));
+        ArgumentNullException.ThrowIfNull(json.pos, nameof(json));
+        ArgumentNullException.ThrowIfNull(json.rot, nameof(json));
+
+        var props = new List<Child>();
+
+        var v = new Child(json.name, json.pos, json.rot);
+        props.Add(v);
+
+        foreach (var child in json.childs)
+        {
+            GetLines(child, props);
+        }
+
+        return props;
+    }
+
+    private void GetLines(Child c, List<Child> props)
+    {
+        var v = new Child(c.name, c.pos, c.rot) { path = c.path, app = c.app };
+        props.Add(v);
+        if (c.childs is not null)
+        {
+            foreach (var cc in c.childs)
+            {
+                GetLines(cc, props);
+            }
+        }
+    }
+
+    private static Vec4 GetCenter(JsonAMM2 r)
+    {
+        ArgumentNullException.ThrowIfNull(r.pos, nameof(r));
+        return new(r.pos.x, r.pos.y, r.pos.z, r.pos.w);
+    }
+
+    private void AddFromAMM(List<Prop> props, string tr, bool updatecoords = true)
+    {
+        try
+        {
+            var am = _archiveManager;
+            var sm = _settingsManager;
+            am.LoadModArchives(new FileInfo(sm.CP77ExecutablePath.NotNull()), sm.AnalyzeModArchives,
+                sm.ArchiveNamesExcludeFromScan.Split(",").Select(s => s.Replace(".archive", "")).ToArray());
+
+            var af = am.GetGroupedFiles();
+
+            var tempbool = am.IsModBrowserActive;
+            am.IsModBrowserActive = true;
+            var tt2 = am.GetGroupedFiles();
+
+            var archiveMeshList = af[".mesh"].GroupBy(x => x.Key).Select(x => x.First()).ToList();
+            var modMeshList = tt2[".mesh"].GroupBy(x => x.Key).Select(x => x.First()).ToList();
+            var archiveEntList = af[".ent"].GroupBy(x => x.Key).Select(x => x.First()).ToList();
+            var modEntList = tt2[".ent"].GroupBy(x => x.Key).Select(x => x.First()).ToList();
+            am.IsModBrowserActive = tempbool;
+
+            //lists of all ents and mesh found in archives and mods
+            var entList = archiveEntList.Concat(modEntList).ToList();
+            var meshList = archiveMeshList.Concat(modMeshList).ToList();
+
+            var center = updatecoords ? GetCenter(GetPos(props)) : new Vec4();
+
+            foreach (var line in props)
+            {
+                if (updatecoords)
+                {
+                    line.center = center;
+                }
+
+                var scale = GetScale(line);
+                var door = line.isdoor is bool b && b;
+
+                if (scale != Vec3.One)
+                {
+                    var path = line.template_path;
+                    var sp = Path.GetFileName(path);
+                    var spm = Path.ChangeExtension(sp, ".mesh");
+
+                    //find ent
+                    var foundents = entList.Where(x => x.FileName.Contains(sp)).Select(_ => _).ToList();
+
+                    if (foundents.Any() && foundents.Last() is FileEntry foundent)
+                    {
+                        using var stream = new MemoryStream();
+                        foundent.Extract(stream);
+                        using var reader = new BinaryReader(stream);
+                        var cr2wFile = _parserService.ReadRed4File(reader);
+
+                        //open ent
+                        if (cr2wFile?.RootChunk is entEntityTemplate rc &&
+                            rc.CompiledData.Data is RedPackage data)
+                        {
+                            var meshes = data.Chunks.OfType<entMeshComponent>().ToList();
+
+                            for (var i1 = 0; i1 < meshes.Count; i1++)
+                            {
+                                var mesh = meshes[i1];
+                                var (p, r) = GetPosRot(line);
+
+                                var t = mesh.LocalTransform.Position;
+                                var mp = new Vec4(t.X, t.Y, t.Z, 1);
+
+                                var np = p + mp;
+                                var nrq = r * mesh.LocalTransform.Orientation;
+
+                                var newline = new Prop()
+                                {
+                                    name = line.name + "_" + i1,
+                                    app = line.app == "" ? "default" : line.app,
+                                    template_path = mesh.Mesh.DepotPath.GetResolvedText() ?? "",
+                                    scale = line.scale
+                                };
+
+                                AddMesh(tr, newline, updatecoords, np, nrq);
+                            }
+                        }
+                        else
+                        {
+                            var foundmesh = meshList.Where(x => x.FileName.Contains(spm)).Select(_ => _.FileName)
+                                .ToList();
+                            if (foundmesh.Count > 0)
+                            {
+                                line.template_path = foundmesh.Last();
+                                AddMesh(tr, line, updatecoords);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        var foundmesh = meshList.Where(x => x.FileName.Contains(spm)).Select(_ => _.FileName).ToList();
+                        if (foundmesh.Count > 0)
+                        {
+                            line.template_path = foundmesh.Last();
+                            AddMesh(tr, line, updatecoords);
+                        }
+                        else
+                        {
+                            //those ents will not be scaled properly
+                            //if they load anything at all
+                            AddEntity(tr, line, updatecoords);
+                        }
+                    }
+                }
+                else
+                {
+                    AddEntity(tr, line, updatecoords);
+                }
+            }
+        }
+        catch (Exception ex) { _loggerService.Error(ex); }
+    }
+
+    private void AddFromAMM2(JsonAMM2 json, string tr, bool updatecoords = true)
+    {
+        var center = updatecoords ? GetCenter(json) : new Vec4();
+        var props = GetLines(json);
+
+        foreach (var c in props)
+        {
+            var line = Prop.FromChild(c);
+            if (updatecoords)
+            {
+                line.center = center;
+            }
+
+            AddEntity(tr, line, updatecoords);
+        }
+    }
+
+    private void AddFromUnreal(List<List<object>> json, string tr, bool updatecoords = true)
+    {
+        var center = updatecoords ? GetCenter(json) : new Vec4();
+        ArgumentNullException.ThrowIfNull(_projectManager.ActiveProject);
+
+        foreach (var o in json)
+        {
+            var line = Prop.FromObjectList(o, _projectManager.ActiveProject);
+
+            if (updatecoords)
+            {
+                line.center = center;
+            }
+
+            line.isunreal = true;
+            AddMesh(tr, line, updatecoords);
+        }
+    }
+
+    private void AddFromObjectSpawner(List<JsonObjectSpawner> json, string tr, bool updatecoords = true)
+    {
+        var v = json.Select(x =>
+        {
+            ArgumentNullException.ThrowIfNull(x.pos);
+
+            return new Vec4(x.pos.x, x.pos.y, x.pos.z, x.pos.w);
+        }).ToList();
+
+
+        var center = updatecoords ? GetCenter(v) : new Vec4();
+
+        foreach (var o in json)
+        {
+            var line = Prop.FromJsonObjectSpawner(o);
+            if (updatecoords)
+            {
+                line.center = center;
+            }
+
+            AddEntity(tr, line, updatecoords);
+        }
+    }
+
+    private void AddFromBlender(List<worldNodeData> json, string tr, bool updatecoords = false)
+    {
+        if (Parent?.Data is DataBuffer db && db.Buffer.Data is IRedArray ira)
+        {
+            for (var i = 0; i < json.Count; i++)
+            {
+                var line = json[i];
+                ira[i] = line;
+            }
+        }
+    }
+
+    private void AddFromBlender(List<worldCompiledNodeInstanceSetupInfo> json, string tr, bool updatecoords = false)
+    {
+        if (Parent?.Data is DataBuffer db && db.Buffer.Data is IRedArray ira)
+        {
+            for (var i = 0; i < json.Count; i++)
+            {
+                var line = json[i];
+                ira[i] = line;
+            }
+        }
+    }
+
+    private Vec3 GetScale(Prop line, float factor = (float)0.01)
+    {
+        var scala = line.scale == "nil"
+            ? null
+            : RedJsonSerializer.Deserialize<Vec3S>(PutQuotes(line.scale));
+
+        if (scala is null)
+        {
+            return Vec3.One;
+        }
+        else
+        {
+            ArgumentNullException.ThrowIfNull(scala.x);
+            ArgumentNullException.ThrowIfNull(scala.y);
+            ArgumentNullException.ThrowIfNull(scala.z);
+
+            return new Vec3(float.Parse(scala.x) * factor, float.Parse(scala.y) * factor,
+                float.Parse(scala.z) * factor);
+        }
+    }
+
+    public static void CreateFromYawPitchRoll(Quaternion r, out float yaw, out float pitch, out float roll)
+    {
+        yaw = MathF.Atan2(2.0f * (r.J * r.R + r.I * r.K), 1.0f - 2.0f * (r.I * r.I + r.J * r.J));
+        pitch = MathF.Asin(2.0f * (r.I * r.R - r.J * r.K));
+        roll = MathF.Atan2(2.0f * (r.I * r.J + r.K * r.R), 1.0f - 2.0f * (r.I * r.I + r.K * r.K));
+    }
+
+    #endregion
+
+    private enum TypeCompability
+    {
+        None,
+        Assignable,
+        HandleToClass,
+        ClassToHandle
+    }
+
+    public void OnMaterialNameChange(string argsOldValue, string argsNewValue)
+    {
+        if (ResolvedData is not CMesh mesh || GetPropertyChild("appearances") is not ChunkViewModel appearances ||
+            GetPropertyChild("materialEntries") is not { ResolvedData: CArray<CMeshMaterialEntry> materials })
+        {
+            return;
+        }
+
+        var materialsWithOldName = materials.Count(x => x.Name == argsOldValue);
+        var materialsWithNewName = materials.Count(x => x.Name == argsNewValue);
+        if (materialsWithOldName > 1 || materialsWithNewName > 0)
+        {
+            return;
+        }
+
+        foreach (var appearanceNode in appearances.TVProperties)
+        {
+            var wasChanged = false;
+            if (appearanceNode.ResolvedData is not meshMeshAppearance app)
+            {
+                continue;
+            }
+
+            CArray<CName> chunkMaterials = [];
+            foreach (var appChunkMaterial in app.ChunkMaterials)
+            {
+                if (appChunkMaterial == argsOldValue)
+                {
+                    chunkMaterials.Add(argsNewValue);
+                    wasChanged = true;
+                }
+                else
+                {
+                    chunkMaterials.Add(appChunkMaterial);
+                }
+            }
+
+            if (!wasChanged)
+            {
+                continue;
+            }
+
+            app.ChunkMaterials = chunkMaterials;
+            appearanceNode.RecalculateProperties();
+            Tab?.Parent.SetIsDirty(true);
+        }
+    }
+
+    /// <summary>
+    /// Notify the property update service for graph synchronization
+    /// </summary>
+    private void NotifyPropertyUpdateForGraphSync()
+    {
+        // Find the root node data to notify about
+        var rootNodeData = GetRootNodeData();
+        if (rootNodeData != null)
+        {
+            NodePropertyUpdateService.NotifyPropertyUpdated(rootNodeData);
+        }
+    }
+
+
+
+    /// <summary>
+    /// Determines if we're currently in a graph editor context (scene, quest, or behavior editor)
+    /// </summary>
+    private bool IsInGraphEditorContext()
+    {
+        try
+        {
+            // Check if there's a selected node in the NodeSelectionService. This service is only used by graph editors (scene/quest)
+            var selectedNode = WolvenKit.App.Services.NodeSelectionService.Instance.SelectedNode;
+            if (selectedNode == null)
+            {
+                return false;
+            }
+
+            var rootNodeData = GetRootNodeData();
+            if (rootNodeData == null)
+            {
+                return false;
+            }
+
+            return rootNodeData is scnSceneGraphNode or questNodeDefinition or AIbehaviorTreeNodeDefinition;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Get the root node data (scene, quest, or behavior graph node) that this property belongs to
+    /// </summary>
+    private RedBaseClass? GetRootNodeData()
+    {
+        // Walk up the tree to find a scene or quest graph node
+        var current = this;
+        while (current != null)
+        {
+            if (current.Data is scnSceneGraphNode sceneNode)
+            {
+                return sceneNode;
+            }
+
+            // Also check for quest nodes
+            if (current.Data is questNodeDefinition questNode)
+            {
+                return questNode;
+            }
+
+            if (current.Data is AIbehaviorTreeNodeDefinition behaviorNode)
+            {
+                return behaviorNode;
+            }
+
+            current = current.Parent;
+        }
+
+        return null;
+    }
+
+    public override string ToString()
+    {
+        var parentString = Parent is null ? "" : $" in {Parent.Descriptor}";
+        return $"{Name}: {PropertyType.Name} ({Descriptor} {Value}){parentString}";
+    }
 }

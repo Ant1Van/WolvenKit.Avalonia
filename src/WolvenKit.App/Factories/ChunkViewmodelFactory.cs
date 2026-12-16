@@ -27,7 +27,9 @@ public class ChunkViewmodelFactory : IChunkViewmodelFactory, IFactory<ChunkViewM
     private readonly ITweakDBService _tweakDbService;
     private readonly ILocKeyService _locKeyService;
     private readonly Red4ParserService _parserService;
+    private readonly ICvmTools _cvmTools;
     private readonly CRUIDService _cruidService;
+    private readonly RedTypeTemplateService _redTypeTemplateService;
 
     public ChunkViewmodelFactory(
         IDocumentTabViewmodelFactory tabViewmodelFactory,
@@ -39,7 +41,9 @@ public class ChunkViewmodelFactory : IChunkViewmodelFactory, IFactory<ChunkViewM
         ITweakDBService tweakDbService,
         ILocKeyService locKeyService,
         Red4ParserService parserService,
-        CRUIDService cruidService)
+        ICvmTools cvmTools,
+        CRUIDService cruidService,
+        RedTypeTemplateService redTypeTemplateService)
     {
         _tabViewmodelFactory = tabViewmodelFactory;
         _hashService = hashService;
@@ -50,7 +54,9 @@ public class ChunkViewmodelFactory : IChunkViewmodelFactory, IFactory<ChunkViewM
         _tweakDbService = tweakDbService;
         _locKeyService = locKeyService;
         _parserService = parserService;
+        _cvmTools = cvmTools;
         _cruidService = cruidService;
+        _redTypeTemplateService = redTypeTemplateService;
     }
 
     public ChunkViewModel ChunkViewModel(IRedType rootChunk, string name, AppViewModel appViewModel,
@@ -67,6 +73,8 @@ public class ChunkViewmodelFactory : IChunkViewmodelFactory, IFactory<ChunkViewM
             _locKeyService,
             _parserService,
             _cruidService,
+            _cvmTools,
+            _redTypeTemplateService,
             parent,
             isReadOnly).SetInitialExpansionState();
 
@@ -83,7 +91,9 @@ public class ChunkViewmodelFactory : IChunkViewmodelFactory, IFactory<ChunkViewM
             _tweakDbService,
             _locKeyService,
             _parserService,
+            _cvmTools,
             _cruidService,
+            _redTypeTemplateService,
             isReadOnly).SetInitialExpansionState();
 
     public ChunkViewModel ChunkViewModel(IRedType rootChunk, RDTDataViewModel tab, AppViewModel appViewModel,
@@ -99,6 +109,8 @@ public class ChunkViewmodelFactory : IChunkViewmodelFactory, IFactory<ChunkViewM
             _tweakDbService,
             _locKeyService,
             _parserService,
+            _cvmTools,
             _cruidService,
+            _redTypeTemplateService,
             isReadOnly).SetInitialExpansionState();
 }

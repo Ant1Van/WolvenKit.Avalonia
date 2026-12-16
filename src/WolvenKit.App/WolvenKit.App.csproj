@@ -123,13 +123,41 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/ArchiveXlItemService.cs" Link="Services/ArchiveXlItemService.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/ChalkboardService.cs" Link="Services/ChalkboardService.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/ProjectFileDiff.cs" Link="Services/ProjectFileDiff.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Interaction/Options/ChecklistDialogOptions.cs" Link="Interaction/Options/ChecklistDialogOptions.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Interaction/Options/ShowDictAsCopyableListDialogOptions.cs" Link="Interaction/Options/ShowDictAsCopyableListDialogOptions.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/AddInkatlasDialogViewModel.cs" Link="ViewModels/Dialogs/AddInkatlasDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/AddItemsToStoreDialogViewModel.cs" Link="ViewModels/Dialogs/AddItemsToStoreDialogViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/AddPropFileDialogViewModel.cs" Link="ViewModels/Dialogs/AddPropFileDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/AddQuestDialogViewModel.cs" Link="ViewModels/Dialogs/AddQuestDialogViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/AddRadioExtFilesDialogViewModel.cs" Link="ViewModels/Dialogs/AddRadioExtFilesDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ChooseCollectionViewModel.cs" Link="ViewModels/Dialogs/ChooseCollectionViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/CopyMeshAppearancesDialogViewModel.cs" Link="ViewModels/Dialogs/CopyMeshAppearancesDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/CreatePhotoModeAppViewModel.cs" Link="ViewModels/Dialogs/CreatePhotoModeAppViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/DeleteOrDuplicateComponentDialogViewModel.cs" Link="ViewModels/Dialogs/DeleteOrDuplicateComponentDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ExtractEmbeddedFileDialogViewModel.cs" Link="ViewModels/Dialogs/ExtractEmbeddedFileDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/LocalizationStringViewModel.cs" Link="ViewModels/Dialogs/LocalizationStringViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/PlayerHeadDialogViewModel.cs" Link="ViewModels/Dialogs/PlayerHeadDialogViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/SearchAndReplaceDialogViewModel.cs" Link="ViewModels/Dialogs/SearchAndReplaceDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ShowChecklistDialogueViewModel.cs" Link="ViewModels/Dialogs/ShowChecklistDialogueViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/CollectionItemViewModel.cs" Link="ViewModels/Tools/CollectionItemViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/RDTTextViewModel.cs" Link="ViewModels/Documents/RDTTextViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/TweakEntryViewModel.cs" Link="ViewModels/Documents/TweakEntryViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/TweakXLDocumentViewModel.cs" Link="ViewModels/Documents/TweakXLDocumentViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/Child.cs" Link="Models/Child.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/JsonAMM.cs" Link="Models/JsonAMM.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/JsonAMM2.cs" Link="Models/JsonAMM2.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/JsonObjectSpawner.cs" Link="Models/JsonObjectSpawner.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/Pos.cs" Link="Models/Pos.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/Prop.cs" Link="Models/Prop.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/Rot.cs" Link="Models/Rot.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/Vec3S.cs" Link="Models/Vec3S.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/Vec7S.cs" Link="Models/Vec7S.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.ContextMenu.cs" Link="ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.ContextMenu.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.Descriptor.cs" Link="ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.Descriptor.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.MeshFunctions.cs" Link="ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.MeshFunctions.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.SearchAndReplace.cs" Link="ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.SearchAndReplace.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.UserInteractionStates.cs" Link="ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.UserInteractionStates.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.Value.cs" Link="ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.Value.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/HashToolViewModel.cs" Link="ViewModels/Tools/HashToolViewModel.cs" />
   </ItemGroup>
 </Project>
