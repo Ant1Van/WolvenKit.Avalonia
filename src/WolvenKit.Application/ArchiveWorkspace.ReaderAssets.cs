@@ -1,4 +1,3 @@
-using WolvenKit.App.ViewModels.Tools;
 using WolvenKit.Common.Model;
 using WolvenKit.Contracts;
 using WolvenKit.Core.Interfaces;
@@ -69,7 +68,7 @@ public sealed partial class ArchiveWorkspace
                 dependenciesByArchive.TryGetValue(source.Id, out var targets) && targets.Contains(file.Key));
         }
 
-        files = AssetBrowserViewModel.SearchFiles(files, query.Text);
+        files = AssetSearchMatcher.SearchFiles(files, query.Text);
         if (scope != ArchiveBrowserScope.Archive &&
             !(scope == ArchiveBrowserScope.AllSources && dependenciesByArchive is not null))
             files = files.GroupBy(file => file.Key).Select(group => group.First());

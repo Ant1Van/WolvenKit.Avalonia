@@ -3,12 +3,17 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using WolvenKit.App.Services;
+using WolvenKit.App.ViewModels.Controls;
 using WolvenKit.Common;
 using WolvenKit.Common.Model;
+using WolvenKit.Common.Services;
+using WolvenKit.Core.Extensions;
+using WolvenKit.Core.Interfaces;
 using WolvenKit.RED4.Archive;
 using WolvenKit.RED4.Archive.CR2W;
 using WolvenKit.RED4.Archive.IO;
@@ -17,16 +22,51 @@ using WolvenKit.RED4.Types;
 namespace WolvenKit.App.ViewModels.Dialogs;
 
 /// <summary>
-/// Cross-platform port of upstream WolvenKit.App.ViewModels.Dialogs.NewFileViewModel
-/// and AppViewModel.OpenFromNewFileAsync, loading WolvenKitFileDefinitions.xml and
-/// all RED4 CR2W file types from FileTypeHelper.FileTypes.
+/// Cross-platform port of upstream WolvenKit.App.ViewModels.Dialogs.NewFileViewModel,
+/// supporting both the upstream DI-driven DialogViewModel workflow and direct project-root creation.
 /// </summary>
-public partial class NewFileViewModel : ObservableObject
+public partial class NewFileViewModel : DialogViewModel
 {
-    private readonly string _projectRoot;
+    public delegate Task ReturnHandler(NewFileViewModel? file);
+    public ReturnHandler? FileHandler;
+
+    private readonly IProjectManager? _projectManager;
+    private readonly ISettingsManager? _settingsManager;
+    private readonly ILoggerService? _loggerService;
+    private readonly RedTypeTemplateService? _redTypeTemplateService;
+
+    private readonly string? _projectRoot;
     private readonly string _projectName;
     private readonly string? _authorName;
     private readonly string? _targetFolderRelative;
+
+    public NewFileViewModel(
+        IProjectManager projectManager,
+        ISettingsManager settingsManager,
+        ILoggerService loggerService,
+        RedTypeTemplateService redTypeTemplateService)
+    {
+        _projectManager = projectManager;
+        _settingsManager = settingsManager;
+        _loggerService = loggerService;
+        _redTypeTemplateService = redTypeTemplateService;
+        _projectName = projectManager.ActiveProject?.Name ?? "Mod";
+        _authorName = projectManager.ActiveProject?.Author;
+
+        Title = "Create new file";
+
+        try
+        {
+            Categories = new ObservableCollection<FileCategoryModel>(LoadCategories());
+            SelectedCategory = Categories.FirstOrDefault();
+            _redTypeTemplateDropdownViewModel = new RedTypeTemplateDropdownViewModel(_redTypeTemplateService, _loggerService);
+        }
+        catch (Exception e)
+        {
+            _loggerService.Error(e);
+            throw;
+        }
+    }
 
     public NewFileViewModel(
         string projectRoot,
@@ -41,21 +81,36 @@ public partial class NewFileViewModel : ObservableObject
             ? null
             : targetFolderRelative.Replace('\\', '/').Trim('/');
 
+        Title = "Create new file";
         Categories = new ObservableCollection<FileCategoryModel>(LoadCategories());
         SelectedCategory = Categories.FirstOrDefault();
+        _redTypeTemplateDropdownViewModel = null!;
     }
 
-    public string Title => "Create new file";
+    [ObservableProperty]
+    private RedTypeTemplateDropdownViewModel _redTypeTemplateDropdownViewModel;
+
+    public string Title { get; set; }
+
+    [ObservableProperty] private string? _text;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OkCommand))]
+    private bool _isCreating;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OkCommand))]
+    private string? _fileName;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OkCommand))]
+    private string? _fullPath;
 
     [ObservableProperty] private ObservableCollection<FileCategoryModel> _categories = new();
 
     [ObservableProperty] private FileCategoryModel? _selectedCategory;
 
     [ObservableProperty] private AddFileModel? _selectedFile;
-
-    [ObservableProperty] private string? _fileName;
-
-    [ObservableProperty] private string? _fullPath;
 
     [ObservableProperty] private string? _whyNotCreate;
 
@@ -77,14 +132,44 @@ public partial class NewFileViewModel : ObservableObject
             return;
         }
 
-        var ext = (value.Extension ?? "").ToLowerInvariant();
+        if (_projectManager is not null)
+        {
+            var project = _projectManager.ActiveProject;
+            if (project is null)
+            {
+                return;
+            }
+
+            var ext = value.Extension.NotNull().ToLowerInvariant();
+            FileName = SelectedFile?.Type switch
+            {
+                EWolvenKitFile.TweakXl => Path.Combine(GetTweakDir(), $"untitled.{ext}"),
+                EWolvenKitFile.RedScript => Path.Combine(GetScriptDir(), $"untitled.{ext}"),
+                EWolvenKitFile.ArchiveXl => $"{project.Name}.{ext}",
+                EWolvenKitFile.CETLua => Path.Combine(GetCetDir(), $"init.{ext}"),
+                _ => $"{value.Name.NotNull().Split(' ').First()}1.{ext}",
+            };
+
+            if (RedTypeTemplateDropdownViewModel is not null)
+            {
+                var type = RedTypeTemplateService.ParseType(value.Name ?? "");
+                if (type != null)
+                {
+                    RedTypeTemplateDropdownViewModel.RequestedType = type;
+                }
+            }
+
+            return;
+        }
+
+        var localExt = (value.Extension ?? "").ToLowerInvariant();
         FileName = value.Type switch
         {
-            EWolvenKitFile.TweakXl => $"untitled.{ext}",
-            EWolvenKitFile.RedScript => $"untitled.{ext}",
-            EWolvenKitFile.ArchiveXl => $"{_projectName}.{ext}",
-            EWolvenKitFile.CETLua => $"init.{ext}",
-            _ => $"{(value.Name ?? "file").Split(' ').First()}1.{ext}"
+            EWolvenKitFile.TweakXl => $"untitled.{localExt}",
+            EWolvenKitFile.RedScript => $"untitled.{localExt}",
+            EWolvenKitFile.ArchiveXl => $"{_projectName}.{localExt}",
+            EWolvenKitFile.CETLua => $"init.{localExt}",
+            _ => $"{(value.Name ?? "file").Split(' ').First()}1.{localExt}"
         };
         UpdateFullPath();
     }
@@ -103,15 +188,35 @@ public partial class NewFileViewModel : ObservableObject
             return;
         }
 
+        if (_projectManager is not null)
+        {
+            if (_projectManager.ActiveProject is null)
+            {
+                FullPath = null;
+                WhyNotCreate = "";
+                OnPropertyChanged(nameof(CanCreate));
+                return;
+            }
+
+            var extension = $".{SelectedFile.Extension}";
+            var fileName = string.IsNullOrEmpty(FileName) || FileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
+                ? FileName
+                : FileName + extension;
+            FullPath = Path.Combine(GetDefaultDir(SelectedFile.Type), fileName);
+            WhyNotCreate = File.Exists(FullPath) ? "Filename already in use" : "";
+            OnPropertyChanged(nameof(CanCreate));
+            return;
+        }
+
         var raw = FileName.Trim().Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
-        var extension = string.IsNullOrEmpty(SelectedFile.Extension) ? "" : "." + SelectedFile.Extension;
-        var withExt = string.IsNullOrEmpty(extension) || raw.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
+        var ext = string.IsNullOrEmpty(SelectedFile.Extension) ? "" : "." + SelectedFile.Extension;
+        var withExt = string.IsNullOrEmpty(ext) || raw.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
             ? raw
-            : raw + extension;
+            : raw + ext;
 
         var baseDir = GetDefaultDir(SelectedFile.Type);
         var candidate = Path.GetFullPath(Path.Combine(baseDir, withExt));
-        var rootWithSep = _projectRoot.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var rootWithSep = _projectRoot!.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
         if (!candidate.StartsWith(rootWithSep, comparison))
@@ -133,17 +238,42 @@ public partial class NewFileViewModel : ObservableObject
         OnPropertyChanged(nameof(CanCreate));
     }
 
+    private string GetTweakDir() =>
+        _projectManager!.ActiveProject!.GetResourceTweakDirectory(_settingsManager!.UseAuthorNameAsSubfolder);
+
+    private string GetScriptDir() =>
+        _projectManager!.ActiveProject!.GetResourceScriptsDirectory(_settingsManager!.UseAuthorNameAsSubfolder);
+
+    private string GetCetDir() => _projectManager!.ActiveProject!.GetResourceCETDirectory();
+
     public string GetDefaultDir(EWolvenKitFile type)
     {
-        var modDir = Path.Combine(_projectRoot, "source", "archive");
-        var resourcesDir = Path.Combine(_projectRoot, "source", "resources");
+        if (_projectManager is not null)
+        {
+            ArgumentNullException.ThrowIfNull(_projectManager.ActiveProject);
+
+            return type switch
+            {
+                EWolvenKitFile.TweakXl => GetTweakDir(),
+                EWolvenKitFile.Cr2w => _projectManager.ActiveProject.ModDirectory,
+                EWolvenKitFile.ArchiveXl => _projectManager.ActiveProject.ResourcesDirectory,
+                EWolvenKitFile.RedScript => GetScriptDir(),
+                EWolvenKitFile.CETLua => GetCetDir(),
+                EWolvenKitFile.WScript => throw new NotImplementedException(),
+                EWolvenKitFile.Other => throw new NotImplementedException(),
+                _ => throw new ArgumentOutOfRangeException(nameof(type)),
+            };
+        }
+
+        var modDir = Path.Combine(_projectRoot!, "source", "archive");
+        var resourcesDir = Path.Combine(_projectRoot!, "source", "resources");
 
         if (type == EWolvenKitFile.Cr2w &&
             _targetFolderRelative is not null &&
             (_targetFolderRelative.Equals("source/archive", StringComparison.OrdinalIgnoreCase) ||
              _targetFolderRelative.StartsWith("source/archive/", StringComparison.OrdinalIgnoreCase)))
         {
-            return Path.GetFullPath(Path.Combine(_projectRoot, _targetFolderRelative.Replace('/', Path.DirectorySeparatorChar)));
+            return Path.GetFullPath(Path.Combine(_projectRoot!, _targetFolderRelative.Replace('/', Path.DirectorySeparatorChar)));
         }
 
         var subFolder = UseAuthorNameAsSubfolder && !string.IsNullOrWhiteSpace(_authorName)
@@ -159,6 +289,21 @@ public partial class NewFileViewModel : ObservableObject
             EWolvenKitFile.CETLua => Path.Combine(resourcesDir, "bin", "x64", "plugins", "cyber_engine_tweaks", "mods", _projectName),
             _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
+    }
+
+    private bool CanExecuteOk() => !IsCreating && FileName is not null && !string.IsNullOrEmpty(FileName) && !File.Exists(FullPath);
+
+    [RelayCommand(CanExecute = nameof(CanExecuteOk))]
+    private void Ok()
+    {
+        IsCreating = true;
+        FileHandler?.Invoke(this);
+    }
+
+    [RelayCommand]
+    private void Cancel()
+    {
+        FileHandler?.Invoke(null);
     }
 
     public async Task<string> CreateFileAsync()

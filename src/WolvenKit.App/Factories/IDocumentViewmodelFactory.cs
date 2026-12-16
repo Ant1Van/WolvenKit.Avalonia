@@ -7,4 +7,7 @@ public interface IDocumentViewmodelFactory
 {
     public RedDocumentViewModel RedDocumentViewModel(CR2WFile file, string path, AppViewModel appViewModel, bool isReadOnly = false);
 
+    public WScriptDocumentViewModel WScriptDocumentViewModel(string path);
+
+    public TweakXLDocumentViewModel TweakXLDocumentViewModel(string path);
 }

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using WolvenKit.Core.Interfaces;
 
-namespace WolvenKit.App.ViewModels.Tools;
+namespace WolvenKit.Application;
 
-public partial class AssetBrowserViewModel
+public static class AssetSearchMatcher
 {
     public static IEnumerable<IGameFile> SearchFiles(IEnumerable<IGameFile> files, string query)
     {

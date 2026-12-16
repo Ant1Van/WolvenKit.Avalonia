@@ -21,6 +21,7 @@ public class DocumentViewmodelFactory : IDocumentViewmodelFactory
     private readonly IOptions<Globals> _globals;
     private readonly Red4ParserService _parserService;
     private readonly IArchiveManager _archiveManager;
+    private readonly AppScriptService _scriptService;
     private readonly IHookService _hookService;
     private readonly ISettingsManager _settingsManager;
     private readonly Cr2WTools _cr2WTools;
@@ -35,6 +36,7 @@ public class DocumentViewmodelFactory : IDocumentViewmodelFactory
         IOptions<Globals> globals,
         Red4ParserService parserService,
         IArchiveManager archiveManager,
+        AppScriptService scriptService,
         IHookService hookService,
         ISettingsManager settingsManager,
         IHashService hashService,
@@ -50,6 +52,7 @@ public class DocumentViewmodelFactory : IDocumentViewmodelFactory
         _globals = globals;
         _parserService = parserService;
         _archiveManager = archiveManager;
+        _scriptService = scriptService;
         _hookService = hookService;
         _settingsManager = settingsManager;
         _cr2WTools = cr2WTools;
@@ -62,4 +65,7 @@ public class DocumentViewmodelFactory : IDocumentViewmodelFactory
             _parserService, _archiveManager, _hookService,
             _cr2WTools, _settingsManager, _nodeWrapperFactory, _redTypeTemplateService, isReadOnly);
 
+    public WScriptDocumentViewModel WScriptDocumentViewModel(string path) => new(path, _scriptService);
+
+    public TweakXLDocumentViewModel TweakXLDocumentViewModel(string path) => new(path);
 }

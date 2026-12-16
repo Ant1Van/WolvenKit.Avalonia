@@ -202,4 +202,24 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/StringsGuiScriptsPrefixDialogViewModel.cs" Link="ViewModels/Dialogs/StringsGuiScriptsPrefixDialogViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/RedDocumentViewToolbarModel.cs" Link="ViewModels/Documents/RedDocumentViewToolbarModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Timeline/SectionTimelineViewModel.cs" Link="ViewModels/Timeline/SectionTimelineViewModel.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Factories/DialogViewModelFactory.cs" Link="Factories/DialogViewModelFactory.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Factories/IDialogViewModelFactory.cs" Link="Factories/IDialogViewModelFactory.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Factories/IPageViewModelFactory.cs" Link="Factories/IPageViewModelFactory.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Factories/IPaneViewModelFactory.cs" Link="Factories/IPaneViewModelFactory.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Factories/PageViewModelFactory.cs" Link="Factories/PageViewModelFactory.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/HomePage/PageViewModel.cs" Link="ViewModels/HomePage/PageViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/HomePage/Pages/ModInfoViewModel.cs" Link="ViewModels/HomePage/Pages/ModInfoViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/HomePage/Pages/PluginsToolViewModel.cs" Link="ViewModels/HomePage/Pages/PluginsToolViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Shell/AppViewModel.ComplexFiles.cs" Link="ViewModels/Shell/AppViewModel.ComplexFiles.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Shell/GroupedChunkViewModel.cs" Link="ViewModels/Shell/GroupedChunkViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Shell/IAppViewModel.cs" Link="ViewModels/Shell/IAppViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Shell/MenuBarViewModel.cs" Link="ViewModels/Shell/MenuBarViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Shell/RibbonViewModel.cs" Link="ViewModels/Shell/RibbonViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/FileSystemViewModel.cs" Link="ViewModels/Tools/FileSystemViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ProjectExplorerViewModel+Watcher.cs" Link="ViewModels/Tools/ProjectExplorerViewModel+Watcher.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/RedDirectoryViewModel.cs" Link="ViewModels/Tools/RedDirectoryViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/RedFileViewModel.cs" Link="ViewModels/Tools/RedFileViewModel.cs" />
+  </ItemGroup>
 </Project>
