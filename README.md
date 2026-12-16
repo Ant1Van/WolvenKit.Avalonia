@@ -10,9 +10,7 @@ The Desktop application runs original `GenericHost`, `AppArchiveManager`, `HashS
 
 ## Relationship to the original WolvenKit
 
-This project builds on work by the original WolvenKit developers and the Cyberpunk 2077 modding community. It directly builds the pinned upstream `WolvenKit.Core` and `WolvenKit.RED4` assemblies and reuses upstream services, document models, archive management, and navigation behavior, adapting only the WPF presentation layer to Avalonia and adding minimal OS-specific compatibility shims.
-
-The source revisions currently used for development are pinned and documented in [Dependencies and provenance](docs/dependencies.md). Upstream code remains a separate read-only checkout; local changes to this repository do not patch the upstream tree.
+This project builds on work by the original WolvenKit developers and the Cyberpunk 2077 modding community. `WolvenKit.Avalonia` is a **standalone, self-contained repository** (licensed under [GPL-3.0](LICENSE)): the `WolvenKit.Core`, `WolvenKit.RED4`, `WolvenKit.Common`, `WolvenKit.Modkit`, and `WolvenKit.App` sources, lookup dictionaries, templates, and ARM64 Kraken + SIMDe codec sources live directly in this repository with full provenance recorded in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [Dependencies and provenance](docs/dependencies.md).
 
 ## Current capabilities
 
@@ -31,7 +29,7 @@ The source revisions currently used for development are pinned and documented in
 | Texture Preview & `inkTextureAtlas` | Live **Texture Preview** tab for `.xbm`, `.cubemap`, `.texarray`, `.envprobe` (with PNG export and in-place `.xbm` texture replacement) and **Part Mapping** tab for `.inkatlas` (slot selector, cropped part thumbnails, Redscript snippet copy, PNG export) | Backed by `RDTTextureViewModel` and `RDTInkTextureAtlasViewModel` over cross-platform `RedImage` + `SkiaSharp` |
 | Graph Editor (`.questphase`, `.scene`, `.behavior`) | Full upstream `RedGraph` engine (130+ files: Quest/Scene/Behavior node wrappers, MSAGL auto-layout, `NodeWrapperFactory`, `TimelineService`, `RedTypeTemplateService`, `GraphClipboardManager`) + interactive Avalonia 2D node/edge editor (pan/zoom, add/duplicate/delete nodes, drag-to-connect & disconnect sockets, comments, right-click menu) | Verified on macOS ARM64 with real Steam `.questphase`, `.scene`, and `.behavior` files (cross-publish verified on Windows/Linux) |
 | WScript & Script Manager | Upstream `AppScriptService` (`wkit.*` full `AppScriptFunctions` API, `onSave`/`onExport`/`onPreImport`/`onImportFromJson`/`onParsingError` hooks via `AppHookService`, `ui.AddMenuItem` + `IScriptableControl`), `ScriptManagerViewModel`, `WScriptDocumentViewModel`, and Avalonia **Scripts** tab (create, edit, save, run, stop, reload UI scripts) | Runs natively on V8 (`Microsoft.ClearScript.V8`) across macOS ARM64, Windows x64, Linux x64/ARM64 |
-| App-level ViewModels, Controllers, Factories & 2D Tabs (`WolvenKit.App`) | Complete non-3D `WolvenKit.App` parity (**382** compiled files: **288** linked directly from `upstream/` + **94** cross-platform ports, zero `WOLVENKIT_WPF`/`HelixToolkit`/`System.Drawing` dependencies): full `AppViewModel` (`ComplexFiles` + `WScript` + modal/overlay lifecycle), `MenuBarViewModel`, `RibbonViewModel`, `StatusBarViewModel`, `HomePageViewModel`, `WelcomePageViewModel`, `PluginsToolViewModel`, `PluginService` (`Octokit`), `RED4Controller` (macOS `archive/Mac/mod` & `archive/Mac/hot` aware), `AssetBrowserViewModel`, `ProjectExplorerViewModel` + `Watcher`, `PropertiesViewModel` (metadata + 2D preview + Phase 4 3D slot), `RedDocumentViewToolbarModel`, `SectionTimelineViewModel`, 2D document tabs (`RDTLayeredPreviewViewModel` for `.mlmask`/`.texarray`/`.envprobe`, `RDTWidgetViewModel` for `.inkwidget` + XML export), full 40-command `ChunkViewModel`, `Interactions` (30/30 delegates + desktop hooks), all Factories (`Page`/`Dialog`/`Pane`/`Document`/`DocumentTab`/`Chunk`), and all non-Windows Dialog ViewModels | Wired in `GenericHost` DI and verified by 220 automated tests (cross-publish verified on Windows/Linux) |
+| App-level ViewModels, Controllers, Factories & 2D Tabs (`WolvenKit.App`) | Complete non-3D `WolvenKit.App` parity (**382** compiled files, zero `WOLVENKIT_WPF`/`HelixToolkit`/`System.Drawing` dependencies): full `AppViewModel` (`ComplexFiles` + `WScript` + modal/overlay lifecycle), `MenuBarViewModel`, `RibbonViewModel`, `StatusBarViewModel`, `HomePageViewModel`, `WelcomePageViewModel`, `PluginsToolViewModel`, `PluginService` (`Octokit`), `RED4Controller` (macOS `archive/Mac/mod` & `archive/Mac/hot` aware), `AssetBrowserViewModel`, `ProjectExplorerViewModel` + `Watcher`, `PropertiesViewModel` (metadata + 2D preview + Phase 4 3D slot), `RedDocumentViewToolbarModel`, `SectionTimelineViewModel`, 2D document tabs (`RDTLayeredPreviewViewModel` for `.mlmask`/`.texarray`/`.envprobe`, `RDTWidgetViewModel` for `.inkwidget` + XML export), full 40-command `ChunkViewModel`, `Interactions` (30/30 delegates + desktop hooks), all Factories (`Page`/`Dialog`/`Pane`/`Document`/`DocumentTab`/`Chunk`), and all non-Windows Dialog ViewModels | Wired in `GenericHost` DI and verified by 220 automated tests (cross-publish verified on Windows/Linux) |
 | Upstream Tool Panels | **Tweak Browser** (`tweakdb.bin` / `tweakdb_ep1.bin` + TweakXL YAML export), **LocKey Browser**, **Log** (live Serilog sink with level/text filtering), and **Settings** dialog | Backed by upstream `ToolViewModel`, `TweakXL`, `TweakBrowserViewModel`, `LocKeyBrowserViewModel`, `LogViewModel`, and `SettingsManager` |
 | Native codec | In-process `Kraken_Decompress` and `Kraken_Compress` + `CR2WWriter` / `ArchiveWriter` round-trip verified | `libwkcodec.dylib` (macOS ARM64), `libwkcodec.so` (Linux ARM64), `oo2ext_7_win64.dll` / `kraken.dll` (Windows x64), `libkraken.so` (Linux x64) |
 
@@ -55,53 +53,27 @@ The source revisions currently used for development are pinned and documented in
 ### 1. Prerequisites
 
 - .NET 10 SDK matching [`global.json`](global.json)
-- Python 3.11+ and Git
-- On ARM64 (macOS / Linux): C++ compiler (Apple Clang or GCC), CMake 3.20+, Ninja (for building `libwkcodec`)
+- Git (and Python 3.11+ on ARM64 for native codec preparation / macOS bundle scripts)
+- On ARM64 (macOS / Linux): C++ compiler (Apple Clang or GCC), CMake 3.20+, Ninja (for building `libwkcodec` from `native/`)
 
-### 2. Bootstrap pinned sibling sources (one command)
+No external sibling repositories or bootstrap scripts are required — `git clone` contains everything needed to build and test.
 
-WolvenKit Avalonia builds against read-only sibling checkouts of upstream `WolvenKit/WolvenKit` (and `WolvenKit/kraken` + `SIMDe` on ARM64). From inside `WolvenKit.Avalonia/`, run:
-
-```sh
-python3 scripts/bootstrap.py
-```
-
-This automatically creates the sibling layout next to `WolvenKit.Avalonia/`:
-
-```text
-workspace/
-├── WolvenKit.Avalonia/       # This repository
-├── upstream/                 # WolvenKit/WolvenKit at 8597a211b1d19d25a667489185843fffccd26322
-└── native-audit/             # ARM64 only (skipped on x64 unless --with-native is passed)
-    └── candidate-A/          # WolvenKit/kraken at f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1
-        └── simde/            # Pinned SIMDe submodule
-```
-
-To verify your existing checkouts without modifying anything, run `python3 scripts/bootstrap.py --check`.
-
-### 3. Build and run on Linux / Windows (directly with `dotnet`)
-
-After running `python3 scripts/bootstrap.py`:
+### 2. Build and run on Windows / Linux (directly with `dotnet`)
 
 ```sh
-# 1. Build upstream WolvenKit.Core and WolvenKit.RED4 once
-dotnet build ../upstream/WolvenKit.RED4/WolvenKit.RED4.csproj -c Release
-
-# 2. Build and run WolvenKit.Desktop
-dotnet run --project src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release \
-  -p:WolvenKitBinaryRoot="$PWD/../upstream"
+git clone https://github.com/Ant1Van/WolvenKit.Avalonia.git
+cd WolvenKit.Avalonia
+dotnet run --project src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release
 ```
 
-On **Windows PowerShell**, use `-p:WolvenKitBinaryRoot="$((Resolve-Path ..\upstream).Path)"`.
-
-On **Linux ARM64**, also build `libwkcodec.so` from `native/` and copy it next to `WolvenKit.Desktop`:
+On **Linux ARM64**, also build `libwkcodec.so` from `native/` and place it in `native/linux-arm64/` next to `WolvenKit.Desktop`:
 
 ```sh
 cmake -S native -B artifacts/build/native -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build artifacts/build/native
 ```
 
-### 4. Build, verify, and run on macOS ARM64
+### 3. Build, verify, and run on macOS ARM64
 
 From `WolvenKit.Avalonia/`:
 
@@ -113,31 +85,32 @@ python3 scripts/wolvenkit.py run
 
 The developer app bundle is staged at `artifacts/phase2/macos-arm64/WolvenKit.app`.
 
-### 5. Solution and tests
+### 4. Solution and tests
 
-There is a single solution file: `WolvenKit.Avalonia.slnx`.
+There is a single standalone solution file: `WolvenKit.Avalonia.slnx`.
 
 ```sh
-dotnet build WolvenKit.Avalonia.slnx -c Release -p:WolvenKitBinaryRoot="$PWD/artifacts/upstream-build"
+dotnet build WolvenKit.Avalonia.slnx -c Release
+dotnet test tests/WolvenKit.Tests/WolvenKit.Tests.csproj -c Release
+# On macOS ARM64 (with built native codec):
 dotnet test tests/WolvenKit.Tests/WolvenKit.Tests.csproj -c Release \
-  -p:WolvenKitBinaryRoot="$PWD/artifacts/upstream-build" \
   -p:WolvenKitReaderCodec="$PWD/artifacts/build/native/libwkcodec.dylib"
 ```
 
-### 6. Cross-platform self-contained publish
+### 5. Cross-platform self-contained publish
 
 ```sh
-# Windows x64 (packages upstream kraken.dll)
+# Windows x64 (packages kraken.dll + wwtools.dll)
 dotnet publish src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release -r win-x64 --self-contained true \
-  -p:WolvenKitBinaryRoot="$PWD/artifacts/upstream-build" -o artifacts/phase2/win-x64/app
+  -o artifacts/phase2/win-x64/app
 
-# Linux x64 (packages upstream libkraken.so)
+# Linux x64 (packages libkraken.so + libwwtools.so)
 dotnet publish src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release -r linux-x64 --self-contained true \
-  -p:WolvenKitBinaryRoot="$PWD/artifacts/upstream-build" -o artifacts/phase2/linux-x64/app
+  -o artifacts/phase2/linux-x64/app
 
 # Linux ARM64 (also build native/CMakeLists.txt on Linux ARM64 and place libwkcodec.so in native/linux-arm64/)
 dotnet publish src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release -r linux-arm64 --self-contained true \
-  -p:WolvenKitBinaryRoot="$PWD/artifacts/upstream-build" -o artifacts/phase2/linux-arm64/app
+  -o artifacts/phase2/linux-arm64/app
 ```
 
 ## Documentation

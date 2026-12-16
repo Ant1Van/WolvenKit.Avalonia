@@ -1,95 +1,47 @@
 # Dependencies and provenance
 
-WolvenKit Avalonia intentionally reuses selected original WolvenKit components rather than maintaining independent implementations of Cyberpunk 2077 archive formats, CR2W parsing and resource metadata. The consequence is that the source tree in this repository is **not sufficient on its own**: pinned sibling checkouts and a compatible build toolchain are required.
+WolvenKit Avalonia is a **standalone, self-contained repository** built on original [WolvenKit](https://github.com/WolvenKit/WolvenKit) components for Cyberpunk 2077 archive formats, CR2W parsing, Modkit pipelines, and App ViewModels. No external sibling checkouts are required to clone, build, or test this repository (`git clone && dotnet build` works directly).
 
-This page identifies those inputs, how they enter the build and what remains to be verified before source or binary redistribution.
+This page identifies the internalized upstream revisions, vendored native sources, managed NuGet dependencies, and licensing/provenance records (see also [`LICENSE`](../LICENSE) and [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md)).
 
-## Pinned source revisions
+## Origin source provenance
 
-| Input | Repository | Commit / revision | Expected location relative to this repository |
+| Input | Repository | Origin commit / revision | Location in this repository |
 | --- | --- | --- | --- |
-| Original WolvenKit | [WolvenKit/WolvenKit](https://github.com/WolvenKit/WolvenKit) | `8597a211b1d19d25a667489185843fffccd26322` | `../upstream` |
-| Kraken source candidate | [WolvenKit/kraken](https://github.com/WolvenKit/kraken) | `f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1` | `../native-audit/candidate-A` |
-| SIMDe | Submodule of the pinned Kraken checkout | `e9cc73da14ab6bc2bf7c2bb4f1c2645415515d8b` | `../native-audit/candidate-A/simde` |
+| Original WolvenKit (`Core`, `RED4`, `Common`, `Modkit`, `App`, lookup dictionaries, templates, icon) | [WolvenKit/WolvenKit](https://github.com/WolvenKit/WolvenKit) | `8597a211b1d19d25a667489185843fffccd26322` | `src/WolvenKit.{Core,RED4,Common,Modkit,App}/`, `src/WolvenKit.Desktop/Assets/WolvenKit.ico` |
+| Kraken decoder & compressor (19 C++/H files) | [WolvenKit/kraken](https://github.com/WolvenKit/kraken) | `f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1` | `native/third_party/kraken/` (SHA-256 verified via `SHA256SUMS.json`) |
+| SIMDe (x86/SSE/SSE2 compatibility headers for ARM64) | [simd-everywhere/simde](https://github.com/simd-everywhere/simde) | `e9cc73da14ab6bc2bf7c2bb4f1c2645415515d8b` | `native/third_party/simde/` (includes `COPYING`) |
 
-These are **source provenance pins**, not a claim that the current sources are packaged or safe to redistribute. They are exact references, not tags such as `latest` or `main`.
+## How original WolvenKit code is integrated
 
-### Example sibling checkout setup
-
-From a new parent `workspace/` directory, after cloning or copying the WolvenKit Avalonia repository into `WolvenKit.Avalonia/`:
-
-```sh
-git clone https://github.com/WolvenKit/WolvenKit.git upstream
-git -C upstream checkout 8597a211b1d19d25a667489185843fffccd26322
-
-mkdir -p native-audit
-git clone https://github.com/WolvenKit/kraken.git native-audit/candidate-A
-git -C native-audit/candidate-A checkout f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1
-git -C native-audit/candidate-A submodule update --init --recursive
-```
-
-A pinned revision can only be checked out if it is available from the named remote. Do not replace a missing commit with the latest branch to force the build. If the SIMDe submodule does not resolve to the expected revision, stop and investigate instead of silently building against another version.
-
-Confirm the exact state:
-
-```sh
-git -C upstream rev-parse HEAD
-git -C native-audit/candidate-A rev-parse HEAD
-git -C native-audit/candidate-A/simde rev-parse HEAD
-
-git -C upstream status --short
-git -C native-audit/candidate-A status --short
-```
-
-The expected hashes are listed in the table above. A nonempty status requires review; a clean tracked tree is part of the established build/evidence workflow.
-
-The maintained build scripts provide dependency checks (see [`scripts/dependencies.py`](../scripts/dependencies.py)). Prefer their verified preflight behavior over ad hoc file copying. If a fresh checkout cannot reproduce these steps, that is a project issue to fix—not something the contributor should conceal by modifying upstream.
-
-## How original WolvenKit code is reused
-
-| Area | What is reused | How it is included | Reason |
+| Area | What is internalized | How it is included | Reason |
 | --- | --- | --- | --- |
-| Archive parsing and CR2W | Original `WolvenKit.Core` and `WolvenKit.RED4` | Original project files built to separate local output | Preserve game-format parsing and generated RED types |
-| Name/hash resolution | `HashService.cs`, `SAsciiString.cs`, embedded lookup resources | Linked source and resources | Keep upstream hash/name behavior |
-| Virtual directory representation | `RedFileSystemModel.cs` | Linked source | Reuse original directory semantics |
-| Project XML | `CP77Mod.cs` | Linked unchanged source | Preserve existing `.cpmodproj` format |
-| Project model | Original `Cp77Project.cs` and `ProjectManager` | Portable subset of `WolvenKit.App` | Own the active project, project archive, and project save lifecycle |
-| Property information | RED4 reflection/type APIs | Referenced assembly | Preserve RED types, ordinals and source metadata |
-| Display-path composition | Adapted logic from original `ChunkViewModel.XPath` | Small project-owned contract function | Preserve display-path behavior without importing the large WPF ViewModel |
-| Native decompression | Pinned Kraken-derived decoder-only source | Generated source compiled with project-owned C++ boundary | Provide the ARM64 decoder path behind a checked native interface |
+| Archive parsing and CR2W | `src/WolvenKit.Core` and `src/WolvenKit.RED4` | First-class `<ProjectReference>` projects in `WolvenKit.Avalonia.slnx` | Preserve game-format parsing and generated RED4 types with zero external build steps |
+| Common & lookup dictionaries | `src/WolvenKit.Common` (101/102 compiled files) + `Resources/*.kark`, `missinghashes.json` | Direct project sources and `<EmbeddedResource>` | Keep upstream hash/name, LUT, PhysX, TweakDB, LocKey, and EF Core SQLite behavior |
+| Modkit pipelines & WScript | `src/WolvenKit.Modkit` (72/72 files) | Direct project sources with cross-platform `NVorbis`, `ClearScript.V8`, `OpusTools` | Full RED4 export/import/unbundle/pack/scripting parity |
+| App ViewModels, Controllers & Tools | `src/WolvenKit.App` (382 compiled non-3D files) + `Resources/{launchprofiles.json,WolvenKitFileDefinitions.xml,TemplateFiles/**}` | Direct project sources | Complete non-3D ViewModel, Controller, Factory, Dialog, and 2D tab parity |
+| Native ARM64 codec | Vendored Kraken C++ + SIMDe headers in `native/third_party/` | Patched at configure time by `native/prepare_decoder.py` and linked behind `native/boundary.cpp` | Offline ARM64 `libwkcodec` build with checked C ABI and SHA-256 input verification |
+| Native x64 binaries | `src/WolvenKit.Core/lib/{kraken.dll,wwtools.dll,libkraken.so,libwwtools.so}` | Packaged strictly per-RID by `WolvenKit.Desktop.csproj` (`win-x64` / `linux-x64` only) | Never leaked into macOS/Linux ARM64 bundles (enforced by `scripts/verify.py`) |
 
-The linked lookup resources used by the adapters include:
+The embedded lookup dictionaries in `src/WolvenKit.Common/Resources/` are:
 
 ```text
+basecruids.kark
 usedhashes.kark
 noderefs.kark
 tweakdbstr.kark
 missinghashes.json
 ```
 
-Their filenames are listed here to make the build's data inputs transparent. Their original provenance and redistribution permissions must be reviewed separately from the source code that reads them.
+### Not included in the current runtime
 
-### Not reused as part of the current runtime
-
-The original **WPF application shell** and its full ViewModels are not compiled into the Avalonia frontend. The original **Common assembly** is also not a runtime dependency merely because selected source files retain `WolvenKit.Common.*` namespaces.
-
-The workbench does not yet reimplement the original 3D viewers (Phase 4), app-level WScript editor/audio player UI, or platform-specific WPF services. `WolvenKit.Modkit` is at 72/72 upstream file parity using `Microsoft.ClearScript.V8` (`7.4.5`, MIT, with per-RID `Microsoft.ClearScript.V8.Native.*` packages in `WolvenKit.Desktop.csproj`) and pure managed `NVorbis` (`0.10.5`, MIT) in place of `NAudio`. `WolvenKit.Common` is at 101/102 compiled upstream file parity (excluding only Windows-only `TexHelperExtensions.cs` for `DirectXTexNet`) using `Microsoft.EntityFrameworkCore.Sqlite` (`9.0.2`, MIT) for `RedDBContext`, `System.Numerics.Vector3` for PhysX `GeometryCacheService`, and `SkiaSharp` + `BCnEncoder.Net` for `RedImage` / `RedImage.Lut`.
+The original **WPF application shell**, Windows-only `DirectXTexNet`/`NAudio`/`Syncfusion`/`HelixToolkit.SharpDX`, and Phase 4 3D preview (`RDTMeshViewModel` + 3D models) are excluded. `WolvenKit.Modkit` is at 72/72 parity using `Microsoft.ClearScript.V8` (`7.4.5`, MIT, with per-RID native packages in `WolvenKit.Desktop.csproj`) and pure managed `NVorbis` (`0.10.5`, MIT). `WolvenKit.Common` is at 101/102 compiled parity using `Microsoft.EntityFrameworkCore.Sqlite` (`9.0.2`, MIT), `System.Numerics.Vector3` for PhysX `GeometryCacheService`, and `SkiaSharp` + `BCnEncoder.Net` for `RedImage` / `RedImage.Lut`.
 
 ## Generated sources and build artifacts
 
-The build uses generated files, but those files are **not canonical source files to edit by hand**.
-
-### Original project model
-
-The desktop project lifecycle now uses the full pinned `Cp77Project` and original `ProjectManager`. The retired [metadata extraction script](../scripts/prepare_reuse.py) remains available for earlier validation and is no longer invoked by the build. [Source provenance](architecture/reader-in-process.md)
-
 ### Native decoder
 
-[`native/prepare_decoder.py`](../native/prepare_decoder.py) derives decoder-only C++ from the pinned Kraken candidate and related helpers. [`native/CMakeLists.txt`](../native/CMakeLists.txt) builds that material with the project-owned boundary implementation.
-
-The current boundary code lives in [`native/boundary.cpp`](../native/boundary.cpp) and [`native/boundary.h`](../native/boundary.h). Its purpose includes checked input/output sizes, guarded/padded buffers and a controlled C ABI. **A boundary is not a license grant or proof of complete memory safety.**
-
-Generated decoder code, local binary output, symbols and packaged application files belong in ignored build directories. Pin verification must run before using generated output so an old binary cannot silently appear to match a new source checkout.
+[`native/prepare_decoder.py`](../native/prepare_decoder.py) verifies SHA-256 digests against `native/third_party/kraken/SHA256SUMS.json`, applies the verified ASan bounds and error-return patches into CMake's build directory, and [`native/CMakeLists.txt`](../native/CMakeLists.txt) builds `libwkcodec` with [`native/boundary.cpp`](../native/boundary.cpp) and [`native/boundary.h`](../native/boundary.h). Generated native outputs stay in ignored `artifacts/` build directories.
 
 ## Managed and desktop packages
 

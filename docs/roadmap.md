@@ -80,12 +80,16 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Unblocked 2D document tabs & toolbars: `RDTLayeredPreviewViewModel` (`.mlmask`/`.texarray`/`.envprobe` via Avalonia `Bitmap`), `RDTWidgetViewModel` (`.inkwidget` via Avalonia/SkiaSharp + XML export), `RedDocumentViewToolbarModel` (1,170 lines linked directly from `upstream/`), and `SectionTimelineViewModel`.
 - Replaced the minimal `AppViewModel.Documents.cs` stub with full upstream `AppViewModel` (+ `AppViewModel.ComplexFiles`, `AppViewModel.WScript`, `AppViewModel.Avalonia`), `MenuBarViewModel`, `RibbonViewModel`, `StatusBarViewModel`, `HomePageViewModel`, `WelcomePageViewModel`, `PluginsToolViewModel`, `AssetBrowserViewModel`, `ProjectExplorerViewModel` + `Watcher`, `PropertiesViewModel`, and all Factories (`Page`/`Dialog`/`Pane`/`Document`), wired into `GenericHost`.
 
+### 11. Stage C — Standalone repository decoupling (`git clone && dotnet build` with zero external checkouts)
+- **Status:** **Verified** on **macOS ARM64** (220 managed tests + native `boundary` CTest + `verify.py` `EXIT CODE 0` + isolated fresh-clone build/native proof in a directory with no sibling `upstream/` or `native-audit/`); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Internalized `WolvenKit.Core` and `WolvenKit.RED4` directly into `src/`, added both to `WolvenKit.Avalonia.slnx`, and replaced all `$(WolvenKitBinaryRoot)` binary `<Reference>` entries with direct `<ProjectReference>` across all 10 projects/props files (guarding x64 native libs strictly per-RID in `WolvenKit.Desktop.csproj`).
+- Materialized all 447 previously linked `.cs` files (`Common` 91, `Modkit` 68, `App` 288), embedded `.kark`/JSON/XML lookup dictionaries, `TemplateFiles/**`, and `Assets/WolvenKit.ico` into `src/`, and removed `<UpstreamRoot>` and `<WolvenKitBinaryRoot>` from `Directory.Build.props`.
+- Vendored the 19 compiled ARM64 Kraken `.cpp`/`.h` sources (with `SHA256SUMS.json` verification) and minimal SIMDe x86/core headers into `native/third_party/`, updated `native/CMakeLists.txt`, `native/prepare_decoder.py`, `scripts/build.py`, `scripts/test.py`, and `scripts/dependencies.py`, and removed retired `scripts/bootstrap.py` and `scripts/prepare_reuse.py`.
+- Added root `LICENSE` (GPL-3.0) and `THIRD-PARTY-NOTICES.md` recording exact upstream provenance commits (`WolvenKit@8597a211`, `kraken@f75df7ab`, `SIMDe@e9cc73da`).
+
 ## Next engineering priorities
 
-### 1. Stage C — Standalone repository decoupling (detach `../upstream/` build dependency)
-- Internalize/vendor `WolvenKit.Core`, `WolvenKit.RED4`, and linked upstream sources into `src/` so a fresh `git clone && dotnet build` works standalone without requiring a sibling `../upstream/` checkout.
-
-### 2. Avalonia UI 1:1 parity (Sprints 1–6)
+### 1. Avalonia UI 1:1 parity (Sprints 1–6)
 - Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout (`Dock.Avalonia`), WolvenKit dark theme, pre-compiled vector file-type icons, virtualized trees/grids, AvaloniaEdit code editor, and UI surfaces on top of the completed Stage A+B ViewModels.
 
 ### 3. Phase 4 — Cross-platform 3D rendering architecture

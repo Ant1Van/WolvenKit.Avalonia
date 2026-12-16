@@ -147,7 +147,7 @@ For visible changes, add a small sanitized screenshot if it helps, but do not at
 
 Commit source, tests, maintained documentation and necessary build metadata. Keep out of version control:
 
-- Original `upstream/` and `native-audit/` checkouts, game archives and local projects.
+- Game archives, local modding projects, and any optional reference checkouts outside this repo.
 - Generated metadata fragments, native decoder outputs, `bin/`, `obj/`, packages and staged app bundles.
 - `evidence/` logs, crash dumps, local test output, IDE caches and temporary files.
 - Tokens, signing keys, private URLs, machine/user-specific paths and credential-bearing configuration.
