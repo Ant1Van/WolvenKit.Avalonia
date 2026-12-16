@@ -32,7 +32,7 @@ public class RedDirectoryViewModel : FileSystemViewModel
 
     public override string Name => _model.Name;
 
-    [Browsable(false)] public string Extension => nameof(ECustomImageKeys.ClosedDirImageKey);
+    [Browsable(false)] public override string Extension => nameof(ECustomImageKeys.ClosedDirImageKey);
 
     [Browsable(false)] public override string DisplayExtension => "";
 

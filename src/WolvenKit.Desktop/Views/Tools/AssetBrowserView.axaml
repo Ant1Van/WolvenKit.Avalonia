@@ -1,0 +1,529 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Tools.AssetBrowserView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:commonIf="clr-namespace:WolvenKit.Common.Interfaces;assembly=WolvenKit.Common"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Controls"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    xmlns:others="clr-namespace:WolvenKit.Desktop.Views.Others"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.App.ViewModels.Tools;assembly=WolvenKit.App"
+    x:DataType="tools:AssetBrowserViewModel"
+    Background="{StaticResource ContentBackground}"
+    Focusable="True"
+    KeyDown="OnViewKeyStateChanged"
+    KeyUp="OnViewKeyStateChanged">
+
+    <Grid RowDefinitions="Auto,1,*">
+        <!-- Row 0: Top Search & Mod Browser toolbar (upstream lines 76-193) -->
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            Padding="3,3,3,3">
+            <Grid
+                ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto"
+                VerticalAlignment="Center">
+                <!-- Collapse all left navigation -->
+                <Button
+                    x:Name="FoldUpButton"
+                    Grid.Column="0"
+                    Classes="wk-tool-icon"
+                    Click="LeftNavigationHomeButton_OnClick"
+                    ToolTip.Tip="Back to top level">
+                    <templates:IconBox
+                        Margin="{DynamicResource WolvenKitMarginMicro}"
+                        IconPack="Codicons"
+                        Kind="FoldUp"
+                        Size="{DynamicResource WolvenKitIconMicro}" />
+                </Button>
+
+                <!-- Mod Browser label + toggle switch -->
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="{DynamicResource WolvenKitMarginSmallHorizontal}"
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    Text="Mod Browser" />
+
+                <ToggleSwitch
+                    x:Name="ModBrowserToggle"
+                    Grid.Column="2"
+                    Classes="wk-switch"
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    IsChecked="{Binding IsModBrowserEnabled, Mode=OneWay}"
+                    Click="OnModBrowserToggleClick"
+                    ToolTip.Tip="Toggle to browse installed mod archives" />
+
+                <!-- Asset Search bar -->
+                <Grid
+                    Grid.Column="3"
+                    ColumnDefinitions="*,Auto">
+                    <TextBox
+                        x:Name="FileSearchBar"
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        MinHeight="26"
+                        Padding="8,3,28,3"
+                        PlaceholderText="Search all game or mod files, e.g. game !quest judy .ent|.app|.mesh"
+                        Text="{Binding SearchBarText, Mode=TwoWay}"
+                        KeyDown="OnSearchBarKeyDown" />
+
+                    <Button
+                        x:Name="SearchSubmitButton"
+                        Grid.Column="0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Margin="0,0,2,0"
+                        Width="22"
+                        Height="22"
+                        Classes="wk-custom"
+                        Click="OnSearchSubmitClick"
+                        ToolTip.Tip="Search archives">
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Search"
+                            Foreground="{StaticResource ForegroundColor_Grey1}"
+                            Size="13" />
+                    </Button>
+                </Grid>
+
+                <!-- Refresh mod browser (visible only in Mod Browser mode) -->
+                <Button
+                    x:Name="ReloadModBrowserButton"
+                    Grid.Column="4"
+                    Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                    Classes="wk-tool-icon"
+                    IsVisible="{Binding IsModBrowserEnabled}"
+                    Click="ReloadModBrowserButton_OnClick"
+                    ToolTip.Tip="Reload mod browser to show new or removed archives">
+                    <templates:IconBox
+                        Margin="{DynamicResource WolvenKitMarginMicro}"
+                        IconPack="Material"
+                        Kind="Refresh"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+
+                <!-- Scan mod archives (visible only in Mod Browser mode) -->
+                <Button
+                    x:Name="ScanModArchivesButton"
+                    Grid.Column="5"
+                    Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                    Classes="wk-tool-icon"
+                    IsVisible="{Binding IsModBrowserEnabled}"
+                    Click="ScanModArchivesButton_OnClick"
+                    ToolTip.Tip="Scan installed archives for unresolved depot paths">
+                    <templates:IconBox
+                        Margin="{DynamicResource WolvenKitMarginMicro}"
+                        IconPack="Material"
+                        Kind="CrosshairsQuestion"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Row 1: 1px horizontal divider -->
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource ContentBackgroundAlt4}" />
+
+        <!-- Row 2: Left Archive Folder Tree (1*) | Splitter (5px) | Right Virtualized File Grid (4*) -->
+        <Grid
+            Grid.Row="2"
+            ColumnDefinitions="1*,5,4*">
+
+            <!-- Left Navigation -->
+            <Grid
+                Grid.Column="0"
+                MinWidth="80"
+                RowDefinitions="Auto,*">
+                <!-- Column header matching SfTreeGrid HeaderText="Archive Name" -->
+                <Border
+                    Grid.Row="0"
+                    Height="{DynamicResource WolvenKitTreeGridRowHeaderHeight}"
+                    Background="{StaticResource ContentBackgroundAlt}"
+                    BorderBrush="{StaticResource ContentBackgroundAlt3}"
+                    BorderThickness="0,0,0,1"
+                    Padding="8,0">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        FontWeight="SemiBold"
+                        Foreground="#CCCCCC"
+                        Text="Archive Name" />
+                </Border>
+
+                <controls:FlatVirtualTreeControl
+                    x:Name="LeftNavigation"
+                    Grid.Row="1"
+                    SelectionMode="Single">
+                    <controls:FlatVirtualTreeControl.RowTemplate>
+                        <DataTemplate
+                            x:CompileBindings="False"
+                            x:DataType="controls:FlatTreeRow">
+                            <Grid
+                                Margin="0,0,4,0"
+                                ColumnDefinitions="Auto,Auto,*"
+                                ToolTip.Tip="{Binding Item.FullName}">
+                                <StackPanel
+                                    Grid.Column="0"
+                                    Margin="{Binding IndentMargin}"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                                    <Button
+                                        Classes="wk-custom"
+                                        Width="16"
+                                        Height="18"
+                                        Padding="0"
+                                        IsVisible="{Binding HasChildren}"
+                                        Click="OnLeftRowExpanderClick">
+                                        <PathIcon
+                                            Width="8"
+                                            Height="8"
+                                            Foreground="{StaticResource ForegroundColor_Grey1}"
+                                            Data="{Binding IsExpanded, Converter={x:Static local:ProjectExplorerConverters.ExpanderGeometry}, FallbackValue={StaticResource WolvenKitChevronRightGeometry}}" />
+                                    </Button>
+                                    <Border
+                                        Width="16"
+                                        Height="18"
+                                        IsVisible="{Binding !HasChildren}" />
+                                </StackPanel>
+
+                                <others:FileIcon
+                                    Grid.Column="1"
+                                    Width="13"
+                                    Height="{DynamicResource WolvenKitTreeGridIconHeight}"
+                                    VerticalAlignment="Center"
+                                    Icon="{Binding Item.Extension}"
+                                    Type="{Binding IsExpanded, Converter={x:Static local:ProjectExplorerConverters.OpenIconType}}" />
+
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                                    VerticalAlignment="Center"
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Text="{Binding Item.Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </controls:FlatVirtualTreeControl.RowTemplate>
+                </controls:FlatVirtualTreeControl>
+            </Grid>
+
+            <!-- Vertical Splitter -->
+            <GridSplitter
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                Background="{StaticResource ContentBackgroundAlt2}"
+                ResizeDirection="Columns" />
+
+            <!-- Right File List -->
+            <DataGrid
+                x:Name="RightFileView"
+                Grid.Column="2"
+                Classes="wk-grid"
+                AutoGenerateColumns="False"
+                IsReadOnly="True"
+                ItemsSource="{Binding RightItems}"
+                SelectionMode="Extended"
+                DoubleTapped="OnRightFileViewDoubleTapped"
+                SelectionChanged="OnRightFileViewSelectionChanged">
+
+                <DataGrid.ContextMenu>
+                    <ContextMenu
+                        x:Name="RightContextMenu"
+                        x:CompileBindings="False"
+                        Opening="OnRightContextMenuOpening"
+                        Closed="OnRightContextMenuClosed"
+                        KeyDown="OnContextMenuKeyStateChanged"
+                        KeyUp="OnContextMenuKeyStateChanged">
+
+                        <MenuItem
+                            x:Name="AddSelectedMenuItem"
+                            Command="{Binding AddSelectedCommand}"
+                            Header="Add selected items to project"
+                            IsVisible="{Binding ProjectLoaded}">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Vaadin"
+                                    Kind="ArrowCircleLeft"
+                                    Foreground="{StaticResource WolvenKitYellow}"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <MenuItem
+                            x:Name="AddFromArchiveMenuItem"
+                            Header="Add selected from archive"
+                            IsVisible="{Binding ProjectLoaded}">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Empty"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <Separator IsVisible="{Binding ProjectLoaded}" />
+
+                        <MenuItem
+                            x:Name="OpenFileOnlyMenuItem"
+                            Command="{Binding OpenFileOnlyCommand}"
+                            Header="Open without adding to project">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="TabPlus"
+                                    Foreground="{StaticResource WolvenKitCyan}"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <Separator />
+
+                        <MenuItem
+                            x:Name="FindUsesMenuItem"
+                            Command="{Binding FindUsesCommand}"
+                            Header="Find used files">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="FileSearch"
+                                    Foreground="White"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <MenuItem
+                            x:Name="FindUsingMenuItem"
+                            Command="{Binding FindUsingCommand}"
+                            Header="Find files using this">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="DatabaseSearch"
+                                    Foreground="White"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <Separator />
+
+                        <MenuItem
+                            x:Name="BrowseToFolderMenuItem"
+                            Command="{Binding BrowseToFolderCommand}"
+                            Header="Browse to asset folder">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="FolderOpen"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <Separator />
+
+                        <MenuItem
+                            x:Name="CopyPathMenuItem"
+                            Command="{Binding CopyRelPathCommand}"
+                            Header="Copy Relative Path">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Vaadin"
+                                    Kind="Copy"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <MenuItem
+                            x:Name="CopyNameMenuItem"
+                            Command="{Binding CopyRelPathFileNameCommand}"
+                            Header="Copy File Name">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Vaadin"
+                                    Kind="CopyOutline"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+
+                        <MenuItem
+                            x:Name="CopyNameNoExtMenuItem"
+                            Command="{Binding CopyRelPathFileNameNoExtensionCommand}"
+                            Header="Copy File Name (no extension)">
+                            <MenuItem.Icon>
+                                <templates:IconBox
+                                    IconPack="Vaadin"
+                                    Kind="CopyOutline"
+                                    Size="{DynamicResource WolvenKitIconMilli}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+
+                <DataGrid.Columns>
+                    <!-- Checkbox selector column -->
+                    <DataGridTemplateColumn
+                        Width="38"
+                        CanUserResize="False"
+                        CanUserSort="False">
+                        <DataGridTemplateColumn.HeaderTemplate>
+                            <DataTemplate>
+                                <CheckBox
+                                    MinWidth="0"
+                                    MinHeight="0"
+                                    Padding="0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Click="OnSelectAllCheckBoxClick" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.HeaderTemplate>
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="commonIf:IFileSystemViewModel">
+                                <CheckBox
+                                    MinWidth="0"
+                                    MinHeight="0"
+                                    Padding="0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    IsChecked="{Binding IsChecked, Mode=TwoWay}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- FileIcon column -->
+                    <DataGridTemplateColumn
+                        Width="24"
+                        CanUserResize="False"
+                        CanUserSort="False">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="commonIf:IFileSystemViewModel">
+                                <others:FileIcon
+                                    Width="13"
+                                    Height="{DynamicResource WolvenKitTreeGridIconHeight}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Icon="{Binding Extension}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- File Name -->
+                    <DataGridTemplateColumn
+                        Width="*"
+                        Header="File Name"
+                        SortMemberPath="Name">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="commonIf:IFileSystemViewModel">
+                                <TextBlock
+                                    Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                                    VerticalAlignment="Center"
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Text="{Binding Name}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding FullName}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Kind -->
+                    <DataGridTextColumn
+                        Width="88"
+                        x:DataType="commonIf:IFileSystemViewModel"
+                        Binding="{Binding DisplayExtension}"
+                        Header="Kind" />
+
+                    <!-- Size -->
+                    <DataGridTextColumn
+                        Width="88"
+                        x:DataType="commonIf:IFileSystemViewModel"
+                        Binding="{Binding SizeString}"
+                        Header="Size"
+                        SortMemberPath="Size" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <!-- Overlay 1: Loading Asset Browser (upstream lines 649-670) -->
+        <Border
+            x:Name="LoadingBorder"
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            Background="{StaticResource ContentBackgroundAlt3}"
+            IsVisible="{Binding LoadVisibility}">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="#7EFFFFFF"
+                    FontSize="{DynamicResource WolvenKitFontHuge}"
+                    FontWeight="Bold"
+                    Text="Loading Asset Browser..."
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Overlay 2: No Project / Read-only Load button (upstream lines 672-701) -->
+        <Border
+            x:Name="NoProjectBorder"
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            IsVisible="{Binding ShouldShowLoadButton}">
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="15">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Foreground="#7EFFFFFF"
+                    FontSize="{DynamicResource WolvenKitFontTitle}"
+                    FontWeight="Bold"
+                    Text="You need a Wolvenkit project to edit files."
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+
+                <Button
+                    HorizontalAlignment="Center"
+                    Classes="wk-surface"
+                    Padding="14,8"
+                    Command="{Binding LoadAssetBrowserCommand}">
+                    <TextBlock
+                        FontSize="{DynamicResource WolvenKitFontMedium}"
+                        Text="Load Asset Browser (read-only)" />
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Overlay 3: Game archives / executable not found (upstream lines 703-733) -->
+        <Border
+            x:Name="NoExecutableBorder"
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            IsVisible="{Binding ShouldShowExecutablePathWarning}">
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="15">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Foreground="#7EFFFFFF"
+                    FontSize="{DynamicResource WolvenKitFontTitle}"
+                    FontWeight="Bold"
+                    Text="The Cyberpunk 2077 game archives could not be found.&#x0a;Please verify the Cyberpunk 2077.exe path in WolvenKit settings."
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+
+                <Button
+                    HorizontalAlignment="Center"
+                    Classes="wk-surface"
+                    Padding="14,8"
+                    Command="{Binding OpenWolvenKitSettingsCommand}">
+                    <TextBlock
+                        FontSize="{DynamicResource WolvenKitFontMedium}"
+                        Text="Open Settings" />
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

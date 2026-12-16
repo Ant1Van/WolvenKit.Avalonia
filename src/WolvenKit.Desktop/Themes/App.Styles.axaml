@@ -340,15 +340,256 @@
         <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
     </Style>
 
-    <!-- Compact DataGrid defaults -->
+    <!-- Compact DataGrid defaults (Syncfusion MaterialDark SfDataGrid 1:1 parity) -->
     <Style Selector="DataGrid.wk-grid">
         <Setter Property="Background" Value="{StaticResource ContentBackground}" />
         <Setter Property="RowBackground" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="GridLinesVisibility" Value="None" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="RowHeight" Value="{DynamicResource WolvenKitTreeGridRowHeight}" />
+        <Setter Property="ColumnHeaderHeight" Value="{DynamicResource WolvenKitTreeGridRowHeaderHeight}" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="CanUserReorderColumns" Value="False" />
+        <Setter Property="CanUserResizeColumns" Value="True" />
+        <Setter Property="CanUserSortColumns" Value="True" />
+    </Style>
+    <Style Selector="DataGrid.wk-grid DataGridColumnHeader">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
+        <Setter Property="Foreground" Value="#CCCCCC" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="MinHeight" Value="{DynamicResource WolvenKitTreeGridRowHeaderHeight}" />
+    </Style>
+    <Style Selector="DataGrid.wk-grid DataGridColumnHeader:pointerover">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="DataGrid.wk-grid DataGridRow">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="MinHeight" Value="{DynamicResource WolvenKitTreeGridRowHeight}" />
+    </Style>
+    <Style Selector="DataGrid.wk-grid DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="#242424" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGrid.wk-grid DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="#2F2F34" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGrid.wk-grid DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="#37373D" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGrid.wk-grid DataGridCell">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+    </Style>
+    <Style Selector="DataGrid.wk-grid DataGridCell:current /template/ Grid#FocusVisual">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- Virtualized Tree ListBox (SfTreeGrid MaterialDark 1:1 parity) -->
+    <Style Selector="ListBox.wk-tree">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0,2,0,0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.wk-tree > ListBoxItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="{DynamicResource WolvenKitTreeGridRowHeight}" />
+        <Setter Property="Height" Value="{DynamicResource WolvenKitTreeGridRowHeight}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.wk-tree > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#242424" />
+    </Style>
+    <Style Selector="ListBox.wk-tree > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#2F2F34" />
+    </Style>
+    <Style Selector="ListBox.wk-tree > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#37373D" />
+    </Style>
+
+    <!-- Tool panel icon buttons (HandyControl ButtonDefault parity) -->
+    <Style Selector="Button.wk-tool-icon">
+        <Setter Property="Background" Value="#262626" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
         <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="GridLinesVisibility" Value="Horizontal" />
-        <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.wk-tool-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.wk-tool-icon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
+    </Style>
+    <Style Selector="Button.wk-tool-icon:disabled">
+        <Setter Property="Opacity" Value="0.38" />
+    </Style>
+
+    <Style Selector="ToggleButton.wk-tool-icon">
+        <Setter Property="Background" Value="#262626" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ToggleButton.wk-tool-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="ToggleButton.wk-tool-icon:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="ToggleButton.wk-tool-icon:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource WolvenKitSammyRedShaded}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Project Explorer 4-tab filter strip buttons (upstream ProjectExplorerView.xaml lines 774-938) -->
+    <Style Selector="Button.wk-pe-tab">
+        <Setter Property="Height" Value="{DynamicResource WolvenKitTabHeight}" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRedShadow}" />
+        <Setter Property="BorderThickness" Value="0,0,0,2" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab:pointerover">
+        <Setter Property="Opacity" Value="0.82" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab.active">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.wk-pe-tab-source">
+        <Setter Property="Height" Value="{DynamicResource WolvenKitTabHeight}" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{StaticResource WolvenKitRedShadow}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab-source:pointerover">
+        <Setter Property="Opacity" Value="0.82" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab-source.active">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab-source.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.wk-pe-tab-resources">
+        <Setter Property="Height" Value="{DynamicResource WolvenKitTabHeight}" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="Black" />
+        <Setter Property="Background" Value="{StaticResource WolvenKitCyanShadow}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab-resources:pointerover">
+        <Setter Property="Opacity" Value="0.82" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab-resources.active">
+        <Setter Property="Background" Value="{StaticResource WolvenKitCyan}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.wk-pe-tab-resources.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource WolvenKitCyan}" />
+        <Setter Property="Foreground" Value="Black" />
+    </Style>
+
+    <!-- Project Explorer row hover inline action buttons (TreeGridButton 1:1 parity) -->
+    <Style Selector="StackPanel.wk-pe-row-actions">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBox.wk-tree > ListBoxItem:pointerover StackPanel.wk-pe-row-actions">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.wk-pe-row-btn">
+        <Setter Property="Padding" Value="4,1" />
+        <Setter Property="Margin" Value="4,0,0,0" />
+        <Setter Property="MinWidth" Value="18" />
+        <Setter Property="MinHeight" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.wk-pe-row-btn:pointerover">
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
+
+    <!-- Compact Mod Browser ToggleSwitch matching MahApps dark red toggle -->
+    <Style Selector="ToggleSwitch.wk-switch">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="OnContent" Value="" />
+        <Setter Property="OffContent" Value="" />
+    </Style>
+    <Style Selector="ToggleSwitch.wk-switch:checked /template/ Border#SwitchKnobBounds">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRed}" />
     </Style>
 
     <!-- Compact TabItem styling matching WolvenKit's high-density UI -->

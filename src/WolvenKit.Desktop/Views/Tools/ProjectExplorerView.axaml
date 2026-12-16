@@ -1,0 +1,699 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Tools.ProjectExplorerView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Controls"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    xmlns:models="clr-namespace:WolvenKit.App.Models;assembly=WolvenKit.App"
+    xmlns:others="clr-namespace:WolvenKit.Desktop.Views.Others"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.App.ViewModels.Tools;assembly=WolvenKit.App"
+    x:DataType="tools:ProjectExplorerViewModel"
+    Background="{StaticResource ContentBackground}"
+    Focusable="True"
+    KeyDown="OnViewKeyDown"
+    KeyUp="OnViewKeyUp">
+
+    <UserControl.Resources>
+        <ContextMenu
+            x:Key="TreeGridContextMenu"
+            x:CompileBindings="False"
+            Opening="OnContextMenuOpening"
+            KeyDown="OnContextMenuKeyStateChanged"
+            KeyUp="OnContextMenuKeyStateChanged">
+
+            <MenuItem
+                x:Name="OpenInMlsbMenuItem"
+                Command="{Binding OpenInMlsbCommand}"
+                Header="Open in MlSetupBuilder">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Empty"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator x:Name="ConvertSeparator" />
+
+            <MenuItem
+                x:Name="ConvertToJsonMenuItem"
+                Command="{Binding ConvertArchiveFileCommand}"
+                Header="Convert to JSON">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="CodeJson"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="ConvertFromJsonMenuItem"
+                Command="{Binding ConvertRawFileCommand}"
+                Header="Convert from JSON">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="CodeJson"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="ExportMenuItem"
+                Command="{Binding ExportArchiveFileCommand}"
+                Header="Export">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Export"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+                <MenuItem
+                    Command="{Binding ExportArchiveFileCommand}"
+                    CommandParameter="False"
+                    Header="Export">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Export"
+                            Size="{DynamicResource WolvenKitIconMilli}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem
+                    Command="{Binding ExportArchiveFileCommand}"
+                    CommandParameter="True"
+                    Header="Export with default settings">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Export"
+                            Size="{DynamicResource WolvenKitIconMilli}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="ImportMenuItem"
+                Command="{Binding ImportRawFileCommand}"
+                Header="Import">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Import"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+                <MenuItem
+                    Command="{Binding ImportRawFileCommand}"
+                    CommandParameter="False"
+                    Header="Import">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Import"
+                            Size="{DynamicResource WolvenKitIconMilli}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem
+                    Command="{Binding ImportRawFileCommand}"
+                    CommandParameter="True"
+                    Header="Import with default settings">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Import"
+                            Size="{DynamicResource WolvenKitIconMilli}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <Separator />
+
+            <MenuItem
+                Command="{Binding DeleteFileCommand}"
+                Header="Delete"
+                InputGesture="Delete">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Delete"
+                        Foreground="{StaticResource WolvenKitRed}"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                Command="{Binding RenameFileCommand}"
+                Header="Rename"
+                InputGesture="F2">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Pencil"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                Command="{Binding CopyFileCommand}"
+                Header="Copy">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ContentCopy"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                Command="{Binding PasteFileCommand}"
+                Header="Paste">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ContentPaste"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+            <MenuItem
+                x:Name="CopyRelPathMenuItem"
+                Command="{Binding CopyRelPathCommand}"
+                Header="Copy relative path to game file">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Vaadin"
+                        Kind="Copy"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="CopyAbsPathFileMenuItem"
+                Command="{Binding CopyAbsPathToCurrentFileCommand}"
+                Header="Copy absolute path">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Vaadin"
+                        Kind="CopyOutline"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="CopyAbsPathFolderMenuItem"
+                Command="{Binding CopyAbsPathToCurrentFolderCommand}"
+                Header="Copy absolute path to containing folder">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Empty"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="CopyAbsPathRawMenuItem"
+                Command="{Binding CopyAbsPathToRawFolderCommand}"
+                Header="Copy absolute path to raw folder">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Empty"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="CopyAbsPathArchiveMenuItem"
+                Command="{Binding CopyAbsPathToArchiveFolderCommand}"
+                Header="Copy absolute path to archive folder">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Empty"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="OpenInAssetBrowserMenuItem"
+                Command="{Binding OpenInAssetBrowserCommand}"
+                Header="Open in Asset Browser">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="ForkAwesome"
+                        Kind="ArrowCircleRight"
+                        Foreground="{StaticResource WolvenKitYellow}"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="OverwriteWithGameFileMenuItem"
+                Command="{Binding OverwriteWithGameFileCommand}"
+                Header="Replace with original">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Recycle"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                x:Name="AddDependenciesMenuItem"
+                Command="{Binding AddDependenciesCommand}"
+                Header="Add dependencies">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="ForkAwesome"
+                        Kind="ArrowCircleDown"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <Separator />
+
+            <MenuItem
+                x:Name="CreateNewDirectoryMenuItem"
+                Command="{Binding CreateNewDirectoryCommand}"
+                Header="Create new folder"
+                InputGesture="F7">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="FolderPlus"
+                        Foreground="{StaticResource WolvenKitTan}"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+
+            <MenuItem
+                Command="{Binding OpenInFileExplorerCommand}"
+                Header="Open in File Explorer">
+                <MenuItem.Icon>
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="FolderOpen"
+                        Foreground="{StaticResource WolvenKitTan}"
+                        Size="{DynamicResource WolvenKitIconMilli}" />
+                </MenuItem.Icon>
+            </MenuItem>
+        </ContextMenu>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Row 0: Upstream 4-tab filter strip (SOURCE | archive | raw | RESOURCES) -->
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            BorderBrush="{StaticResource ContentBackgroundAlt4}"
+            BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+                <Button
+                    x:Name="SourceTabButton"
+                    Classes="wk-pe-tab-source"
+                    Click="OnFilterTabClick"
+                    Content="SOURCE"
+                    Tag="0" />
+                <Button
+                    x:Name="ArchiveTabButton"
+                    Classes="wk-pe-tab"
+                    Click="OnFilterTabClick"
+                    Content="archive"
+                    Tag="1" />
+                <Button
+                    x:Name="RawTabButton"
+                    Classes="wk-pe-tab"
+                    Click="OnFilterTabClick"
+                    Content="raw"
+                    Tag="2" />
+                <Button
+                    x:Name="ResourcesTabButton"
+                    Classes="wk-pe-tab-resources"
+                    Click="OnFilterTabClick"
+                    Content="RESOURCES"
+                    Tag="3" />
+            </StackPanel>
+        </Border>
+
+        <!-- Row 1: Search bar + tree action toolbar (upstream lines 940-1103) -->
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="0,0,0,1">
+            <Grid
+                ColumnDefinitions="*,Auto"
+                RowDefinitions="Auto,Auto">
+
+                <!-- Search bar with inline clear button -->
+                <Grid
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    Margin="{DynamicResource WolvenKitMarginTiny}"
+                    ColumnDefinitions="*,Auto">
+                    <TextBox
+                        x:Name="PESearchBar"
+                        Grid.Column="0"
+                        Background="Transparent"
+                        BorderBrush="Transparent"
+                        BorderThickness="0"
+                        MinHeight="24"
+                        Padding="6,2"
+                        PlaceholderText="Search"
+                        TextChanged="OnSearchTextChanged" />
+
+                    <Button
+                        x:Name="ClearSearchButton"
+                        Grid.Column="1"
+                        Classes="wk-custom"
+                        IsVisible="False"
+                        Width="20"
+                        Height="20"
+                        Click="OnClearSearchClick"
+                        ToolTip.Tip="Clear search">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="ChromeClose"
+                            Foreground="{StaticResource ForegroundColor_Grey1}"
+                            Size="12" />
+                    </Button>
+                </Grid>
+
+                <!-- Left 6 tree control buttons -->
+                <StackPanel
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Margin="{DynamicResource WolvenKitMarginTinyFooter}"
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <Button
+                        x:Name="ExpandAllButton"
+                        Classes="wk-tool-icon"
+                        Click="ExpandAll_OnClick"
+                        ToolTip.Tip="Expand All">
+                        <templates:IconBox
+                            Margin="{DynamicResource WolvenKitMarginTiny}"
+                            IconPack="Material"
+                            Kind="ExpandAll"
+                            Size="{DynamicResource WolvenKitIconTiny}" />
+                    </Button>
+
+                    <Button
+                        x:Name="CollapseAllButton"
+                        Classes="wk-tool-icon"
+                        Click="CollapseAll_OnClick"
+                        ToolTip.Tip="Collapse All">
+                        <templates:IconBox
+                            Margin="{DynamicResource WolvenKitMarginTiny}"
+                            IconPack="Material"
+                            Kind="CollapseAll"
+                            Size="{DynamicResource WolvenKitIconTiny}" />
+                    </Button>
+
+                    <Button
+                        x:Name="ExpandChildrenButton"
+                        Classes="wk-tool-icon"
+                        IsEnabled="{Binding HasSelectedItem}"
+                        Click="ExpandChildren_OnClick"
+                        ToolTip.Tip="Expand Children">
+                        <templates:IconBox
+                            Margin="{DynamicResource WolvenKitMarginTiny}"
+                            IconPack="Material"
+                            Kind="ArrowExpandVertical"
+                            Size="{DynamicResource WolvenKitIconTiny}" />
+                    </Button>
+
+                    <Button
+                        x:Name="CollapseChildrenButton"
+                        Classes="wk-tool-icon"
+                        IsEnabled="{Binding HasSelectedItem}"
+                        Click="CollapseChildren_OnClick"
+                        ToolTip.Tip="Collapse Children">
+                        <templates:IconBox
+                            Margin="{DynamicResource WolvenKitMarginTiny}"
+                            IconPack="Material"
+                            Kind="ArrowCollapseVertical"
+                            Size="{DynamicResource WolvenKitIconTiny}" />
+                    </Button>
+
+                    <Button
+                        x:Name="ScrollToOpenFileButton"
+                        Classes="wk-tool-icon"
+                        IsEnabled="{Binding CanScrollToOpenFile}"
+                        Click="ScrollToOpenFile_OnClick"
+                        ToolTip.Tip="Scroll to open file">
+                        <templates:IconBox
+                            Margin="{DynamicResource WolvenKitMarginTiny}"
+                            IconPack="Material"
+                            Kind="FileEye"
+                            Size="{DynamicResource WolvenKitIconTiny}" />
+                    </Button>
+
+                    <ToggleButton
+                        x:Name="ToggleFlatModeButton"
+                        Classes="wk-tool-icon"
+                        IsChecked="{Binding IsFlatModeEnabled, Mode=TwoWay}"
+                        Click="OnToggleFlatModeClick"
+                        ToolTip.Tip="Toggle Flat File List">
+                        <templates:IconBox
+                            x:Name="ToggleFlatModeIcon"
+                            Margin="{DynamicResource WolvenKitMarginTiny}"
+                            IconPack="Material"
+                            Kind="ViewList"
+                            Size="{DynamicResource WolvenKitIconTiny}" />
+                    </ToggleButton>
+                </StackPanel>
+
+                <!-- Right 2 project action buttons -->
+                <StackPanel
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Margin="{DynamicResource WolvenKitMarginTinyFooter}"
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <Button
+                        x:Name="RefreshButton"
+                        Classes="wk-tool-icon"
+                        Command="{Binding RefreshCommand}"
+                        ToolTip.Tip="Refresh all Files">
+                        <templates:IconBox
+                            Margin="{DynamicResource WolvenKitMarginTiny}"
+                            IconPack="Material"
+                            Kind="Refresh"
+                            Foreground="{StaticResource WolvenKitPurple}"
+                            Size="{DynamicResource WolvenKitIconTiny}" />
+                    </Button>
+
+                    <Button
+                        x:Name="OpenFolderButton"
+                        Classes="wk-tool-icon"
+                        Command="{Binding OpenRootFolderCommand}"
+                        ToolTip.Tip="Open Root Folder">
+                        <templates:IconBox
+                            Margin="{DynamicResource WolvenKitMarginTiny}"
+                            IconPack="Codicons"
+                            Kind="RootFolderOpened"
+                            Foreground="{StaticResource WolvenKitYellow}"
+                            Size="{DynamicResource WolvenKitIconTiny}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Hierarchical Virtual Tree View -->
+        <controls:FlatVirtualTreeControl
+            x:Name="TreeGrid"
+            Grid.Row="2"
+            SelectionMode="Multiple">
+            <controls:FlatVirtualTreeControl.RowTemplate>
+                <DataTemplate
+                    x:CompileBindings="False"
+                    x:DataType="controls:FlatTreeRow">
+                    <Grid
+                        Margin="0,0,6,0"
+                        ColumnDefinitions="Auto,Auto,*,Auto"
+                        HorizontalAlignment="Stretch">
+                        <!-- Depth indent + expander chevron -->
+                        <StackPanel
+                            Grid.Column="0"
+                            Margin="{Binding IndentMargin}"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                            <Button
+                                Classes="wk-custom"
+                                Width="16"
+                                Height="18"
+                                Padding="0"
+                                IsVisible="{Binding HasChildren}"
+                                Click="OnRowExpanderClick">
+                                <PathIcon
+                                    Width="8"
+                                    Height="8"
+                                    Foreground="{StaticResource ForegroundColor_Grey1}"
+                                    Data="{Binding IsExpanded, Converter={x:Static local:ProjectExplorerConverters.ExpanderGeometry}, FallbackValue={StaticResource WolvenKitChevronRightGeometry}}" />
+                            </Button>
+                            <Border
+                                Width="16"
+                                Height="18"
+                                IsVisible="{Binding !HasChildren}" />
+                        </StackPanel>
+
+                        <!-- File/Folder icon -->
+                        <others:FileIcon
+                            Grid.Column="1"
+                            Width="13"
+                            Height="{DynamicResource WolvenKitTreeGridIconHeight}"
+                            VerticalAlignment="Center"
+                            Icon="{Binding Item.Extension}"
+                            Type="{Binding IsExpanded, Converter={x:Static local:ProjectExplorerConverters.OpenIconType}}" />
+
+                        <!-- Name -->
+                        <TextBlock
+                            Grid.Column="2"
+                            Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                            VerticalAlignment="Center"
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            Text="{Binding Item.Name}"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTip.Tip="{Binding Item.RawRelativePath}" />
+
+                        <!-- Upstream 4 hover action buttons: CopyRelPath | OpenInExplorer | OpenFile | Delete -->
+                        <StackPanel
+                            Grid.Column="3"
+                            Classes="wk-pe-row-actions"
+                            Background="{StaticResource ContentBackground}"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                            <Button
+                                Classes="wk-pe-row-btn"
+                                Background="{StaticResource WolvenKitOrange}"
+                                Click="OnRowCopyRelPathClick"
+                                ToolTip.Tip="Copy relative path to game file">
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="ContentCopy"
+                                    Foreground="#222222"
+                                    Size="{DynamicResource WolvenKitIconNano}" />
+                            </Button>
+
+                            <Button
+                                Classes="wk-pe-row-btn"
+                                Background="{StaticResource WolvenKitYellow}"
+                                Click="OnRowOpenInExplorerClick"
+                                ToolTip.Tip="Open in File Explorer">
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="FolderOpen"
+                                    Foreground="#222222"
+                                    Size="{DynamicResource WolvenKitIconNano}" />
+                            </Button>
+
+                            <Button
+                                Classes="wk-pe-row-btn"
+                                Background="{StaticResource WolvenKitCyan}"
+                                IsVisible="{Binding !Item.IsDirectory}"
+                                Click="OnRowOpenFileClick"
+                                ToolTip.Tip="Open this file">
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="TabPlus"
+                                    Foreground="#222222"
+                                    Size="{DynamicResource WolvenKitIconNano}" />
+                            </Button>
+
+                            <Button
+                                Classes="wk-pe-row-btn"
+                                Background="{StaticResource WolvenKitRed}"
+                                Click="OnRowDeleteFileClick"
+                                ToolTip.Tip="Delete this file/folder">
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="Delete"
+                                    Foreground="White"
+                                    Size="{DynamicResource WolvenKitIconNano}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </controls:FlatVirtualTreeControl.RowTemplate>
+        </controls:FlatVirtualTreeControl>
+
+        <!-- Row 2: Flat Table View (upstream TreeGridFlat lines 1180-1283) -->
+        <DataGrid
+            x:Name="TreeGridFlat"
+            Grid.Row="2"
+            Classes="wk-grid"
+            AutoGenerateColumns="False"
+            IsReadOnly="True"
+            IsVisible="False"
+            SelectionMode="Extended"
+            DoubleTapped="OnFlatGridDoubleTapped"
+            SelectionChanged="OnFlatGridSelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn
+                    Width="220"
+                    MinWidth="160"
+                    Header="File Name"
+                    SortMemberPath="Name">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="models:FileSystemModel">
+                            <Grid
+                                Margin="2,0"
+                                ColumnDefinitions="13,*">
+                                <others:FileIcon
+                                    Grid.Column="0"
+                                    Width="13"
+                                    Height="{DynamicResource WolvenKitTreeGridIconHeight}"
+                                    VerticalAlignment="Center"
+                                    Icon="{Binding Extension}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                                    VerticalAlignment="Center"
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Text="{Binding Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn
+                    Width="*"
+                    x:DataType="models:FileSystemModel"
+                    Binding="{Binding GameRelativePath}"
+                    Header="Path" />
+
+                <DataGridTextColumn
+                    Width="75"
+                    MinWidth="65"
+                    x:DataType="models:FileSystemModel"
+                    Binding="{Binding Extension}"
+                    Header="Kind" />
+
+                <DataGridTextColumn
+                    Width="75"
+                    MinWidth="65"
+                    x:DataType="models:FileSystemModel"
+                    Binding="{Binding FileSizeStr}"
+                    Header="Size"
+                    SortMemberPath="FileSize" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Loading overlay -->
+        <TextBlock
+            x:Name="LoadingText"
+            Grid.Row="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Foreground="Gray"
+            FontSize="{DynamicResource WolvenKitFontHuge}"
+            IsVisible="False"
+            Opacity="0.8"
+            Text="Loading..." />
+    </Grid>
+</UserControl>

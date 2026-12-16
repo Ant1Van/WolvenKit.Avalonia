@@ -10,6 +10,8 @@ namespace WolvenKit.Common.Interfaces
 
         public string DisplayExtension { get; }
 
+        public string Extension => DisplayExtension;
+
         public uint Size { get; }
 
         public string SizeString { get; }

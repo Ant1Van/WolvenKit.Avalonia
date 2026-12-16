@@ -12,6 +12,8 @@ public abstract partial class FileSystemViewModel : ObservableObject, IFileSyste
 
     public abstract string DisplayExtension { get; }
 
+    public abstract string Extension { get; }
+
     public abstract uint Size { get; }
 
     public abstract string SizeString { get; }

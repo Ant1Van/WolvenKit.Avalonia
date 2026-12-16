@@ -33,13 +33,13 @@ public class RedFileViewModel : FileSystemViewModel
 
     #region Properties
 
-    [Browsable(false)] public string Extension => _fileEntry.Extension.TrimStart('.');
+    [Browsable(false)] public override string Extension => _fileEntry.Extension.TrimStart('.');
 
     [Browsable(false)] public override string DisplayExtension => Extension;
 
     public override string FullName => _fileEntry.Name;
 
-    public override string Name => Path.GetFileName(FullName);
+    public override string Name => Path.GetFileName(FullName.Replace('\\', Path.DirectorySeparatorChar));
 
     [Display(Name = "Hash")] public string DisplayHash => _fileEntry.Key.ToString();
 
@@ -53,7 +53,12 @@ public class RedFileViewModel : FileSystemViewModel
 
     #endregion Properties
 
-    public string GetParentPath() => Path.GetDirectoryName(_fileEntry.Name).NotNull();
+    public string GetParentPath()
+    {
+        var normalized = _fileEntry.Name.Replace('\\', '/');
+        var lastSlash = normalized.LastIndexOf('/');
+        return lastSlash > 0 ? normalized[..lastSlash].Replace('/', '\\') : string.Empty;
+    }
 
     private string FormatSize(uint size)
     {

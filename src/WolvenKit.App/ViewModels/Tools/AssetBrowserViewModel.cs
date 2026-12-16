@@ -469,18 +469,32 @@ public partial class AssetBrowserViewModel : ToolViewModel
         LeftSelectedItem = null;
         CancelPendingSearch();
 
+        if (LeftItems.Count == 0)
+        {
+            return;
+        }
+
         var fullPath = "";
         var parentDir = LeftItems.ElementAt(0);
         parentDir.IsExpanded = true;
 
-        foreach (var dir in file.GetParentPath().Split(Path.DirectorySeparatorChar))
+        foreach (var dir in file.GetParentPath().Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries))
         {
             fullPath += dir;
-            parentDir = parentDir.Directories
-                .First(x => x.Key == fullPath)
-                .Value;
+            if (!parentDir.Directories.TryGetValue(fullPath, out var nextDir))
+            {
+                nextDir = parentDir.Directories.FirstOrDefault(x =>
+                    string.Equals(x.Key, fullPath, StringComparison.OrdinalIgnoreCase)).Value;
+            }
+
+            if (nextDir is null)
+            {
+                break;
+            }
+
+            parentDir = nextDir;
             parentDir.IsExpanded = true;
-            fullPath += Path.DirectorySeparatorChar;
+            fullPath += '\\';
         }
 
         MoveToFolder(parentDir);

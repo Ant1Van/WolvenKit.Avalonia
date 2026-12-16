@@ -91,6 +91,7 @@ public class FlatVirtualTreeControl : ContentControl
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch,
         };
+        _listBox.Classes.Add("wk-tree");
 
         _listBox.SelectionChanged += OnListSelectionChanged;
         _listBox.DoubleTapped += OnListDoubleTapped;

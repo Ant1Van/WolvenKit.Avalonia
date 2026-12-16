@@ -19,7 +19,12 @@
         <SolidColorBrush x:Key="DockThemeBackgroundBrush" Color="#161616" />
         <SolidColorBrush x:Key="DockThemeBorderLowBrush" Color="#363636" />
         <SolidColorBrush x:Key="DockThemeControlBackgroundBrush" Color="#1F1F1F" />
-        <SolidColorBrush x:Key="DockThemeAccentBrush" Color="#1F1F1F" />
+        <SolidColorBrush x:Key="DockThemeAccentBrush" Color="#363636" />
+        <SolidColorBrush x:Key="DockApplicationAccentBrushLow" Color="#363636" />
+        <SolidColorBrush x:Key="DockApplicationAccentBrushMed" Color="#363636" />
+        <SolidColorBrush x:Key="DockApplicationAccentBrushHigh" Color="#474747" />
+        <SolidColorBrush x:Key="DockApplicationAccentBrushIndicator" Color="#363636" />
+        <SolidColorBrush x:Key="DockApplicationAccentForegroundBrush" Color="#EBEBEB" />
         <SolidColorBrush x:Key="DockThemeForegroundBrush" Color="#EBEBEB" />
         <SolidColorBrush x:Key="DockToolChromeIconBrush" Color="#CCCCCC" />
 
@@ -151,6 +156,25 @@
                 </Border>
             </DataTemplate>
         </Setter>
+    </Style>
+    <Style Selector="dockControls|DocumentControl /template/ Border#PART_BorderFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Height" Value="1" />
+    </Style>
+    <Style Selector="dockControls|DocumentControl:active /template/ Border#PART_BorderFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Height" Value="1" />
+    </Style>
+    <Style Selector="dockControls|DocumentControl /template/ Grid#PART_BorderFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStrip /template/ Border#PART_BorderFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Height" Value="1" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStrip:active /template/ Border#PART_BorderFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Height" Value="1" />
     </Style>
 
     <!-- DocumentTabStrip & DocumentTabStripItem (upstream DockingAdapter.xaml lines 174-210) -->
