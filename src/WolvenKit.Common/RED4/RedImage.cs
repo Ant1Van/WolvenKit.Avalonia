@@ -620,6 +620,13 @@ public partial class RedImage : IDisposable
 
     private (STextureGroupSetup, rendRenderTextureBlobPC) GetSetupAndBlob(RedImageTransformSettings settings)
     {
+        var outFormat = CommonFunctions.GetDXGIFormat(settings.Compression, settings.RawFormat, settings.IsGamma);
+
+        if (_dimension == TEX_DIMENSION.TEX_DIMENSION_TEXTURE3D && _volumeRgbaFloat is not null && _depth > 1)
+        {
+            return GetSetupAndBlob3D(settings, outFormat);
+        }
+
         var workPixels = (byte[])_rgbaPixels.Clone();
         var work = new RedImage(workPixels, _width, _height, _format);
         if (settings.VFlip)
@@ -636,7 +643,6 @@ public partial class RedImage : IDisposable
             }
         }
 
-        var outFormat = CommonFunctions.GetDXGIFormat(settings.Compression, settings.RawFormat, settings.IsGamma);
         var ddsBytes = EncodeToDds(workPixels, _width, _height, outFormat, settings.GenerateMipMaps, out var mipCount);
         var pixelPayload = ddsBytes.Length > 148 ? ddsBytes[148..] : ddsBytes;
 
@@ -683,6 +689,129 @@ public partial class RedImage : IDisposable
             h = Math.Max(1, h / 2);
         }
         blob.Header.TextureInfo.SliceSize = offset;
+        blob.TextureData = new SerializationDeferredDataBuffer(pixelPayload)
+        {
+            Buffer = { Flags = 131072 }
+        };
+
+        return (setup, blob);
+    }
+
+    private (STextureGroupSetup, rendRenderTextureBlobPC) GetSetupAndBlob3D(RedImageTransformSettings settings, DXGI_FORMAT outFormat)
+    {
+        var voxels = (float[])_volumeRgbaFloat!.Clone();
+        if (settings.VFlip)
+        {
+            var sliceFloats = _width * _height * 4;
+            var rowFloats = _width * 4;
+            var tmpRow = new float[rowFloats];
+            for (var z = 0; z < _depth; z++)
+            {
+                var sliceBase = z * sliceFloats;
+                for (var y = 0; y < _height / 2; y++)
+                {
+                    var top = sliceBase + y * rowFloats;
+                    var bot = sliceBase + (_height - 1 - y) * rowFloats;
+                    Array.Copy(voxels, top, tmpRow, 0, rowFloats);
+                    Array.Copy(voxels, bot, voxels, top, rowFloats);
+                    Array.Copy(tmpRow, 0, voxels, bot, rowFloats);
+                }
+            }
+        }
+
+        var voxelCount = _width * _height * _depth;
+        byte[] pixelPayload;
+        switch (outFormat)
+        {
+            case DXGI_FORMAT.DXGI_FORMAT_R32G32B32A32_FLOAT:
+                pixelPayload = new byte[voxelCount * 16];
+                Buffer.BlockCopy(voxels, 0, pixelPayload, 0, pixelPayload.Length);
+                break;
+            case DXGI_FORMAT.DXGI_FORMAT_R16G16B16A16_FLOAT:
+                pixelPayload = new byte[voxelCount * 8];
+                for (var i = 0; i < voxelCount * 4; i++)
+                {
+                    var bits = BitConverter.HalfToUInt16Bits((System.Half)voxels[i]);
+                    pixelPayload[i * 2] = (byte)(bits & 0xFF);
+                    pixelPayload[i * 2 + 1] = (byte)(bits >> 8);
+                }
+                break;
+            case DXGI_FORMAT.DXGI_FORMAT_R16G16B16A16_UNORM:
+                pixelPayload = new byte[voxelCount * 8];
+                for (var i = 0; i < voxelCount * 4; i++)
+                {
+                    var v = (ushort)Math.Clamp(MathF.Round(voxels[i] * 65535f), 0f, 65535f);
+                    pixelPayload[i * 2] = (byte)(v & 0xFF);
+                    pixelPayload[i * 2 + 1] = (byte)(v >> 8);
+                }
+                break;
+            case DXGI_FORMAT.DXGI_FORMAT_R10G10B10A2_UNORM:
+                pixelPayload = new byte[voxelCount * 4];
+                for (var v = 0; v < voxelCount; v++)
+                {
+                    var s = v * 4;
+                    var r = (uint)Math.Clamp(MathF.Round(voxels[s] * 1023f), 0f, 1023f);
+                    var g = (uint)Math.Clamp(MathF.Round(voxels[s + 1] * 1023f), 0f, 1023f);
+                    var b = (uint)Math.Clamp(MathF.Round(voxels[s + 2] * 1023f), 0f, 1023f);
+                    var a = (uint)Math.Clamp(MathF.Round(voxels[s + 3] * 3f), 0f, 3f);
+                    var packed = r | (g << 10) | (b << 20) | (a << 30);
+                    BitConverter.TryWriteBytes(pixelPayload.AsSpan(v * 4, 4), packed);
+                }
+                break;
+            case DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM:
+            case DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
+                pixelPayload = new byte[voxelCount * 4];
+                for (var v = 0; v < voxelCount; v++)
+                {
+                    var s = v * 4;
+                    pixelPayload[s] = (byte)Math.Clamp(MathF.Round(voxels[s + 2] * 255f), 0f, 255f);
+                    pixelPayload[s + 1] = (byte)Math.Clamp(MathF.Round(voxels[s + 1] * 255f), 0f, 255f);
+                    pixelPayload[s + 2] = (byte)Math.Clamp(MathF.Round(voxels[s] * 255f), 0f, 255f);
+                    pixelPayload[s + 3] = (byte)Math.Clamp(MathF.Round(voxels[s + 3] * 255f), 0f, 255f);
+                }
+                break;
+            default:
+                outFormat = DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM;
+                pixelPayload = new byte[voxelCount * 4];
+                for (var i = 0; i < voxelCount * 4; i++)
+                {
+                    pixelPayload[i] = (byte)Math.Clamp(MathF.Round(voxels[i] * 255f), 0f, 255f);
+                }
+                break;
+        }
+
+        var setup = new STextureGroupSetup
+        {
+            HasMipchain = false,
+            Compression = settings.Compression,
+            RawFormat = settings.RawFormat,
+            IsGamma = DDSUtils.IsSRGB(outFormat),
+            AllowTextureDowngrade = settings.AllowTextureDowngrade,
+            AlphaToCoverageThreshold = settings.AlphaToCoverageThreshold,
+            Group = settings.TextureGroup,
+            IsStreamable = settings.IsStreamable,
+            PlatformMipBiasPC = 0,
+            PlatformMipBiasConsole = 0,
+        };
+
+        var (rowPitch, slicePitch) = DDSUtils.ComputePitch(outFormat, _width, _height);
+        var blob = new rendRenderTextureBlobPC();
+        blob.Header.Flags = Flags;
+        blob.Header.Version = Version;
+        blob.Header.SizeInfo.Width = (CUInt16)_width;
+        blob.Header.SizeInfo.Height = (CUInt16)_height;
+        blob.Header.SizeInfo.Depth = (CUInt16)_depth;
+        blob.Header.TextureInfo.DataAlignment = 8;
+        blob.Header.TextureInfo.MipCount = 1;
+        blob.Header.TextureInfo.Type = GpuWrapApieTextureType.TEXTYPE_3D;
+        blob.Header.TextureInfo.TextureDataSize = (uint)pixelPayload.Length;
+        blob.Header.TextureInfo.SliceCount = 1;
+        blob.Header.TextureInfo.SliceSize = (uint)pixelPayload.Length;
+        blob.Header.MipMapInfo.Add(new rendRenderTextureBlobMipMapInfo
+        {
+            Layout = { RowPitch = (uint)rowPitch, SlicePitch = (uint)slicePitch },
+            Placement = { Offset = 0, Size = (uint)pixelPayload.Length }
+        });
         blob.TextureData = new SerializationDeferredDataBuffer(pixelPayload)
         {
             Buffer = { Flags = 131072 }
