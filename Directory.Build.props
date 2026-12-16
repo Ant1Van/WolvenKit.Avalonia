@@ -4,7 +4,5 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <UpstreamRoot>$(MSBuildThisFileDirectory)../upstream</UpstreamRoot>
-    <WolvenKitBinaryRoot Condition="'$(WolvenKitBinaryRoot)'==''">$(MSBuildThisFileDirectory)artifacts/upstream-build</WolvenKitBinaryRoot>
   </PropertyGroup>
 </Project>

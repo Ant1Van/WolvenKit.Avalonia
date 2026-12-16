@@ -7,49 +7,12 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../WolvenKit.Common/WolvenKit.Common.csproj" />
-    <Reference Include="WolvenKit.Core">
-      <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="WolvenKit.RED4">
-      <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="../WolvenKit.Core/WolvenKit.Core.csproj" />
+    <ProjectReference Include="../WolvenKit.RED4/WolvenKit.RED4.csproj" />
     <PackageReference Include="Microsoft.ClearScript.V8" Version="7.4.5" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="NVorbis" Version="0.10.5" />
     <PackageReference Include="SharpGLTF.Toolkit" Version="1.0.3" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/Exceptions/*.cs" Link="Exceptions/%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/Extensions/*.cs" Link="Extensions/%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/Resources/*.cs" Link="Resources/%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Build.cs" Link="RED4/Build.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Export.cs" Link="RED4/Export.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Import.cs" Link="RED4/Import.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/ModToolExtensions.cs" Link="RED4/ModToolExtensions.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/ModTools.Helper.cs" Link="RED4/ModTools.Helper.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/ModTools.Types.cs" Link="RED4/ModTools.Types.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/ModTools.cs" Link="RED4/ModTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Pack.cs" Link="RED4/Pack.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Rebuild.cs" Link="RED4/Rebuild.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/RedConverter.cs" Link="RED4/RedConverter.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/RedMod.cs" Link="RED4/RedMod.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Unbundle.cs" Link="RED4/Unbundle.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Serialization/**/*.cs" Link="RED4/Serialization/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Sounds/*.cs" Link="RED4/Sounds/%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tasks/*.cs" Link="RED4/Tasks/%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/Scripting/*.cs" Link="Scripting/%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/Animation/*.cs" Link="RED4/Tools/Animation/%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/Common/*.cs" Link="RED4/Tools/Common/%(Filename)%(Extension)" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/AnimationTools.cs" Link="RED4/Tools/AnimationTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/EntityTools.cs" Link="RED4/Tools/EntityTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/MaterialTools.cs" Link="RED4/Tools/MaterialTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/MeshImportTools.cs" Link="RED4/Tools/MeshImportTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/MeshTools.cs" Link="RED4/Tools/MeshTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/MlmaskImportTools.cs" Link="RED4/Tools/MlmaskImportTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/MlmaskTools.cs" Link="RED4/Tools/MlmaskTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/MorphTargetImportTools.cs" Link="RED4/Tools/MorphTargetImportTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/MorphTargetTools.cs" Link="RED4/Tools/MorphTargetTools.cs" />
-    <Compile Include="$(UpstreamRoot)/WolvenKit.Modkit/RED4/Tools/RigTools.cs" Link="RED4/Tools/RigTools.cs" />
   </ItemGroup>
 </Project>

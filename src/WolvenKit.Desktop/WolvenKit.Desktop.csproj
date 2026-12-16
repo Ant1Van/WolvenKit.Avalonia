@@ -1,58 +1,67 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault><ApplicationIcon>$(UpstreamRoot)/WolvenKit/Resources/Media/Images/Icons/Application/TaskBarIcon.ico</ApplicationIcon></PropertyGroup><ItemGroup>
-<AvaloniaResource Include="$(UpstreamRoot)/WolvenKit/Resources/Media/Images/Icons/Application/TaskBarIcon.ico" Link="Assets/WolvenKit.ico" />
-<ProjectReference Include="../WolvenKit.App/WolvenKit.App.csproj" />
-<ProjectReference Include="../WolvenKit.Codec/WolvenKit.Codec.csproj" />
-<PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.2" />
-<PackageReference Include="Splat.Microsoft.Extensions.DependencyInjection" Version="15.3.1" />
-<Reference Include="WolvenKit.RED4">
-  <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath>
-</Reference>
-<Reference Include="WolvenKit.Core">
-  <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath>
-</Reference>
-<ProjectReference Include="../WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
-<ProjectReference Include="../WolvenKit.Application/WolvenKit.Application.csproj" />
-<ProjectReference Include="../WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
-<PackageReference Include="Avalonia" Version="12.1.6" /><PackageReference Include="Avalonia.Skia" Version="12.1.6" /><PackageReference Include="Avalonia.HarfBuzz" Version="12.1.6" /><PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
-</ItemGroup>
-<PropertyGroup>
-  <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</RuntimeIdentifier>
-  <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('osx-'))">macOS</DesktopPlatform>
-  <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('win-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows')))">Windows</DesktopPlatform>
-  <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('linux-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux')))">Linux</DesktopPlatform>
-</PropertyGroup>
-<ItemGroup Condition="'$(DesktopPlatform)' == 'macOS'">
-  <PackageReference Include="Avalonia.Native" Version="12.1.6" />
-  <PackageReference Include="Microsoft.ClearScript.V8.Native.osx-arm64" Version="7.4.5" />
-</ItemGroup>
-<ItemGroup Condition="'$(DesktopPlatform)' == 'Windows'">
-  <PackageReference Include="Avalonia.Win32" Version="12.1.6" />
-  <PackageReference Include="Microsoft.ClearScript.V8.Native.win-x64" Version="7.4.5" />
-</ItemGroup>
-<ItemGroup Condition="'$(DesktopPlatform)' == 'Linux'">
-  <PackageReference Include="Avalonia.X11" Version="12.1.6" />
-</ItemGroup>
-<ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' or ('$(RuntimeIdentifier)' == '' and '$(DesktopPlatform)' == 'Linux' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64')">
-  <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-x64" Version="7.4.5" />
-</ItemGroup>
-<ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-arm64' or ('$(RuntimeIdentifier)' == '' and '$(DesktopPlatform)' == 'Linux' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64')">
-  <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-arm64" Version="7.4.5" />
-</ItemGroup>
-<PropertyGroup Condition="'$(DesktopPlatform)' == 'macOS'"><DefineConstants>$(DefineConstants);WK_MACOS</DefineConstants></PropertyGroup>
-<PropertyGroup Condition="'$(DesktopPlatform)' == 'Windows'"><DefineConstants>$(DefineConstants);WK_WINDOWS</DefineConstants></PropertyGroup>
-<PropertyGroup Condition="'$(EnableGuiLab)' == 'true'">
-  <DefineConstants>$(DefineConstants);WK_GUI_LAB</DefineConstants>
-</PropertyGroup>
-<ItemGroup Condition="'$(DesktopPlatform)' == 'Windows'">
-  <Content Include="$(UpstreamRoot)/WolvenKit.Core/lib/kraken.dll" Link="kraken.dll"
-           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  <Content Include="$(UpstreamRoot)/WolvenKit.Core/lib/wwtools.dll" Link="wwtools.dll"
-           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-</ItemGroup>
-<ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
-  <Content Include="$(UpstreamRoot)/WolvenKit.Core/lib/libkraken.so" Link="libkraken.so"
-           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  <Content Include="$(UpstreamRoot)/WolvenKit.Core/lib/libwwtools.so" Link="libwwtools.so"
-           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-</ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon>Assets/WolvenKit.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/WolvenKit.ico" />
+    <ProjectReference Include="../WolvenKit.App/WolvenKit.App.csproj" />
+    <ProjectReference Include="../WolvenKit.Codec/WolvenKit.Codec.csproj" />
+    <ProjectReference Include="../WolvenKit.RED4/WolvenKit.RED4.csproj" />
+    <ProjectReference Include="../WolvenKit.Core/WolvenKit.Core.csproj" />
+    <ProjectReference Include="../WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
+    <ProjectReference Include="../WolvenKit.Application/WolvenKit.Application.csproj" />
+    <ProjectReference Include="../WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.2" />
+    <PackageReference Include="Splat.Microsoft.Extensions.DependencyInjection" Version="15.3.1" />
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+  </ItemGroup>
+  <PropertyGroup>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</RuntimeIdentifier>
+    <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('osx-'))">macOS</DesktopPlatform>
+    <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('win-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows')))">Windows</DesktopPlatform>
+    <DesktopPlatform Condition="$(RuntimeIdentifier.StartsWith('linux-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux')))">Linux</DesktopPlatform>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DesktopPlatform)' == 'macOS'">
+    <PackageReference Include="Avalonia.Native" Version="12.1.6" />
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.osx-arm64" Version="7.4.5" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(DesktopPlatform)' == 'Windows'">
+    <PackageReference Include="Avalonia.Win32" Version="12.1.6" />
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.win-x64" Version="7.4.5" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(DesktopPlatform)' == 'Linux'">
+    <PackageReference Include="Avalonia.X11" Version="12.1.6" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' or ('$(RuntimeIdentifier)' == '' and '$(DesktopPlatform)' == 'Linux' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64')">
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-x64" Version="7.4.5" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-arm64' or ('$(RuntimeIdentifier)' == '' and '$(DesktopPlatform)' == 'Linux' and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64')">
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-arm64" Version="7.4.5" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(DesktopPlatform)' == 'macOS'">
+    <DefineConstants>$(DefineConstants);WK_MACOS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(DesktopPlatform)' == 'Windows'">
+    <DefineConstants>$(DefineConstants);WK_WINDOWS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EnableGuiLab)' == 'true'">
+    <DefineConstants>$(DefineConstants);WK_GUI_LAB</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DesktopPlatform)' == 'Windows'">
+    <Content Include="../WolvenKit.Core/lib/kraken.dll" Link="kraken.dll"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../WolvenKit.Core/lib/wwtools.dll" Link="wwtools.dll"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
+    <Content Include="../WolvenKit.Core/lib/libkraken.so" Link="libkraken.so"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../WolvenKit.Core/lib/libwwtools.so" Link="libwwtools.so"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
