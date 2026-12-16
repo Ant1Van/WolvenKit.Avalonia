@@ -2,12 +2,246 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Base Window defaults -->
+    <!-- Base Window & TextBlock defaults (upstream App.xaml lines 162-165) -->
     <Style Selector="Window">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
-        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
         <Setter Property="FontFamily" Value="{StaticResource WolvenKitUiFont}" />
         <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+    </Style>
+
+    <Style Selector="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+    </Style>
+
+    <!-- WolvenkitTextBoxStyle global defaults (upstream App.Styles.xaml lines 322-339) -->
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitTinyRadius}" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+    </Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAlt}" />
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- WolvenKit ComboBox global defaults -->
+    <Style Selector="ComboBox">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitTinyRadius}" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+    </Style>
+    <Style Selector="ComboBox:pointerover /template/ Border#Background">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAlt}" />
+    </Style>
+
+    <!-- Slim 8px ScrollBar matching upstream App.Styles.xaml lines 880-1002 -->
+    <Style Selector="ScrollBar:vertical">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="MinWidth" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ScrollBar:horizontal">
+        <Setter Property="Height" Value="8" />
+        <Setter Property="MinHeight" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- ToolTip dark styling (upstream App.Styles.xaml lines 270-276) -->
+    <Style Selector="ToolTip">
+        <Setter Property="Background" Value="#141414" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="8,5" />
+    </Style>
+
+    <!-- WolvenkitPlaceholderStyle & WolvenkitExplanationStyle (upstream App.Styles.xaml lines 278-295) -->
+    <Style Selector="TextBlock.wk-placeholder">
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor_Grey_Inactive}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.wk-explanation">
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor_Grey1}" />
+        <Setter Property="Margin" Value="{DynamicResource WolvenKitMarginBottom}" />
+    </Style>
+
+    <!-- HandyControl ButtonCustom / ToggleButtonCustom parity (flat borderless icon buttons) -->
+    <Style Selector="Button.wk-custom">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.wk-custom:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.wk-custom:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#22FFFFFF" />
+    </Style>
+
+    <Style Selector="ToggleButton.wk-custom">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.wk-custom:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.wk-custom:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.wk-custom:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- WelcomeButton style (exact upstream WelcomePageView.xaml lines 47-58) -->
+    <Style Selector="Button.wk-welcome">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitTinyRadius}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.wk-welcome:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.wk-welcome:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- WelcomePage social button variant (centered icon+text inside ContentBackgroundAlt) -->
+    <Style Selector="Button.wk-welcome-social">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitTinyRadius}" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.wk-welcome-social:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.wk-welcome-social:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- WelcomePage Project Card button (exact upstream CardViewItemStyle lines 77-107) -->
+    <Style Selector="Button.wk-project-card">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.wk-project-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#2D2D30" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button.wk-project-card:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#36363A" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+    <!-- HomePage Left Sidebar Continue to Editor button (upstream HomePageView.xaml lines 52-83) -->
+    <Style Selector="Button.wk-home-continue">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitTinyRadius}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.wk-home-continue:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.wk-home-continue:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- HomePage Left Sidebar TabItem (exact upstream HomePageView.xaml lines 164-201) -->
+    <Style Selector="TabItem.wk-home-tab">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    x:Name="PART_TabBorder"
+                    Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="3,0,0,0">
+                    <ContentPresenter
+                        x:Name="PART_ContentPresenter"
+                        Width="{DynamicResource WolvenKitHomeButtonWidth}"
+                        Height="{DynamicResource WolvenKitHomeButtonHeight}"
+                        Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Content="{TemplateBinding Header}"
+                        ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="TabItem.wk-home-tab:selected">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRed}" />
+    </Style>
+    <Style Selector="TabItem.wk-home-tab:pointerover">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
     </Style>
 
     <!-- High-density flat WolvenKit toolbar button -->
@@ -17,7 +251,7 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="{DynamicResource WolvenKitMarginTinyHorizontal}" />
         <Setter Property="CornerRadius" Value="3" />
-        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
     </Style>
     <Style Selector="Button.wk-toolbar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt5}" />
@@ -29,37 +263,77 @@
         <Setter Property="Opacity" Value="0.45" />
     </Style>
 
-    <!-- Primary WolvenKit Red action button -->
+    <!-- ModernButtonStyle / ModernToggleButtonStyle (upstream App.Styles.xaml lines 739-816) -->
+    <Style Selector="Button.wk-modern">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource CustomSliderHighlightBrush}" />
+        <Setter Property="Width" Value="45" />
+        <Setter Property="Height" Value="45" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Button.wk-modern:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#22FFFFFF" />
+    </Style>
+    <Style Selector="Button.wk-modern:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#44FFFFFF" />
+    </Style>
+
+    <!-- DialogButtonStyle / DialogPrimaryButtonStyle (upstream App.Styles.xaml lines 819-866) -->
+    <Style Selector="Button.wk-dialog">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="MinWidth" Value="60" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+    </Style>
+    <Style Selector="Button.wk-dialog:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Primary WolvenKit Red action button (DialogPrimaryButtonStyle) -->
     <Style Selector="Button.wk-accent">
         <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitTinyRadius}" />
+        <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="12,6" />
     </Style>
     <Style Selector="Button.wk-accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{StaticResource WolvenKitSammyRedShaded}" />
+        <Setter Property="Foreground" Value="White" />
     </Style>
     <Style Selector="Button.wk-accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{StaticResource WolvenKitRedShadow}" />
+        <Setter Property="Foreground" Value="White" />
     </Style>
 
-    <!-- Surface card button (WelcomePage, HomePage, Settings) -->
+    <!-- Surface action button (HomePage Plugins/Settings header buttons) -->
     <Style Selector="Button.wk-surface">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
-        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
-        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitSmallRadius}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitTinyRadius}" />
+        <Setter Property="Padding" Value="{DynamicResource WolvenKitMarginHorizontal}" />
+        <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Button.wk-surface:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.wk-surface:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Foreground" Value="White" />
     </Style>
 
     <!-- Menu & MenuItem styling -->
     <Style Selector="Menu.wk-menubar">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
-        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
     </Style>
     <Style Selector="Menu.wk-menubar > MenuItem">
         <Setter Property="Padding" Value="10,5" />
@@ -77,10 +351,69 @@
         <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
     </Style>
 
+    <!-- Compact TabItem styling matching WolvenKit's high-density UI -->
+    <Style Selector="TabItem">
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="10,4" />
+    </Style>
+
     <!-- ProgressBar WolvenKit Red -->
     <Style Selector="ProgressBar.wk-progress">
         <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
         <Setter Property="Background" Value="#131313" />
+    </Style>
+
+    <!-- PluginsToolView compact action buttons (Install / Open / Remove) -->
+    <Style Selector="Button.wk-plugin-action">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.wk-plugin-action:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAlt}" />
+    </Style>
+    <Style Selector="Button.wk-plugin-action:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.wk-plugin-action:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <!-- PropertyGrid styles (Syncfusion MaterialDark PropertyGrid 1:1 parity) -->
+    <Style Selector="Border.wk-prop-category-header">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="BorderThickness" Value="0,1,0,1" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.wk-prop-category-header:pointerover">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+    </Style>
+
+    <Style Selector="Border.wk-prop-row">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderBrush" Value="#242424" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="Border.wk-prop-row:pointerover">
+        <Setter Property="Background" Value="#1E1E1E" />
+    </Style>
+    <Style Selector="Border.wk-prop-row.selected">
+        <Setter Property="Background" Value="#252528" />
     </Style>
 
     <!-- Modal card container -->

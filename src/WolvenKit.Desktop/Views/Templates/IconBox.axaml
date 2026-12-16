@@ -11,5 +11,11 @@
             x:Name="PART_Icon"
             HorizontalAlignment="Center"
             VerticalAlignment="Center" />
+        <Path
+            x:Name="PART_GeometryPath"
+            IsVisible="False"
+            Stretch="Uniform"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center" />
     </Grid>
 </UserControl>

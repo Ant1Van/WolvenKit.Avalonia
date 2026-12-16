@@ -1,0 +1,650 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.HomePage.Pages"
+    xmlns:pagesVm="clr-namespace:WolvenKit.App.ViewModels.HomePage.Pages;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.HomePage.Pages.WelcomePageView"
+    x:DataType="pagesVm:WelcomePageViewModel"
+    Background="Transparent">
+
+    <UserControl.Resources>
+        <local:ProjectColorToBrushConverter x:Key="ProjectColorToBrushConverter" />
+
+        <!-- Exact 1:1 port of upstream CardViewItemStyle (WelcomePageView.xaml lines 60-283) -->
+        <DataTemplate x:Key="ProjectCardTemplate" x:CompileBindings="False">
+            <Grid
+                Margin="0,0,0,10"
+                ColumnDefinitions="300,Auto">
+                <!-- Left clickable card (300px wide) -->
+                <Button
+                    Grid.Column="0"
+                    Padding="0"
+                    Classes="wk-project-card"
+                    ToolTip.Tip="{Binding ProjectPath}"
+                    Click="OnProjectCardClicked">
+                    <Grid Width="300">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{DynamicResource WolvenKitWelcomeCardSammyWidth}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 70x70 colored Sammy tile -->
+                        <Border
+                            Grid.Column="0"
+                            Height="{DynamicResource WolvenKitWelcomeCardSammyHeight}"
+                            CornerRadius="3"
+                            Background="{Binding ProjectColor, Converter={StaticResource ProjectColorToBrushConverter}}">
+                            <Image
+                                Width="{DynamicResource WolvenKitWelcomeCardSammyClipHeight}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Stretch="Uniform"
+                                Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Alpha_Mask.png" />
+                        </Border>
+
+                        <!-- Project name, path, date -->
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="10,5,0,8"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Foreground="White"
+                                FontSize="{DynamicResource WolvenKitFontMedium}"
+                                FontWeight="Bold"
+                                Text="{Binding SafeName}"
+                                TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock
+                                Margin="0,1,0,2"
+                                HorizontalAlignment="Left"
+                                Foreground="#999999"
+                                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                Text="{Binding ProjectPath}"
+                                TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock
+                                FontSize="{DynamicResource WolvenKitFontAltTitle}"
+                                Foreground="{StaticResource ForegroundColor}"
+                                Text="{Binding CreationDate}" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <!-- Right vertical action column (Star / Folder / Close) -->
+                <StackPanel
+                    Grid.Column="1"
+                    Margin="0,0,10,0"
+                    VerticalAlignment="Center"
+                    Orientation="Vertical">
+                    <ToggleButton
+                        Padding="{DynamicResource WolvenKitWelcomeTogglePadding}"
+                        Classes="wk-custom"
+                        IsChecked="{Binding IsPinned, Mode=TwoWay}"
+                        ToolTip.Tip="Pin project">
+                        <Panel>
+                            <templates:IconBox
+                                IconPack="Codicons"
+                                Kind="StarEmpty"
+                                Size="{DynamicResource WolvenKitIconTiny}"
+                                Foreground="White"
+                                IsVisible="{Binding !IsPinned}" />
+                            <templates:IconBox
+                                IconPack="Codicons"
+                                Kind="StarFull"
+                                Size="{DynamicResource WolvenKitIconTiny}"
+                                Foreground="White"
+                                IsVisible="{Binding IsPinned}" />
+                        </Panel>
+                    </ToggleButton>
+
+                    <Button
+                        Padding="{DynamicResource WolvenKitWelcomeTogglePadding}"
+                        Classes="wk-custom"
+                        ToolTip.Tip="Find in Explorer"
+                        Click="OnOpenInExplorerClicked">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="FolderOpened"
+                            Size="{DynamicResource WolvenKitIconTiny}"
+                            Foreground="White" />
+                    </Button>
+
+                    <Button
+                        x:Name="RUIDeleteProjectButton"
+                        Padding="{DynamicResource WolvenKitWelcomeTogglePadding}"
+                        Classes="wk-custom"
+                        ToolTip.Tip="Remove from Recents"
+                        Click="OnDeleteProjectClicked">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="ChromeClose"
+                            Size="{DynamicResource WolvenKitIconTiny}"
+                            Foreground="{StaticResource WolvenKitRed}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- Exact 1:1 port of upstream WolvenKit/Views/HomePage/Pages/WelcomePageView.xaml -->
+    <Grid>
+        <ScrollViewer
+            x:Name="PageScrollViewer"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Disabled">
+            <Grid
+                x:Name="topGrid"
+                Margin="{DynamicResource WolvenKitMarginHorizontal}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="{DynamicResource WolvenKitWelcomeLeftMinWidth}" />
+                    <ColumnDefinition Width="Auto" MaxWidth="{DynamicResource WolvenKitWelcomeRightLength}" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Logo / projects+actions / stacked actions (narrow) -->
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- WK Text Logo (lines 367-374) -->
+                <Image
+                    Grid.Row="0"
+                    Grid.ColumnSpan="2"
+                    MaxHeight="{DynamicResource WolvenKitWelcomeLogoMaxHeight}"
+                    Margin="{DynamicResource WolvenKitMarginVertical}"
+                    HorizontalAlignment="Center"
+                    Stretch="Uniform"
+                    Source="avares://WolvenKit.Desktop/Assets/Application/wkit_logo_text_singlestack_white.png" />
+
+                <!-- Left Column: Projects (own scroll) (lines 376-623) -->
+                <Grid
+                    x:Name="ProjectsColumn"
+                    Grid.Column="0"
+                    Grid.Row="1"
+                    Margin="6,0,0,24">
+                    <ScrollViewer
+                        x:Name="ProjectsScrollViewer"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto"
+                        ScrollChanged="OnProjectsScrollChanged">
+                        <Grid
+                            x:Name="ProjectsScrollContent"
+                            Margin="0,0,6,24"
+                            ClipToBounds="False"
+                            VerticalAlignment="Top"
+                            RowDefinitions="Auto,Auto">
+
+                            <!-- Pinned Projects (lines 395-508) -->
+                            <Grid
+                                x:Name="PinnedSection"
+                                Grid.Row="0"
+                                ClipToBounds="False"
+                                Margin="0,0,0,8"
+                                IsVisible="{Binding ShowPinned}"
+                                RowDefinitions="Auto,*">
+
+                                <!-- Sticky section header -->
+                                <Border
+                                    x:Name="PinnedHeader"
+                                    Grid.Row="0"
+                                    ZIndex="1"
+                                    HorizontalAlignment="Stretch"
+                                    CornerRadius="3"
+                                    Padding="{DynamicResource WolvenKitMarginSmall}"
+                                    Background="{StaticResource ContentBackgroundAlt}">
+                                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+                                        <!-- Title -->
+                                        <StackPanel
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center">
+                                            <templates:IconBox
+                                                IconPack="Codicons"
+                                                Kind="StarFull"
+                                                Size="{DynamicResource WolvenKitIconSmall}"
+                                                VerticalAlignment="Center"
+                                                Foreground="{StaticResource ForegroundColor}" />
+
+                                            <TextBlock
+                                                x:Name="PinnedProjectTour"
+                                                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontTitle}"
+                                                Text="Pinned Projects" />
+                                        </StackPanel>
+
+                                        <!-- Filter and Dropdown -->
+                                        <Grid
+                                            x:Name="PinnedActionGrid"
+                                            Grid.Row="0"
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Right"
+                                            ColumnDefinitions="Auto,Auto">
+                                            <TextBox
+                                                x:Name="PinnedFilter"
+                                                Grid.Column="0"
+                                                Width="{DynamicResource WolvenKitWelcomeOrderWidth}"
+                                                Text="{Binding PinnedFilter, Mode=TwoWay}" />
+
+                                            <ComboBox
+                                                x:Name="PinnedOrder"
+                                                Grid.Column="1"
+                                                Width="{DynamicResource WolvenKitWelcomeOrderWidth}"
+                                                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                                                ItemsSource="{Binding SortMode}"
+                                                SelectionChanged="OnPinnedOrderSelectionChanged">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:CompileBindings="False">
+                                                        <TextBlock Text="{Binding Key}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Pinned Cards -->
+                                <ItemsControl
+                                    x:Name="PinnedCardView"
+                                    Grid.Row="1"
+                                    Margin="0,12,0,0"
+                                    HorizontalAlignment="Left"
+                                    Background="Transparent"
+                                    ItemsSource="{Binding FancyPinnedProjects}"
+                                    ItemTemplate="{StaticResource ProjectCardTemplate}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </Grid>
+
+                            <!-- Recent Projects (lines 510-620) -->
+                            <Grid
+                                x:Name="RecentSection"
+                                Grid.Row="1"
+                                ClipToBounds="False"
+                                RowDefinitions="Auto,*">
+
+                                <!-- Sticky section header -->
+                                <Border
+                                    x:Name="RecentHeader"
+                                    Grid.Row="0"
+                                    ZIndex="1"
+                                    HorizontalAlignment="Stretch"
+                                    CornerRadius="3"
+                                    Padding="{DynamicResource WolvenKitMarginSmall}"
+                                    Background="{StaticResource ContentBackgroundAlt}">
+                                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+                                        <!-- Title -->
+                                        <StackPanel
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center">
+                                            <templates:IconBox
+                                                IconPack="Codicons"
+                                                Kind="GoToFile"
+                                                Size="{DynamicResource WolvenKitIconSmall}"
+                                                VerticalAlignment="Center"
+                                                Foreground="{StaticResource ForegroundColor}" />
+
+                                            <TextBlock
+                                                x:Name="RecentProjectTour"
+                                                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontTitle}"
+                                                Text="Recent Projects" />
+                                        </StackPanel>
+
+                                        <!-- Filter and Dropdown -->
+                                        <Grid
+                                            x:Name="RecentActionGrid"
+                                            Grid.Row="0"
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Right"
+                                            ColumnDefinitions="Auto,Auto">
+                                            <TextBox
+                                                x:Name="RecentFilter"
+                                                Grid.Column="0"
+                                                Width="{DynamicResource WolvenKitWelcomeOrderWidth}"
+                                                Text="{Binding RecentFilter, Mode=TwoWay}" />
+
+                                            <ComboBox
+                                                x:Name="RecentOrder"
+                                                Grid.Column="1"
+                                                Width="{DynamicResource WolvenKitWelcomeOrderWidth}"
+                                                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                                                ItemsSource="{Binding SortMode}"
+                                                SelectionChanged="OnRecentOrderSelectionChanged">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:CompileBindings="False">
+                                                        <TextBlock Text="{Binding Key}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Recent Cards -->
+                                <ItemsControl
+                                    x:Name="RecentCardView"
+                                    Grid.Row="1"
+                                    Margin="0,12,0,0"
+                                    HorizontalAlignment="Left"
+                                    Background="Transparent"
+                                    ItemsSource="{Binding FancyProjects}"
+                                    ItemTemplate="{StaticResource ProjectCardTemplate}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Right Column: Main Actions (lines 625-910) -->
+                <Grid
+                    x:Name="MainActionsColumn"
+                    Grid.Column="1"
+                    Grid.Row="1"
+                    Margin="6,0,0,24">
+                    <ScrollViewer
+                        x:Name="ActionsScrollViewer"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+                        <Border
+                            Margin="0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top">
+                            <StackPanel>
+                                <!-- Create a new project -->
+                                <Button
+                                    x:Name="NewProjectButton"
+                                    AutomationProperties.AutomationId="NewProjectButton"
+                                    Height="{DynamicResource WolvenKitWelcomeButtonHeight}"
+                                    Margin="{DynamicResource WolvenKitWelcomeButtonMargin}"
+                                    Padding="{DynamicResource WolvenKitWelcomeButtonPadding}"
+                                    HorizontalAlignment="Stretch"
+                                    Classes="wk-welcome"
+                                    Click="OnNewProjectClicked">
+                                    <Grid>
+                                        <StackPanel
+                                            Height="{DynamicResource WolvenKitWelcomeStackHeight}"
+                                            Margin="{DynamicResource WolvenKitWelcomeStackMargin}"
+                                            VerticalAlignment="Center">
+                                            <TextBlock
+                                                Width="{DynamicResource WolvenKitWelcomeButtonWidth}"
+                                                HorizontalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontHeader}"
+                                                Text="Create a new project" />
+
+                                            <TextBlock
+                                                Width="{DynamicResource WolvenKitWelcomeButtonWidth}"
+                                                HorizontalAlignment="Center"
+                                                Foreground="Gray"
+                                                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                                Text="Get started with WolvenKit by creating a new mod project"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <templates:IconBox
+                                            IconPack="Codicons"
+                                            Kind="Add"
+                                            Size="{DynamicResource WolvenKitIconBig}"
+                                            Margin="0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Foreground="{StaticResource ForegroundColor}" />
+                                    </Grid>
+                                </Button>
+
+                                <!-- Open a project -->
+                                <Button
+                                    x:Name="OpenProjectButton"
+                                    Height="{DynamicResource WolvenKitWelcomeButtonHeight}"
+                                    Margin="{DynamicResource WolvenKitWelcomeButtonMargin}"
+                                    Padding="{DynamicResource WolvenKitWelcomeButtonPadding}"
+                                    HorizontalAlignment="Stretch"
+                                    Classes="wk-welcome"
+                                    Click="OnOpenProjectClicked">
+                                    <Grid>
+                                        <StackPanel
+                                            Height="{DynamicResource WolvenKitWelcomeStackHeight}"
+                                            Margin="{DynamicResource WolvenKitWelcomeStackMargin}"
+                                            VerticalAlignment="Center">
+                                            <TextBlock
+                                                Width="{DynamicResource WolvenKitWelcomeButtonWidth}"
+                                                HorizontalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontHeader}"
+                                                Text="Open a project" />
+
+                                            <TextBlock
+                                                Width="{DynamicResource WolvenKitWelcomeButtonWidth}"
+                                                HorizontalAlignment="Center"
+                                                Foreground="Gray"
+                                                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                                Text="Open an existing .modproj file"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <templates:IconBox
+                                            IconPack="Codicons"
+                                            Kind="GoToFile"
+                                            Size="{DynamicResource WolvenKitIconBig}"
+                                            Margin="0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Foreground="{StaticResource ForegroundColor}" />
+                                    </Grid>
+                                </Button>
+
+                                <!-- Continue to editor -->
+                                <Button
+                                    x:Name="ContinueWithoutProjectButton"
+                                    Height="{DynamicResource WolvenKitWelcomeButtonHeight}"
+                                    Margin="{DynamicResource WolvenKitWelcomeButtonMargin}"
+                                    Padding="{DynamicResource WolvenKitWelcomeButtonPadding}"
+                                    HorizontalAlignment="Stretch"
+                                    Classes="wk-welcome"
+                                    Click="OnContinueToEditorClicked">
+                                    <Grid>
+                                        <StackPanel
+                                            Height="{DynamicResource WolvenKitWelcomeStackHeight}"
+                                            Margin="{DynamicResource WolvenKitWelcomeStackMargin}"
+                                            VerticalAlignment="Center">
+                                            <TextBlock
+                                                Width="{DynamicResource WolvenKitWelcomeButtonWidth}"
+                                                HorizontalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontHeader}"
+                                                Text="Continue to editor" />
+
+                                            <TextBlock
+                                                Width="{DynamicResource WolvenKitWelcomeButtonWidth}"
+                                                HorizontalAlignment="Center"
+                                                Foreground="Gray"
+                                                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                                Text="Access the WolvenKit Editor"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <templates:IconBox
+                                            IconPack="Codicons"
+                                            Kind="ArrowRight"
+                                            Size="{DynamicResource WolvenKitIconBig}"
+                                            Margin="0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Foreground="{StaticResource ForegroundColor}" />
+                                    </Grid>
+                                </Button>
+
+                                <!-- Socials Header (lines 745-769) -->
+                                <StackPanel
+                                    Margin="3,20,0,20"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom"
+                                    Orientation="Horizontal">
+                                    <templates:IconBox
+                                        IconPack="BoxIcons"
+                                        Kind="RegularNetworkChart"
+                                        Size="{DynamicResource WolvenKitIconSmall}"
+                                        VerticalAlignment="Center"
+                                        Foreground="{StaticResource ForegroundColor}" />
+
+                                    <TextBlock
+                                        Margin="8,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        FontSize="{DynamicResource WolvenKitFontTitle}"
+                                        Text="Socials" />
+                                </StackPanel>
+
+                                <!-- Socials Buttons (lines 771-829) -->
+                                <Grid
+                                    Margin="0"
+                                    HorizontalAlignment="Stretch"
+                                    ColumnDefinitions="*,*">
+                                    <Button
+                                        x:Name="DiscordLinkButton"
+                                        Grid.Column="0"
+                                        Height="{DynamicResource WolvenKitWelcomeSocialButtonHeight}"
+                                        Margin="0,0,4,0"
+                                        HorizontalAlignment="Stretch"
+                                        Classes="wk-welcome-social"
+                                        Click="OnDiscordLinkClicked">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <templates:IconBox
+                                                IconPack="BoxIcons"
+                                                Kind="LogosDiscord"
+                                                Size="{DynamicResource WolvenKitIconSmall}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                Foreground="{StaticResource ForegroundColor}" />
+
+                                            <TextBlock
+                                                Margin="7,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontMedium}"
+                                                Text="Discord" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button
+                                        x:Name="YoutubeLinkButton"
+                                        Grid.Column="1"
+                                        Height="{DynamicResource WolvenKitWelcomeSocialButtonHeight}"
+                                        Margin="4,0,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        Classes="wk-welcome-social"
+                                        Click="OnYoutubeLinkClicked">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <templates:IconBox
+                                                IconPack="BoxIcons"
+                                                Kind="LogosYoutube"
+                                                Size="{DynamicResource WolvenKitIconSmall}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                Foreground="{StaticResource ForegroundColor}" />
+
+                                            <TextBlock
+                                                Margin="7,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontMedium}"
+                                                Text="YouTube" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Support Header (lines 831-849) -->
+                                <StackPanel
+                                    Margin="3,20,0,20"
+                                    Orientation="Horizontal">
+                                    <templates:IconBox
+                                        IconPack="BoxIcons"
+                                        Kind="RegularDonateHeart"
+                                        Size="{DynamicResource WolvenKitIconSmall}"
+                                        VerticalAlignment="Center"
+                                        Foreground="{StaticResource ForegroundColor}" />
+
+                                    <TextBlock
+                                        Margin="10,0,0,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        FontSize="{DynamicResource WolvenKitFontTitle}"
+                                        Text="Support Us" />
+                                </StackPanel>
+
+                                <!-- Support Buttons (lines 851-906) -->
+                                <Grid
+                                    HorizontalAlignment="Stretch"
+                                    ColumnDefinitions="*,*">
+                                    <Button
+                                        x:Name="OpenCollectiveLinkButton"
+                                        Grid.Column="0"
+                                        Height="{DynamicResource WolvenKitWelcomeSocialButtonHeight}"
+                                        Margin="0,0,4,0"
+                                        HorizontalAlignment="Stretch"
+                                        Classes="wk-welcome-social"
+                                        Click="OnOpenCollectiveLinkClicked">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <templates:IconBox
+                                                IconPack="BoxIcons"
+                                                Kind="SolidDonateHeart"
+                                                Size="{DynamicResource WolvenKitIconSmall}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                Foreground="{StaticResource ForegroundColor}" />
+
+                                            <TextBlock
+                                                Margin="7,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontMedium}"
+                                                Text="Open Collective" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button
+                                        x:Name="PatreonLinkButton"
+                                        Grid.Column="1"
+                                        Height="{DynamicResource WolvenKitWelcomeSocialButtonHeight}"
+                                        Margin="4,0,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        Classes="wk-welcome-social"
+                                        Click="OnPatreonLinkClicked">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <templates:IconBox
+                                                IconPack="BoxIcons"
+                                                Kind="LogosPatreon"
+                                                Size="{DynamicResource WolvenKitIconSmall}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                Foreground="{StaticResource ForegroundColor}" />
+
+                                            <TextBlock
+                                                Margin="7,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="{DynamicResource WolvenKitFontMedium}"
+                                                Text="Patreon" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

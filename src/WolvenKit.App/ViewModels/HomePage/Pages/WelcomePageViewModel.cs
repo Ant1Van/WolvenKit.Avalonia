@@ -139,12 +139,23 @@ public partial class WelcomePageViewModel : PageViewModel
     [RelayCommand]
     private void OpenLink(string link)
     {
-        var ps = new ProcessStartInfo(link)
+        if (string.IsNullOrWhiteSpace(link))
         {
-            UseShellExecute = true,
-            Verb = "open"
-        };
-        Process.Start(ps);
+            return;
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            Process.Start(new ProcessStartInfo("open", link) { UseShellExecute = false });
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            Process.Start(new ProcessStartInfo("xdg-open", link) { UseShellExecute = false });
+        }
+        else
+        {
+            Process.Start(new ProcessStartInfo(link) { UseShellExecute = true, Verb = "open" });
+        }
     }
 
     [RelayCommand]

@@ -1,0 +1,117 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pages="clr-namespace:WolvenKit.App.ViewModels.HomePage.Pages;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.HomePage.Pages.SettingsPageView"
+    x:DataType="pages:SettingsPageViewModel"
+    Background="Transparent">
+
+    <!-- Exact 1:1 port of upstream WolvenKit/Views/HomePage/Pages/SettingsPageView.xaml -->
+    <Grid RowDefinitions="Auto,*">
+        <!-- Header (lines 29-108) -->
+        <StackPanel
+            Grid.Row="0"
+            Margin="25,0,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Orientation="Horizontal">
+            <TextBlock
+                MinWidth="{DynamicResource WolvenKitHomeSharedHeaderWidth}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Foreground="White"
+                FontSize="{DynamicResource WolvenKitFontHeader}"
+                Text="Settings" />
+
+            <Border
+                Width="1"
+                Height="{DynamicResource WolvenKitDividerHeight}"
+                Margin="{DynamicResource WolvenKitMargin}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{StaticResource ContentBackgroundAlt4}" />
+
+            <Button
+                x:Name="CheckForUpdatesButton"
+                Classes="wk-surface"
+                Height="{DynamicResource WolvenKitHomeSharedButtonHeight}"
+                Margin="{DynamicResource WolvenKitMargin}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Sync"
+                        Size="{DynamicResource WolvenKitIcon}"
+                        Foreground="{StaticResource WolvenKitPurple}" />
+
+                    <TextBlock
+                        Padding="{DynamicResource WolvenKitHomeSharedPaddingLeft}"
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontBody}"
+                        Text="Check for updates" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                x:Name="SaveCloseButton"
+                Classes="wk-surface"
+                Height="{DynamicResource WolvenKitHomeSharedButtonHeight}"
+                Margin="{DynamicResource WolvenKitMargin}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="Save"
+                        Size="{DynamicResource WolvenKitIcon}"
+                        Foreground="{StaticResource WolvenKitCyan}" />
+
+                    <TextBlock
+                        Padding="{DynamicResource WolvenKitHomeSharedPaddingLeft}"
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontBody}"
+                        Text="Save &amp; Close" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- MaterialDark PropertyGrid container (lines 110-127) -->
+        <Border
+            Grid.Row="1"
+            Margin="25,0,25,25"
+            Background="{StaticResource ContentBackground}"
+            BorderBrush="{StaticResource ContentBackgroundAlt3}"
+            BorderThickness="1">
+            <Grid RowDefinitions="*,Auto">
+                <ScrollViewer
+                    Grid.Row="0"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="PART_SettingsHost" Spacing="0" />
+                </ScrollViewer>
+
+                <!-- Syncfusion PropertyGrid bottom description footer -->
+                <Border
+                    Grid.Row="1"
+                    Background="{StaticResource ContentBackgroundAlt}"
+                    BorderBrush="{StaticResource ContentBackgroundAlt3}"
+                    BorderThickness="0,1,0,0"
+                    Padding="12,8"
+                    MinHeight="54">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock
+                            x:Name="PART_DescriptionTitle"
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Text="Settings" />
+                        <TextBlock
+                            x:Name="PART_DescriptionBody"
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            Foreground="{StaticResource ForegroundColor_Grey_Dark}"
+                            TextWrapping="Wrap"
+                            Text="Select any setting above to inspect its description." />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

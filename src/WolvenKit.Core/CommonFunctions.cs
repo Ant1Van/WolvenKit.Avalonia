@@ -41,6 +41,21 @@ namespace WolvenKit.Core
 
         public static SemVersion GetAssemblyVersion(string assemblyName)
         {
+            var resolvedPath = assemblyName;
+            if (!File.Exists(resolvedPath))
+            {
+                var baseCandidate = Path.Combine(AppContext.BaseDirectory, assemblyName);
+                if (File.Exists(baseCandidate))
+                {
+                    resolvedPath = baseCandidate;
+                }
+                else
+                {
+                    var fallbackAssembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
+                    return GetAssemblyVersion(fallbackAssembly);
+                }
+            }
+
             var runtimeAssemblies = Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll");
             var paths = new List<string>(runtimeAssemblies);
             if (paths == null)
@@ -52,7 +67,7 @@ namespace WolvenKit.Core
 
             using (mlc)
             {
-                var assembly = mlc.LoadFromAssemblyPath(assemblyName);
+                var assembly = mlc.LoadFromAssemblyPath(resolvedPath);
                 var productVersion = "1.0.0";
 
                 var attributes = assembly.CustomAttributes.ToList();

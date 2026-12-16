@@ -2,17 +2,18 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Surface & Frame Palette (WolvenKit MaterialDark parity) -->
-    <Color x:Key="ContentBackgroundColor">#1F1F1F</Color>
-    <Color x:Key="ContentBackgroundAltColor">#252525</Color>
-    <Color x:Key="ContentBackgroundAlt2Color">#292929</Color>
-    <Color x:Key="ContentBackgroundAlt3Color">#313131</Color>
-    <Color x:Key="ContentBackgroundAlt4Color">#3A3A3A</Color>
+    <!-- Surface & Frame Palette (exact Syncfusion MaterialDark + WolvenKit parity) -->
+    <Color x:Key="ContentBackgroundColor">#161616</Color>
+    <Color x:Key="ContentBackgroundAltColor">#1A1A1A</Color>
+    <Color x:Key="ContentBackgroundAlt2Color">#1F1F1F</Color>
+    <Color x:Key="ContentBackgroundAlt3Color">#2B2B2B</Color>
+    <Color x:Key="ContentBackgroundAlt4Color">#363636</Color>
     <Color x:Key="ContentBackgroundAlt5Color">#444444</Color>
     <Color x:Key="ContentForegroundColor">#EBEBEB</Color>
-    <Color x:Key="ContentForegroundMutedColor">#A8A8A8</Color>
-    <Color x:Key="BorderColor">#3A3A3A</Color>
+    <Color x:Key="ContentForegroundMutedColor">#969696</Color>
+    <Color x:Key="BorderColor">#363636</Color>
     <Color x:Key="BorderAltColor">#474747</Color>
+    <Color x:Key="BorderAlt2Color">#5A5A5A</Color>
 
     <SolidColorBrush x:Key="ContentBackground" Color="{StaticResource ContentBackgroundColor}" />
     <SolidColorBrush x:Key="ContentBackgroundAlt" Color="{StaticResource ContentBackgroundAltColor}" />
@@ -23,9 +24,18 @@
     <SolidColorBrush x:Key="ContentForeground" Color="{StaticResource ContentForegroundColor}" />
     <SolidColorBrush x:Key="ContentForegroundMuted" Color="{StaticResource ContentForegroundMutedColor}" />
     <SolidColorBrush x:Key="Border" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
     <SolidColorBrush x:Key="BorderAlt" Color="{StaticResource BorderAltColor}" />
+    <SolidColorBrush x:Key="BorderAlt2" Color="{StaticResource BorderAlt2Color}" />
+    <SolidColorBrush x:Key="NormalBorderBrush" Color="{StaticResource BorderAltColor}" />
+    <SolidColorBrush x:Key="RegionBrush" Color="{StaticResource ContentBackgroundColor}" />
+    <SolidColorBrush x:Key="SecondaryRegionBrush" Color="{StaticResource ContentBackgroundAltColor}" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource ContentForegroundColor}" />
+    <SolidColorBrush x:Key="DarkBrush" Color="#555555" />
+    <SolidColorBrush x:Key="ButtonSelectBrush" Color="#AAAAAA" />
+    <SolidColorBrush x:Key="TransparentWhiteBrush" Color="#00FFFFFF" />
 
-    <!-- Brand & Accent Colors -->
+    <!-- Brand & Accent Colors (upstream Themes/App.Styles.xaml lines 27-57) -->
     <Color x:Key="WolvenKitRedPaleColor">#E78587</Color>
     <Color x:Key="WolvenKitRedColor">#DF2935</Color>
     <Color x:Key="WolvenKitGreenColor">#28DE55</Color>
@@ -57,11 +67,17 @@
     <Color x:Key="WolvenKitFrameColor">#C0C0C0</Color>
     <Color x:Key="WolvenKitBorderColor">#808080</Color>
 
-    <!-- Brand & Accent Brushes -->
+    <Color x:Key="BackgroundColor_InputField_Readonly">#313131</Color>
+
+    <!-- Brand & Accent Brushes (upstream Themes/App.Styles.xaml lines 58-61, 174-243) -->
     <SolidColorBrush x:Key="WolvenKitTransparentBrush" Color="Transparent" />
     <SolidColorBrush x:Key="WolvenKitLabelBrush" Color="{StaticResource WolvenKitLabelColor}" />
     <SolidColorBrush x:Key="WolvenKitFrameBrush" Color="{StaticResource WolvenKitFrameColor}" />
     <SolidColorBrush x:Key="WolvenKitBorderBrush" Color="{StaticResource WolvenKitBorderColor}" />
+
+    <SolidColorBrush x:Key="CustomSliderForegroundBrush" Color="#FF1E91EA" />
+    <SolidColorBrush x:Key="CustomSliderBackgroundBrush" Color="#55FFFFFF" />
+    <SolidColorBrush x:Key="CustomSliderHighlightBrush" Color="#FFEFEFEF" />
 
     <SolidColorBrush x:Key="WolvenKitSammyRed" Color="#DF2935" />
     <SolidColorBrush x:Key="WolvenKitSammyRedShaded" Color="#B71C34" />
@@ -93,12 +109,48 @@
     <SolidColorBrush x:Key="WolvenKitTan25" Color="#FFA7967D" />
     <SolidColorBrush x:Key="WolvenKitTan50" Color="#7FD0A467" />
 
+    <!-- Foreground & Control Brushes (upstream Themes/App.Styles.xaml lines 208-242) -->
+    <SolidColorBrush x:Key="ForegroundColor" Color="#EBEBEB" />
+    <SolidColorBrush x:Key="ForegroundColor_Grey_Light" Color="#CACACA" />
+    <SolidColorBrush x:Key="ForegroundColor_Grey1" Color="#ABABAB" />
+    <SolidColorBrush x:Key="ForegroundColor_Grey_Dark" Color="#969696" />
+    <SolidColorBrush x:Key="ForegroundColor_Grey_Inactive" Color="#555555" />
+    <SolidColorBrush x:Key="ForegroundColor_Control_Secondary" Color="#666666" />
+
     <SolidColorBrush x:Key="ForegroundColor_Cyan" Color="{StaticResource WolvenKitCyanColor}" />
     <SolidColorBrush x:Key="ForegroundColor_Yellow" Color="{StaticResource WolvenKitYellowColor}" />
     <SolidColorBrush x:Key="ForegroundColor_Red" Color="{StaticResource WolvenKitRedColor}" />
+
     <SolidColorBrush x:Key="BackgroundColor_Cyan" Color="{StaticResource WolvenKitCyanShadow50Color}" />
     <SolidColorBrush x:Key="BackgroundColor_Yellow" Color="{StaticResource WolvenKitYellowShadow50Color}" />
     <SolidColorBrush x:Key="BackgroundColor_Yellow_Dark" Color="{StaticResource WolvenKitYellowShadow25Color}" />
+    <SolidColorBrush x:Key="BackgroundColor_Red" Color="{StaticResource WolvenKitRedShadow50Color}" />
+    <SolidColorBrush x:Key="BackgroundColor_Red_Dark" Color="{StaticResource WolvenKitRedShadow25Color}" />
+
+    <SolidColorBrush x:Key="BackgroundColor_Control" Color="#252525" />
+    <SolidColorBrush x:Key="BackgroundColor_Frame_Active" Color="#313131" />
+    <SolidColorBrush x:Key="BackgroundColor_Frame_Background" Color="#1F1F1F" />
+
+    <SolidColorBrush x:Key="BackgroundColor_Button_Inactive" Color="#969696" />
+    <SolidColorBrush x:Key="BackgroundColor_Button_Active" Color="#313131" />
+
+    <SolidColorBrush x:Key="BackgroundBrush_InputField" Color="{StaticResource ContentBackgroundAlt2Color}" />
+    <SolidColorBrush x:Key="BackgroundBrush_InputField_Readonly" Color="{StaticResource BackgroundColor_InputField_Readonly}" />
+
+    <!-- Graph and Curve Editor Brushes -->
+    <SolidColorBrush x:Key="WolvenKitGraphGrid" Color="{StaticResource WolvenKitGraphGridColor}" />
+    <SolidColorBrush x:Key="WolvenKitGraphAxis" Color="{StaticResource WolvenKitGraphAxisColor}" />
+    <SolidColorBrush x:Key="WolvenKitGraphLabel" Color="{StaticResource WolvenKitGraphLabelColor}" />
+    <SolidColorBrush x:Key="WolvenKitGraphCurve" Color="{StaticResource WolvenKitGraphCurveColor}" />
+
+    <!-- Shaded Background Brush (upstream Themes/App.Styles.xaml lines 489-497) -->
+    <LinearGradientBrush x:Key="ShadedBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0.0" Color="Black" />
+        <GradientStop Offset="0.1" Color="#44000000" />
+        <GradientStop Offset="0.2" Color="#66000000" />
+        <GradientStop Offset="0.4" Color="#D6000000" />
+        <GradientStop Offset="1.0" Color="#D6000000" />
+    </LinearGradientBrush>
 
     <!-- Quest Node Colors - Header backgrounds -->
     <Color x:Key="QuestStartNodeHeaderColor">#33228B22</Color>
@@ -142,6 +194,48 @@
     <Color x:Key="QuestWorldDataManagerNodeHeaderColor">#33A0522D</Color>
     <Color x:Key="QuestDefaultNodeHeaderColor">#33666666</Color>
 
+    <!-- Quest Node Colors - Content backgrounds -->
+    <Color x:Key="QuestStartNodeContentColor">#11228B22</Color>
+    <Color x:Key="QuestEndNodeContentColor">#11B22222</Color>
+    <Color x:Key="QuestInputNodeContentColor">#112288B2</Color>
+    <Color x:Key="QuestOutputNodeContentColor">#11B28822</Color>
+    <Color x:Key="QuestConditionNodeContentColor">#11B2B222</Color>
+    <Color x:Key="QuestPhaseNodeContentColor">#11B222B2</Color>
+    <Color x:Key="QuestSceneNodeContentColor">#1122B2B2</Color>
+    <Color x:Key="QuestRandomizerNodeContentColor">#11B2AA22</Color>
+    <Color x:Key="QuestFlowControlNodeContentColor">#1155AA22</Color>
+    <Color x:Key="QuestSwitchNodeContentColor">#11AA2255</Color>
+    <Color x:Key="QuestLogicalAndNodeContentColor">#112255AA</Color>
+    <Color x:Key="QuestLogicalXorNodeContentColor">#11AA5522</Color>
+    <Color x:Key="QuestLogicalHubNodeContentColor">#1155AA55</Color>
+    <Color x:Key="QuestFactsDBManagerNodeContentColor">#11D2443A</Color>
+    <Color x:Key="QuestItemManagerNodeContentColor">#1177AA22</Color>
+    <Color x:Key="QuestCharacterManagerNodeContentColor">#11AA7722</Color>
+    <Color x:Key="QuestUIManagerNodeContentColor">#112277AA</Color>
+    <Color x:Key="QuestAudioNodeContentColor">#11AA2277</Color>
+    <Color x:Key="QuestJournalNodeContentColor">#1177AA77</Color>
+    <Color x:Key="QuestPauseConditionNodeContentColor">#22FF6600</Color>
+    <Color x:Key="QuestSceneManagerNodeContentColor">#1122B2B2</Color>
+    <Color x:Key="QuestRenderFxManagerNodeContentColor">#11B2AA22</Color>
+    <Color x:Key="QuestSpawnManagerNodeContentColor">#11AA22B2</Color>
+    <Color x:Key="QuestTriggerManagerNodeContentColor">#11B222AA</Color>
+    <Color x:Key="QuestEntityManagerNodeContentColor">#1122AAB2</Color>
+    <Color x:Key="QuestEnvironmentManagerNodeContentColor">#11AAB222</Color>
+    <Color x:Key="QuestEventManagerNodeContentColor">#11B2B2AA</Color>
+    <Color x:Key="QuestMappinManagerNodeContentColor">#11AA77B2</Color>
+    <Color x:Key="QuestRewardManagerNodeContentColor">#11B277AA</Color>
+    <Color x:Key="QuestTimeManagerNodeContentColor">#1177B2AA</Color>
+    <Color x:Key="QuestVisionModesManagerNodeContentColor">#11AA77AA</Color>
+    <Color x:Key="QuestVoicesetManagerNodeContentColor">#1177AAAA</Color>
+    <Color x:Key="QuestFXManagerNodeContentColor">#11B2AA22</Color>
+    <Color x:Key="QuestPuppetAIManagerNodeContentColor">#11AA2255</Color>
+    <Color x:Key="QuestCrowdManagerNodeContentColor">#115522AA</Color>
+    <Color x:Key="QuestInteractiveObjectManagerNodeContentColor">#1155AAB2</Color>
+    <Color x:Key="QuestPhoneManagerNodeContentColor">#11B25522</Color>
+    <Color x:Key="QuestUseWorkspotNodeContentColor">#114CAF50</Color>
+    <Color x:Key="QuestWorldDataManagerNodeContentColor">#11A0522D</Color>
+    <Color x:Key="QuestDefaultNodeContentColor">#11666666</Color>
+
     <!-- Scene Node Colors - Header & Content backgrounds -->
     <Color x:Key="SceneStartNodeHeaderColor">#33228B22</Color>
     <Color x:Key="SceneEndNodeHeaderColor">#33B22222</Color>
@@ -165,7 +259,115 @@
     <Color x:Key="SceneXorNodeContentColor">#11AA2255</Color>
     <Color x:Key="SceneDefaultNodeContentColor">#11444444</Color>
 
-    <!-- FluentTheme Dark Accent Overrides -->
+    <!-- Quest Node Header Brushes -->
+    <SolidColorBrush x:Key="QuestStartNodeHeader" Color="{StaticResource QuestStartNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestEndNodeHeader" Color="{StaticResource QuestEndNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestInputNodeHeader" Color="{StaticResource QuestInputNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestOutputNodeHeader" Color="{StaticResource QuestOutputNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestConditionNodeHeader" Color="{StaticResource QuestConditionNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestPhaseNodeHeader" Color="{StaticResource QuestPhaseNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestSceneNodeHeader" Color="{StaticResource QuestSceneNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestRandomizerNodeHeader" Color="{StaticResource QuestRandomizerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestFlowControlNodeHeader" Color="{StaticResource QuestFlowControlNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestSwitchNodeHeader" Color="{StaticResource QuestSwitchNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestLogicalAndNodeHeader" Color="{StaticResource QuestLogicalAndNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestLogicalXorNodeHeader" Color="{StaticResource QuestLogicalXorNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestLogicalHubNodeHeader" Color="{StaticResource QuestLogicalHubNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestFactsDBManagerNodeHeader" Color="{StaticResource QuestFactsDBManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestItemManagerNodeHeader" Color="{StaticResource QuestItemManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestCharacterManagerNodeHeader" Color="{StaticResource QuestCharacterManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestUIManagerNodeHeader" Color="{StaticResource QuestUIManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestAudioNodeHeader" Color="{StaticResource QuestAudioNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestJournalNodeHeader" Color="{StaticResource QuestJournalNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestPauseConditionNodeHeader" Color="{StaticResource QuestPauseConditionNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestSceneManagerNodeHeader" Color="{StaticResource QuestSceneManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestRenderFxManagerNodeHeader" Color="{StaticResource QuestRenderFxManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestSpawnManagerNodeHeader" Color="{StaticResource QuestSpawnManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestTriggerManagerNodeHeader" Color="{StaticResource QuestTriggerManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestEntityManagerNodeHeader" Color="{StaticResource QuestEntityManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestEnvironmentManagerNodeHeader" Color="{StaticResource QuestEnvironmentManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestEventManagerNodeHeader" Color="{StaticResource QuestEventManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestMappinManagerNodeHeader" Color="{StaticResource QuestMappinManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestRewardManagerNodeHeader" Color="{StaticResource QuestRewardManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestTimeManagerNodeHeader" Color="{StaticResource QuestTimeManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestVisionModesManagerNodeHeader" Color="{StaticResource QuestVisionModesManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestVoicesetManagerNodeHeader" Color="{StaticResource QuestVoicesetManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestFXManagerNodeHeader" Color="{StaticResource QuestFXManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestPuppetAIManagerNodeHeader" Color="{StaticResource QuestPuppetAIManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestCrowdManagerNodeHeader" Color="{StaticResource QuestCrowdManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestInteractiveObjectManagerNodeHeader" Color="{StaticResource QuestInteractiveObjectManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestPhoneManagerNodeHeader" Color="{StaticResource QuestPhoneManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestUseWorkspotNodeHeader" Color="{StaticResource QuestUseWorkspotNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestWorldDataManagerNodeHeader" Color="{StaticResource QuestWorldDataManagerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="QuestDefaultNodeHeader" Color="{StaticResource QuestDefaultNodeHeaderColor}" />
+
+    <!-- Quest Node Content Brushes -->
+    <SolidColorBrush x:Key="QuestStartNodeContent" Color="{StaticResource QuestStartNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestEndNodeContent" Color="{StaticResource QuestEndNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestInputNodeContent" Color="{StaticResource QuestInputNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestOutputNodeContent" Color="{StaticResource QuestOutputNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestConditionNodeContent" Color="{StaticResource QuestConditionNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestPhaseNodeContent" Color="{StaticResource QuestPhaseNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestSceneNodeContent" Color="{StaticResource QuestSceneNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestRandomizerNodeContent" Color="{StaticResource QuestRandomizerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestFlowControlNodeContent" Color="{StaticResource QuestFlowControlNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestSwitchNodeContent" Color="{StaticResource QuestSwitchNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestLogicalAndNodeContent" Color="{StaticResource QuestLogicalAndNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestLogicalXorNodeContent" Color="{StaticResource QuestLogicalXorNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestLogicalHubNodeContent" Color="{StaticResource QuestLogicalHubNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestFactsDBManagerNodeContent" Color="{StaticResource QuestFactsDBManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestItemManagerNodeContent" Color="{StaticResource QuestItemManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestCharacterManagerNodeContent" Color="{StaticResource QuestCharacterManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestUIManagerNodeContent" Color="{StaticResource QuestUIManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestAudioNodeContent" Color="{StaticResource QuestAudioNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestJournalNodeContent" Color="{StaticResource QuestJournalNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestPauseConditionNodeContent" Color="{StaticResource QuestPauseConditionNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestSceneManagerNodeContent" Color="{StaticResource QuestSceneManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestRenderFxManagerNodeContent" Color="{StaticResource QuestRenderFxManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestSpawnManagerNodeContent" Color="{StaticResource QuestSpawnManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestTriggerManagerNodeContent" Color="{StaticResource QuestTriggerManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestEntityManagerNodeContent" Color="{StaticResource QuestEntityManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestEnvironmentManagerNodeContent" Color="{StaticResource QuestEnvironmentManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestEventManagerNodeContent" Color="{StaticResource QuestEventManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestMappinManagerNodeContent" Color="{StaticResource QuestMappinManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestRewardManagerNodeContent" Color="{StaticResource QuestRewardManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestTimeManagerNodeContent" Color="{StaticResource QuestTimeManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestVisionModesManagerNodeContent" Color="{StaticResource QuestVisionModesManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestVoicesetManagerNodeContent" Color="{StaticResource QuestVoicesetManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestFXManagerNodeContent" Color="{StaticResource QuestFXManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestPuppetAIManagerNodeContent" Color="{StaticResource QuestPuppetAIManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestCrowdManagerNodeContent" Color="{StaticResource QuestCrowdManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestInteractiveObjectManagerNodeContent" Color="{StaticResource QuestInteractiveObjectManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestPhoneManagerNodeContent" Color="{StaticResource QuestPhoneManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestUseWorkspotNodeContent" Color="{StaticResource QuestUseWorkspotNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestWorldDataManagerNodeContent" Color="{StaticResource QuestWorldDataManagerNodeContentColor}" />
+    <SolidColorBrush x:Key="QuestDefaultNodeContent" Color="{StaticResource QuestDefaultNodeContentColor}" />
+
+    <!-- Scene Node Header Brushes -->
+    <SolidColorBrush x:Key="SceneStartNodeHeader" Color="{StaticResource SceneStartNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneEndNodeHeader" Color="{StaticResource SceneEndNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneChoiceNodeHeader" Color="{StaticResource SceneChoiceNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneQuestNodeHeader" Color="{StaticResource SceneQuestNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneSectionNodeHeader" Color="{StaticResource SceneSectionNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneRandomizerNodeHeader" Color="{StaticResource SceneRandomizerNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneHubNodeHeader" Color="{StaticResource SceneHubNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneAndNodeHeader" Color="{StaticResource SceneAndNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneXorNodeHeader" Color="{StaticResource SceneXorNodeHeaderColor}" />
+    <SolidColorBrush x:Key="SceneDefaultNodeHeader" Color="{StaticResource SceneDefaultNodeHeaderColor}" />
+
+    <!-- Scene Node Content Brushes -->
+    <SolidColorBrush x:Key="SceneStartNodeContent" Color="{StaticResource SceneStartNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneEndNodeContent" Color="{StaticResource SceneEndNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneChoiceNodeContent" Color="{StaticResource SceneChoiceNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneQuestNodeContent" Color="{StaticResource SceneQuestNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneSectionNodeContent" Color="{StaticResource SceneSectionNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneRandomizerNodeContent" Color="{StaticResource SceneRandomizerNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneHubNodeContent" Color="{StaticResource SceneHubNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneAndNodeContent" Color="{StaticResource SceneAndNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneXorNodeContent" Color="{StaticResource SceneXorNodeContentColor}" />
+    <SolidColorBrush x:Key="SceneDefaultNodeContent" Color="{StaticResource SceneDefaultNodeContentColor}" />
+
+    <!-- FluentTheme Dark Accent & Control Brush Overrides -->
     <Color x:Key="SystemAccentColor">#DF2935</Color>
     <Color x:Key="SystemAccentColorDark1">#B71C34</Color>
     <Color x:Key="SystemAccentColorDark2">#951C2D</Color>
@@ -173,6 +375,42 @@
     <Color x:Key="SystemAccentColorLight1">#E74C56</Color>
     <Color x:Key="SystemAccentColorLight2">#EE727A</Color>
     <Color x:Key="SystemAccentColorLight3">#F5999F</Color>
+
+    <SolidColorBrush x:Key="TextControlBackground" Color="#1F1F1F" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#252525" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1F1F1F" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#474747" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#DF2935" />
+    <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#666666" />
+
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#1F1F1F" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#474747" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#1F1F1F" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#363636" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="#EBEBEB" />
+
+    <SolidColorBrush x:Key="ButtonBackground" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#363636" />
+    <SolidColorBrush x:Key="ButtonForeground" Color="#EBEBEB" />
+    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#363636" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#474747" />
+
+    <SolidColorBrush x:Key="ToggleButtonBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#22FFFFFF" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="Transparent" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#22FFFFFF" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ToggleButtonForeground" Color="#EBEBEB" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFF" />
 
     <!-- Cross-Platform Font Families -->
     <FontFamily x:Key="WolvenKitUiFont">Segoe UI, -apple-system, BlinkMacSystemFont, Inter, Cantarell, sans-serif</FontFamily>

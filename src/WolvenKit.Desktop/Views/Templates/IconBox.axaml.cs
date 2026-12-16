@@ -14,6 +14,7 @@ public enum IconPackType
     Material,
     MaterialDesign,
     Codicons,
+    BoxIcons,
     ForkAwesome,
     Unicons,
     Bootstrap,
@@ -35,9 +36,15 @@ public partial class IconBox : UserControl
     public static readonly StyledProperty<double> RotationAngleProperty =
         AvaloniaProperty.Register<IconBox, double>(nameof(RotationAngle), 0.0);
 
+    private static readonly Dictionary<string, string> s_geometryResourceAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["LogosDiscord"] = "WolvenKitDiscordGeometry",
+        ["Discord"] = "WolvenKitDiscordGeometry",
+    };
+
     private static readonly Dictionary<string, MaterialIconKind> s_aliases = new(StringComparer.OrdinalIgnoreCase)
     {
-        // Codicons & common upstream names -> MaterialIconKind
+        // Codicons & BoxIcons & common upstream names -> MaterialIconKind
         ["NewFile"] = MaterialIconKind.FilePlusOutline,
         ["Save"] = MaterialIconKind.ContentSaveOutline,
         ["SaveAs"] = MaterialIconKind.ContentSaveEditOutline,
@@ -70,6 +77,9 @@ public partial class IconBox : UserControl
         ["Add"] = MaterialIconKind.Plus,
         ["Remove"] = MaterialIconKind.Minus,
         ["Close"] = MaterialIconKind.Close,
+        ["ChromeClose"] = MaterialIconKind.Close,
+        ["StarEmpty"] = MaterialIconKind.StarOutline,
+        ["StarFull"] = MaterialIconKind.Star,
         ["ChevronRight"] = MaterialIconKind.ChevronRight,
         ["ChevronDown"] = MaterialIconKind.ChevronDown,
         ["CollapseAll"] = MaterialIconKind.CollapseAllOutline,
@@ -79,6 +89,10 @@ public partial class IconBox : UserControl
         ["SymbolMethod"] = MaterialIconKind.CubeOutline,
         ["Package"] = MaterialIconKind.PackageVariantClosed,
         ["Archive"] = MaterialIconKind.ArchiveOutline,
+        ["ArchiveCheckOutline"] = MaterialIconKind.ArchiveCheckOutline,
+        ["ArchiveSyncOutline"] = MaterialIconKind.ArchiveSyncOutline,
+        ["Fire"] = MaterialIconKind.Fire,
+        ["TriangleDown"] = MaterialIconKind.MenuDown,
         ["Tools"] = MaterialIconKind.WrenchOutline,
         ["Rocket"] = MaterialIconKind.RocketLaunchOutline,
         ["Warning"] = MaterialIconKind.AlertOutline,
@@ -89,12 +103,18 @@ public partial class IconBox : UserControl
         ["CommentDiscussion"] = MaterialIconKind.ForumOutline,
         ["Github"] = MaterialIconKind.Github,
         ["Discord"] = MaterialIconKind.ChatOutline,
+        ["LogosDiscord"] = MaterialIconKind.ChatOutline,
+        ["LogosYoutube"] = MaterialIconKind.Youtube,
+        ["LogosPatreon"] = MaterialIconKind.Patreon,
+        ["RegularNetworkChart"] = MaterialIconKind.HubOutline,
+        ["RegularDonateHeart"] = MaterialIconKind.HandHeartOutline,
+        ["SolidDonateHeart"] = MaterialIconKind.HandHeart,
         ["Pin"] = MaterialIconKind.PinOutline,
         ["Pinned"] = MaterialIconKind.Pin,
         ["ListFlat"] = MaterialIconKind.FormatListBulleted,
         ["ListTree"] = MaterialIconKind.FileTreeOutline,
         ["ClearAll"] = MaterialIconKind.Broom,
-        ["GoToFile"] = MaterialIconKind.FileFindOutline,
+        ["GoToFile"] = MaterialIconKind.FileMoveOutline,
         ["OpenInNew"] = MaterialIconKind.OpenInNew,
         ["Export"] = MaterialIconKind.Export,
         ["Import"] = MaterialIconKind.Import,
@@ -106,7 +126,7 @@ public partial class IconBox : UserControl
         ["Steam"] = MaterialIconKind.Steam,
         ["BlenderSoftware"] = MaterialIconKind.CubeScan,
         ["Heart"] = MaterialIconKind.HeartOutline,
-        ["Patreon"] = MaterialIconKind.Heart,
+        ["Patreon"] = MaterialIconKind.Patreon,
         ["Web"] = MaterialIconKind.Web,
         ["Filter"] = MaterialIconKind.FilterOutline,
         ["Sort"] = MaterialIconKind.Sort,
@@ -192,7 +212,7 @@ public partial class IconBox : UserControl
 
     private void UpdateIcon()
     {
-        if (PART_Icon is null)
+        if (PART_Icon is null || PART_GeometryPath is null)
         {
             return;
         }
@@ -200,6 +220,27 @@ public partial class IconBox : UserControl
         var resolvedSize = Size > 0 ? Size : 16.0;
         Width = resolvedSize;
         Height = resolvedSize;
+        var transform = Math.Abs(RotationAngle) > 0.001
+            ? new RotateTransform(RotationAngle)
+            : null;
+
+        var trimmedKind = Kind?.Trim() ?? string.Empty;
+        if (IconPack != IconPackType.Empty
+            && s_geometryResourceAliases.TryGetValue(trimmedKind, out var resourceKey)
+            && Avalonia.Application.Current?.TryGetResource(resourceKey, ActualThemeVariant, out var res) == true
+            && res is Geometry geometry)
+        {
+            PART_Icon.IsVisible = false;
+            PART_GeometryPath.IsVisible = true;
+            PART_GeometryPath.Data = geometry;
+            PART_GeometryPath.Width = resolvedSize;
+            PART_GeometryPath.Height = resolvedSize;
+            PART_GeometryPath.Fill = Foreground;
+            PART_GeometryPath.RenderTransform = transform;
+            return;
+        }
+
+        PART_GeometryPath.IsVisible = false;
         PART_Icon.Width = resolvedSize;
         PART_Icon.Height = resolvedSize;
 
@@ -213,8 +254,6 @@ public partial class IconBox : UserControl
         PART_Icon.IsVisible = true;
         PART_Icon.Kind = resolvedKind.Value;
         PART_Icon.Foreground = Foreground;
-        PART_Icon.RenderTransform = Math.Abs(RotationAngle) > 0.001
-            ? new RotateTransform(RotationAngle)
-            : null;
+        PART_Icon.RenderTransform = transform;
     }
 }

@@ -1,0 +1,249 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:homePage="clr-namespace:WolvenKit.App.ViewModels.HomePage;assembly=WolvenKit.App"
+    xmlns:pages="clr-namespace:WolvenKit.Desktop.Views.HomePage.Pages"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.HomePage.HomePageView"
+    x:DataType="homePage:HomePageViewModel"
+    MinWidth="960"
+    Background="{DynamicResource ContentBackgroundAlt2}"
+    BorderBrush="{StaticResource ContentBackgroundAlt4}"
+    BorderThickness="1">
+
+    <!-- Exact 1:1 port of upstream WolvenKit/Views/HomePage/HomePageView.xaml -->
+    <Grid>
+        <!-- Bottom Left Sidebar Grid (lines 42-156) -->
+        <Grid
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            ZIndex="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Continue to Editor Button -->
+            <Button
+                x:Name="ToEditorButton"
+                Grid.Row="0"
+                Margin="4,4,4,30"
+                Padding="0"
+                HorizontalAlignment="Left"
+                Classes="wk-home-continue"
+                Click="OnContinueToEditorClicked">
+                <Grid ColumnDefinitions="Auto,Auto">
+                    <TextBlock
+                        Grid.Column="0"
+                        Width="{DynamicResource WolvenKitHomeButtonWidth}"
+                        Padding="{DynamicResource WolvenKitMarginLeft}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="White"
+                        FontSize="{DynamicResource WolvenKitFontBody}"
+                        Text="Continue to editor" />
+
+                    <templates:IconBox
+                        Grid.Column="1"
+                        IconPack="Codicons"
+                        Kind="ArrowRight"
+                        Size="{DynamicResource WolvenKitIconBig}"
+                        Foreground="White"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+
+            <!-- Version Number -->
+            <Grid
+                Grid.Row="1"
+                Margin="{DynamicResource WolvenKitHomeVersionMargin}"
+                HorizontalAlignment="Left"
+                ColumnDefinitions="Auto,Auto">
+                <TextBlock
+                    Grid.Column="0"
+                    Margin="{DynamicResource WolvenKitHomeVersionMargin}"
+                    VerticalAlignment="Center"
+                    Foreground="{StaticResource WolvenKitRed}"
+                    FontSize="{DynamicResource WolvenKitFontBody}"
+                    Text="{Binding VersionNumber}" />
+
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="Versions"
+                        Size="{DynamicResource WolvenKitIcon}"
+                        Foreground="{StaticResource WolvenKitRed}" />
+
+                    <Button
+                        x:Name="CheckForUpdateButton"
+                        Margin="{DynamicResource WolvenKitHomeVersionMargin}"
+                        Padding="0"
+                        Classes="wk-custom"
+                        ToolTip.Tip="Check for updates"
+                        Click="OnCheckForUpdatesClicked">
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Update"
+                            Margin="0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Size="{DynamicResource WolvenKitIconMilli}"
+                            Foreground="{StaticResource WolvenKitRed}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <!-- Left Navigation TabControl (lines 159-373) -->
+        <TabControl
+            x:Name="HomeTabs"
+            Margin="0"
+            Padding="0"
+            TabStripPlacement="Left"
+            SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
+            <TabControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Vertical" />
+                </ItemsPanelTemplate>
+            </TabControl.ItemsPanel>
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{DynamicResource WolvenKitHomeSideBarLength}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="1*" />
+                            <RowDefinition Height="3*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Sidebar Background -->
+                        <Border
+                            Grid.Row="0"
+                            Grid.RowSpan="2"
+                            Grid.Column="0"
+                            Background="{StaticResource ContentBackgroundAlt}" />
+
+                        <!-- Top-Left Sammy Logo (1*:4*:1* grid) -->
+                        <Grid
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            ColumnDefinitions="1*,4*,1*"
+                            RowDefinitions="1*,4*,1*">
+                            <Image
+                                x:Name="LogoNavi"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                Stretch="Uniform"
+                                Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Home.png" />
+
+                            <Button
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                Classes="wk-custom"
+                                Background="Transparent"
+                                ToolTip.Tip="Continue to editor"
+                                Click="OnContinueToEditorClicked" />
+                        </Grid>
+
+                        <!-- Selected Page Content Area -->
+                        <Border
+                            x:Name="Border"
+                            Grid.Row="0"
+                            Grid.RowSpan="2"
+                            Grid.Column="1"
+                            Background="{DynamicResource ContentBackgroundAlt2}"
+                            BorderThickness="0">
+                            <ContentPresenter
+                                x:Name="PART_SelectedContentHost"
+                                Margin="0"
+                                Content="{TemplateBinding SelectedContent}"
+                                ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                        </Border>
+
+                        <!-- Left Navigation Tab Strip -->
+                        <Grid
+                            Grid.Row="1"
+                            Grid.Column="0">
+                            <ItemsPresenter
+                                x:Name="PART_ItemsPresenter"
+                                HorizontalAlignment="Stretch"
+                                ZIndex="1"
+                                ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <TabItem x:Name="WelcomePageTab" Classes="wk-home-tab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="Home"
+                            Margin="0"
+                            Size="{DynamicResource WolvenKitIcon}"
+                            Foreground="White" />
+
+                        <TextBlock
+                            Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                            VerticalAlignment="Center"
+                            FontSize="{DynamicResource WolvenKitFontMedium}"
+                            Text="Welcome" />
+                    </StackPanel>
+                </TabItem.Header>
+                <pages:WelcomePageView x:Name="WlcmPage" />
+            </TabItem>
+
+            <TabItem x:Name="PluginsPageTab" Classes="wk-home-tab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="Extensions"
+                            Margin="0"
+                            Size="{DynamicResource WolvenKitIcon}"
+                            Foreground="White" />
+
+                        <TextBlock
+                            Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                            VerticalAlignment="Center"
+                            FontSize="{DynamicResource WolvenKitFontMedium}"
+                            Text="Plugins" />
+                    </StackPanel>
+                </TabItem.Header>
+                <pages:PluginsToolView x:Name="PluginsPage" />
+            </TabItem>
+
+            <TabItem x:Name="SettingsPageTab" Classes="wk-home-tab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Tune"
+                            Margin="0"
+                            Size="{DynamicResource WolvenKitIcon}"
+                            Foreground="White" />
+
+                        <TextBlock
+                            Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                            VerticalAlignment="Center"
+                            FontSize="{DynamicResource WolvenKitFontMedium}"
+                            Text="Settings" />
+                    </StackPanel>
+                </TabItem.Header>
+                <pages:SettingsPageView x:Name="SettingsPage" />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

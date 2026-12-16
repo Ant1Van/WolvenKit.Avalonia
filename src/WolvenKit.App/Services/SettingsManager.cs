@@ -426,7 +426,16 @@ public partial class SettingsManager : ObservableObject, ISettingsManager
 
     #region methods
 
-    public string GetVersionNumber() => _assemblyVersion;
+    public string GetVersionNumber()
+    {
+        var plusIdx = _assemblyVersion.IndexOf('+');
+        if (plusIdx > 0 && _assemblyVersion.Length - plusIdx - 1 > 8)
+        {
+            return _assemblyVersion[..(plusIdx + 8)];
+        }
+
+        return _assemblyVersion;
+    }
 
     private static string GetConfigurationPath() => Path.Combine(ISettingsManager.GetAppData(), "config.json");
 
