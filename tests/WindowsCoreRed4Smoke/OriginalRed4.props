@@ -1,7 +1,7 @@
 <Project>
   <ItemGroup>
-    <Reference Include="WolvenKit.Core" HintPath="$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll" />
-    <Reference Include="WolvenKit.RED4" HintPath="$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll" />
+    <ProjectReference Include="../../src/WolvenKit.Core/WolvenKit.Core.csproj" />
+    <ProjectReference Include="../../src/WolvenKit.RED4/WolvenKit.RED4.csproj" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Semver" Version="3.0.0" />
     <PackageReference Include="System.Reflection.MetadataLoadContext" Version="9.0.2" />

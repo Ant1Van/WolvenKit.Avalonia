@@ -6,8 +6,8 @@
 <ProjectReference Include="../../src/WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
 <ProjectReference Include="../../src/WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
 <ProjectReference Include="../../src/WolvenKit.Projects/WolvenKit.Projects.csproj" />
-<Reference Include="WolvenKit.Core"><HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath></Reference>
-<Reference Include="WolvenKit.RED4"><HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath></Reference>
+<ProjectReference Include="../../src/WolvenKit.Core/WolvenKit.Core.csproj" />
+<ProjectReference Include="../../src/WolvenKit.RED4/WolvenKit.RED4.csproj" />
 </ItemGroup>
 <ItemGroup Condition="'$(WolvenKitReaderCodec)' != ''">
   <None Include="$(WolvenKitReaderCodec)" Link="native/osx-arm64/libwkcodec.dylib" CopyToOutputDirectory="PreserveNewest" />

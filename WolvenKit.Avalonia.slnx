@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/WolvenKit.Core/WolvenKit.Core.csproj" />
+    <Project Path="src/WolvenKit.RED4/WolvenKit.RED4.csproj" />
     <Project Path="src/WolvenKit.Common/WolvenKit.Common.csproj" />
     <Project Path="src/WolvenKit.Modkit/WolvenKit.Modkit.csproj" />
     <Project Path="src/WolvenKit.App/WolvenKit.App.csproj" />

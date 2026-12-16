@@ -1,3 +1,3 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup><ItemGroup>
-<Reference Include="WolvenKit.Core"><HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath></Reference>
+<ProjectReference Include="../WolvenKit.Core/WolvenKit.Core.csproj" />
 </ItemGroup></Project>

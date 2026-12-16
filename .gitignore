@@ -32,6 +32,11 @@ temp/
 *.dylib
 *.so
 *.so.*
+!/src/WolvenKit.Core/lib/kraken.dll
+!/src/WolvenKit.Core/lib/wwtools.dll
+!/src/WolvenKit.Core/lib/libkraken.so
+!/src/WolvenKit.Core/lib/libwwtools.so
+!/src/WolvenKit.Core/lib/libkraken.dylib
 *.exe
 *.pdb
 *.o
@@ -79,6 +84,7 @@ secrets/
 *.log
 *.dmp
 *.core
+!/src/WolvenKit.Core/
 *.ips
 
 # Local databases, Resources downloads and recovery products.

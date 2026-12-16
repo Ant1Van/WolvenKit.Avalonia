@@ -1,9 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk"><ItemGroup>
   <ProjectReference Include="../WolvenKit.Common/WolvenKit.Common.csproj" />
-  <Reference Include="WolvenKit.RED4">
-    <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.RED4/bin/Release/net10.0/WolvenKit.RED4.dll</HintPath>
-  </Reference>
-  <Reference Include="WolvenKit.Core">
-    <HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath>
-  </Reference>
+  <ProjectReference Include="../WolvenKit.RED4/WolvenKit.RED4.csproj" />
+  <ProjectReference Include="../WolvenKit.Core/WolvenKit.Core.csproj" />
   <ProjectReference Include="../WolvenKit.Contracts/WolvenKit.Contracts.csproj" /></ItemGroup></Project>

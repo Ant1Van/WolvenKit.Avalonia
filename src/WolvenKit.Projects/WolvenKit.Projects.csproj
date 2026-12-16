@@ -3,6 +3,6 @@
     <InternalsVisibleTo Include="WolvenKit.Tests" />
     <ProjectReference Include="../WolvenKit.App/WolvenKit.App.csproj" />
     <Compile Remove="Upstream/Cp77ProjectState.g.cs" />
-    <Reference Include="WolvenKit.Core"><HintPath>$(WolvenKitBinaryRoot)/WolvenKit.Core/bin/Release/net10.0/WolvenKit.Core.dll</HintPath></Reference>
+    <ProjectReference Include="../WolvenKit.Core/WolvenKit.Core.csproj" />
   </ItemGroup>
 </Project>
