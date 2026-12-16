@@ -200,4 +200,6 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/SoundModdingViewModel.cs" Link="ViewModels/Dialogs/SoundModdingViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/StringsGUIImporterIDDialogViewModel.cs" Link="ViewModels/Dialogs/StringsGUIImporterIDDialogViewModel.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/StringsGuiScriptsPrefixDialogViewModel.cs" Link="ViewModels/Dialogs/StringsGuiScriptsPrefixDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Documents/RedDocumentViewToolbarModel.cs" Link="ViewModels/Documents/RedDocumentViewToolbarModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Timeline/SectionTimelineViewModel.cs" Link="ViewModels/Timeline/SectionTimelineViewModel.cs" />
 </Project>

@@ -128,7 +128,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
                 }
                 model.OnReloadRequired += OnReloadTabs;
                 break;
-#if WOLVENKIT_WPF
+#if PHASE4_3D
             case RDTMeshViewModel meshViewModel:
                 meshViewModel.SelectedNodeIndex = _selectedWorldNodeIndex;
                 break;
@@ -295,7 +295,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         }
         if (cls is CMesh mesh && mesh.RenderResourceBlob != null && mesh.RenderResourceBlob.GetValue() is rendRenderTextureBlobPC)
         {
-#if WOLVENKIT_WPF
+#if PHASE4_3D
             TabItemViewModels.Add(_documentTabViewmodelFactory.RDTTextureViewModel(mesh, this));
 #endif
         }
@@ -305,9 +305,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         }
         if (cls is Multilayer_Mask mlmask)
         {
-#if WOLVENKIT_WPF
             TabItemViewModels.Add(_documentTabViewmodelFactory.RDTLayeredPreviewViewModel(mlmask, this));
-#endif
         }
         if (cls is inkTextureAtlas atlas)
         {
@@ -317,25 +315,23 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         }
         if (cls is inkWidgetLibraryResource library)
         {
-#if WOLVENKIT_WPF
             TabItemViewModels.Add(new RDTWidgetViewModel(library, this));
-#endif
         }
         if (cls is CMesh mesh2)
         {
-#if WOLVENKIT_WPF
+#if PHASE4_3D
             TabItemViewModels.Add(_documentTabViewmodelFactory.RDTMeshViewModel(mesh2, this));
 #endif
         }
         if (cls is entEntityTemplate ent)
         {
-#if WOLVENKIT_WPF
+#if PHASE4_3D
             TabItemViewModels.Add(_documentTabViewmodelFactory.RDTMeshViewModel(ent, this));
 #endif
         }
         if (cls is worldStreamingSector wss)
         {
-#if WOLVENKIT_WPF
+#if PHASE4_3D
             var tab = _documentTabViewmodelFactory.RDTMeshViewModel(wss, this);
             tab.OnSectorNodeSelected += OnSectorNodeSelected;
             TabItemViewModels.Add(tab);
@@ -343,7 +339,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         }
         if (cls is worldStreamingBlock wsb)
         {
-#if WOLVENKIT_WPF
+#if PHASE4_3D
             TabItemViewModels.Add(_documentTabViewmodelFactory.RDTMeshViewModel(wsb, this));
 #endif
         }
@@ -418,7 +414,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
                 case RDTInkTextureAtlasViewModel inkTextureTab:
                     inkTextureTab.ChangeEvent -= OnPartNameChanged;
                     break;
-#if WOLVENKIT_WPF
+#if PHASE4_3D
                 case RDTMeshViewModel meshTab:
                     meshTab.OnSectorNodeSelected -= OnSectorNodeSelected;
                     break;
