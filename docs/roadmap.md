@@ -67,6 +67,12 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Ported 5 cross-platform files without WPF/Windows graphics dependencies: `InkatlasImageGenerator` (SkiaSharp replacing `System.Drawing.Bitmap`), `DocumentTools` & `ProjectResourceTools` (stripped `HelixToolkit.SharpDX.Core`), `InkCache` (Avalonia `ResourceDictionary`), and `RedTypeTemplateDropdownViewModel` (Avalonia-compatible sorted collection).
 - Registered `ICvmTools`/`CvmTools`, `DocumentTools`, `ProjectResourceTools`, `TemplateFileTools`, `SceneLipsyncTools`, `ArchiveXlItemService`, `MeshTools`, `HashToolViewModel`, and `SearchAndReplaceDialogViewModel` in `GenericHost`.
 
+### 9. UI-readiness Stage A — Full `ChunkViewModel`, `Interactions` (30/30), unblocked Document/LUT/Log ViewModels
+- **Status:** **Verified** on **macOS ARM64** (216 automated tests including full `Interactions` 30/30 defaults, `ChunkViewModel` `[RelayCommand]` execution, embedded file create/rename, 3D LUT `.cube` → `.xbm` → `.cube` + Hald PNG roundtrip, and `LogViewModel` WScript Quick-Runner); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Expanded `Interactions.cs` to all 30 upstream delegates (+ 9 wrappers + cross-platform `SetClipboardText`/`ShowSaveFileDialog`/`ShowOpenFileDialog` hooks) and linked 14 pure-.NET upstream dialog/options ViewModels directly.
+- Upgraded `ChunkViewModel.cs` to full upstream parity (all 40 `[RelayCommand]` actions wired to `ICvmTools`, `CvmDropdownHelper`, and `RedTypeTemplateService`), deleted 5 outdated local copies (`ContextMenu`, `Descriptor`, `MeshFunctions`, `UserInteractionStates`, `Value`) in favor of direct upstream links (231 linked upstream files + 72 local ports = 303 compiled `WolvenKit.App` files), and added SkiaSharp-backed `UIHelper.GetTextWidth`.
+- Unblocked `#if WOLVENKIT_WPF` commands in `RedDocumentViewModel` (`NewEmbeddedFile`/`HandleEmbeddedFile`, `NodeSelectionService` cleanup), `RedDocumentTabViewModel` (`RenameEmbeddedFile`/`ExtractEmbeddedFile`), `RDTDataViewModel` (`OpenImport`, `OnCNameValueChanged` with Avalonia `ValueChangedEventArgs`), `RDTTextureViewModel` (`.cube` 3D LUT export/import & Hald preview, plus 3D volume encoding fix in `RedImage.GetSetupAndBlob3D`), and `LogViewModel` (WScript Quick-Runner).
+
 ## Next engineering priorities
 
 ### 1. Avalonia UI 1:1 parity
