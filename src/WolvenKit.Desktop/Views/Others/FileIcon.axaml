@@ -1,0 +1,23 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    x:Class="WolvenKit.Desktop.Views.Others.FileIcon">
+
+    <Grid
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center">
+        <Image
+            x:Name="PART_Image"
+            Stretch="Uniform"
+            RenderOptions.BitmapInterpolationMode="HighQuality"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center" />
+
+        <materialIcons:MaterialIcon
+            x:Name="PART_VectorIcon"
+            IsVisible="False"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

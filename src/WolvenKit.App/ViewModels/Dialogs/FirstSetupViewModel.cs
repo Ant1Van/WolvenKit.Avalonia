@@ -71,18 +71,27 @@ public partial class FirstSetupViewModel : DialogWindowViewModel, INotifyDataErr
     [RelayCommand]
     private void OpenLink(string link)
     {
-        var ps = new ProcessStartInfo(link)
+        if (OperatingSystem.IsMacOS())
         {
-            UseShellExecute = true,
-            Verb = "open"
-        };
-        Process.Start(ps);
+            Process.Start(new ProcessStartInfo("open", link) { UseShellExecute = false });
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            Process.Start(new ProcessStartInfo("xdg-open", link) { UseShellExecute = false });
+        }
+        else
+        {
+            Process.Start(new ProcessStartInfo(link) { UseShellExecute = true, Verb = "open" });
+        }
     }
 
     [RelayCommand]
     private void OpenCP77GamePath()
     {
-        var files = Interactions.ShowOpenFileDialog(("Select Cyberpunk 2077 executable", "Cyberpunk2077.exe|*.exe", false, null));
+        var filter = OperatingSystem.IsMacOS()
+            ? "Cyberpunk 2077|Cyberpunk2077;*.app;*.exe|All files|*.*"
+            : "Cyberpunk2077.exe|*.exe|All files|*.*";
+        var files = Interactions.ShowOpenFileDialog(("Select Cyberpunk 2077 executable", filter, false, null));
         if (files.Length == 0 || string.IsNullOrEmpty(files[0]))
         {
             return;
@@ -157,7 +166,20 @@ public partial class FirstSetupViewModel : DialogWindowViewModel, INotifyDataErr
     public void ValidateCP77ExePath()
     {
         ClearError(nameof(CP77ExePath));
-        if (File.Exists(CP77ExePath) && Path.GetFileName(CP77ExePath).Equals(Core.Constants.Red4Exe))
+        if (string.IsNullOrWhiteSpace(CP77ExePath))
+        {
+            AddError(nameof(CP77ExePath), "Locate game executable for full WolvenKit functionality.");
+            return;
+        }
+
+        if (OperatingSystem.IsMacOS() &&
+            ((Directory.Exists(CP77ExePath) && CP77ExePath.EndsWith(".app", StringComparison.OrdinalIgnoreCase)) ||
+             (File.Exists(CP77ExePath) && Path.GetFileName(CP77ExePath).Equals("Cyberpunk2077", StringComparison.OrdinalIgnoreCase))))
+        {
+            return;
+        }
+
+        if (File.Exists(CP77ExePath) && Path.GetFileName(CP77ExePath).Equals(Core.Constants.Red4Exe, StringComparison.OrdinalIgnoreCase))
         {
             var oodle = Path.Combine(new FileInfo(CP77ExePath).Directory!.FullName, Core.Constants.Oodle);
             if (!File.Exists(oodle))
@@ -167,7 +189,7 @@ public partial class FirstSetupViewModel : DialogWindowViewModel, INotifyDataErr
         }
         else
         {
-            AddError(nameof(CP77ExePath), "Locate game executable (.exe) for full WolvenKit functionality.");
+            AddError(nameof(CP77ExePath), "Locate game executable (.exe / Cyberpunk2077.app) for full WolvenKit functionality.");
         }
     }
 

@@ -1,0 +1,260 @@
+<!-- NOTE: keep in sync with AppViewModel.UpdateScalesResource() -->
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Fonts -->
+    <x:Double x:Key="WolvenKitFontAltTitle">10</x:Double>
+    <x:Double x:Key="WolvenKitFontSubTitle">12</x:Double>
+    <x:Double x:Key="WolvenKitFontBody">14</x:Double>
+    <x:Double x:Key="WolvenKitFontMedium">16</x:Double>
+    <x:Double x:Key="WolvenKitFontTitle">18</x:Double>
+    <x:Double x:Key="WolvenKitFontHeader">20</x:Double>
+    <x:Double x:Key="WolvenKitFontHuge">24</x:Double>
+    <x:Double x:Key="WolvenKitFontMega">36</x:Double>
+    <x:Double x:Key="WolvenKitFontGiga">58</x:Double>
+
+    <!-- Icons -->
+    <x:Double x:Key="WolvenKitIconPico">8</x:Double>
+    <x:Double x:Key="WolvenKitIconNano">10</x:Double>
+    <x:Double x:Key="WolvenKitIconMicro">12</x:Double>
+    <x:Double x:Key="WolvenKitIconMilli">14</x:Double>
+    <x:Double x:Key="WolvenKitIconTiny">16</x:Double>
+    <x:Double x:Key="WolvenKitIconSmall">18</x:Double>
+    <x:Double x:Key="WolvenKitIcon">20</x:Double>
+    <x:Double x:Key="WolvenKitIconBig">26</x:Double>
+    <x:Double x:Key="WolvenKitIconHuge">36</x:Double>
+
+    <!-- Layouts -->
+    <Thickness x:Key="WolvenKitMargin">15</Thickness>
+    <Thickness x:Key="WolvenKitMarginLeft">15,0,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginRight">0,0,15,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginTop">0,15,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginBottom">0,0,0,15</Thickness>
+    <Thickness x:Key="WolvenKitMarginHorizontal">15,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginVertical">0,15</Thickness>
+    <Thickness x:Key="WolvenKitMarginHeader">15,15,15,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginFooter">15,0,15,15</Thickness>
+    <Thickness x:Key="WolvenKitMarginLeftBottom">15,0,0,15</Thickness>
+    <Thickness x:Key="WolvenKitMarginLeftTop">15,15,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginLeftSmallTop">15,8,0,0</Thickness>
+
+    <Thickness x:Key="WolvenKitMarginSmall">8</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallLeft">8,0,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallRight">0,0,8,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallTop">0,8,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallBottom">0,0,0,8</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallHorizontal">8,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallVertical">0,8</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallHeader">8,8,8,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallFooter">8,0,8,8</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallLeftSide">8,8,0,8</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallRightSide">0,8,8,8</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallLeftTop">8,8,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginSmallRightTop">0,8,8,0</Thickness>
+
+    <Thickness x:Key="WolvenKitMarginTiny">4</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyLeft">4,0,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyRight">0,0,4,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyTop">0,4,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyBottom">0,0,0,4</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyHorizontal">4,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyVertical">0,4</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyHeader">4,4,4,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyFooter">4,0,4,4</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyLeftSide">4,4,0,4</Thickness>
+    <Thickness x:Key="WolvenKitMarginTinyRightSide">0,4,4,4</Thickness>
+
+    <Thickness x:Key="WolvenKitMarginMicro">2</Thickness>
+    <Thickness x:Key="WolvenKitMarginMicroLeft">2,0,0,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginMicroHorizontal">2,0</Thickness>
+    <Thickness x:Key="WolvenKitMarginMicroVertical">0,2</Thickness>
+
+    <CornerRadius x:Key="WolvenKitTinyRadius">2</CornerRadius>
+    <CornerRadius x:Key="WolvenKitSmallRadius">5</CornerRadius>
+    <CornerRadius x:Key="WolvenKitRadius">10</CornerRadius>
+
+    <GridLength x:Key="WolvenKitColumnTiny">5</GridLength>
+    <GridLength x:Key="WolvenKitRowText">20</GridLength>
+
+    <!-- Views -->
+    <x:Double x:Key="WolvenKitDividerHeight">45</x:Double>
+    <x:Double x:Key="WolvenKitDataGridRowHeight">24</x:Double>
+
+    <GridLength x:Key="WolvenKitTreeGridColumnIconWidth">13</GridLength>
+    <x:Double x:Key="WolvenKitTreeGridIconHeight">13</x:Double>
+    <x:Double x:Key="WolvenKitTreeGridRowHeight">20</x:Double>
+    <x:Double x:Key="WolvenKitTreeGridRowHeaderHeight">28</x:Double>
+    <x:Double x:Key="WolvenKitTreeGridCheckboxWidth">32</x:Double>
+
+    <x:Double x:Key="WolvenKitTreeRowHeight">24</x:Double>
+    <x:Double x:Key="WolvenKitTreeRowHeaderHeight">30</x:Double>
+
+    <x:Double x:Key="WolvenKitTabHeight">25</x:Double>
+    <GridLength x:Key="WolvenKitPropertyColumnWidth">100</GridLength>
+    <GridLength x:Key="WolvenKitContextMenuColumnIconWidth">13</GridLength>
+    <x:Double x:Key="WolvenKitDragDropTooltipWidth">250</x:Double>
+    <x:Double x:Key="WolvenKitWizardNavBarMinHeight">44</x:Double>
+    <x:Double x:Key="WolvenKitFieldHeight">120</x:Double>
+
+    <x:Double x:Key="WolvenKitButtonHeight">32</x:Double>
+    <x:Double x:Key="WolvenKitButtonWidth">32</x:Double>
+    <GridLength x:Key="WolvenKitButtonGridWidth">32</GridLength>
+
+    <Rect x:Key="WolvenKitGridSize">0,0,48,48</Rect>
+    <x:Double x:Key="WolvenkitControlMinWidth">100</x:Double>
+    <x:Double x:Key="WolvenkitControlMinWidthTiny">50</x:Double>
+
+    <!-- HomePageView -->
+    <x:String x:Key="WolvenKitHomeSideBarWidth">200</x:String>
+    <GridLength x:Key="WolvenKitHomeSideBarLength">200</GridLength>
+    <x:Double x:Key="WolvenKitHomeButtonWidth">160</x:Double>
+    <x:Double x:Key="WolvenKitHomeButtonHeight">44</x:Double>
+    <Thickness x:Key="WolvenKitHomeVersionMargin">6</Thickness>
+
+    <x:Double x:Key="WolvenKitHomeSharedHeaderWidth">140</x:Double>
+    <x:Double x:Key="WolvenKitHomeSharedButtonHeight">40</x:Double>
+    <Thickness x:Key="WolvenKitHomeSharedPaddingLeft">10,0,0,0</Thickness>
+
+    <!-- WelcomePageView -->
+    <x:Double x:Key="WolvenKitWelcomeLogoMaxHeight">150</x:Double>
+    <x:Double x:Key="WolvenKitWelcomeLeftMinWidth">315</x:Double>
+    <x:Double x:Key="WolvenKitWelcomeRightLength">380</x:Double>
+    <x:Double x:Key="WolvenKitWelcomeOrderWidth">140</x:Double>
+    <GridLength x:Key="WolvenKitWelcomeCardSammyWidth">70</GridLength>
+    <x:Double x:Key="WolvenKitWelcomeCardSammyHeight">70</x:Double>
+    <x:Double x:Key="WolvenKitWelcomeCardSammyClipHeight">50</x:Double>
+    <Thickness x:Key="WolvenKitWelcomeTogglePadding">10,5</Thickness>
+
+    <x:Double x:Key="WolvenKitWelcomeButtonWidth">250</x:Double>
+    <x:Double x:Key="WolvenKitWelcomeButtonHeight">100</x:Double>
+    <Thickness x:Key="WolvenKitWelcomeButtonMargin">0,0,0,8</Thickness>
+    <Thickness x:Key="WolvenKitWelcomeButtonPadding">25,0,25,0</Thickness>
+    <x:Double x:Key="WolvenKitWelcomeStackHeight">70</x:Double>
+    <Thickness x:Key="WolvenKitWelcomeStackMargin">0,4,50,0</Thickness>
+    <x:Double x:Key="WolvenKitWelcomeSocialButtonHeight">50</x:Double>
+
+    <x:Double x:Key="WolvenKitWelcomeBreakWidth">1250</x:Double>
+    <x:Double x:Key="WolvenKitWelcomeActionsColumnBreakWidth">914</x:Double>
+
+    <!-- SettingsPageView -->
+    <GridLength x:Key="WolvenKitSettingsGridLabelWidth">200</GridLength>
+
+    <!-- PluginsToolView -->
+    <x:Double x:Key="WolvenKitPluginsToolIconButtonSize">50</x:Double>
+    <x:Double x:Key="WolvenKitPluginsToolButtonWidth">110</x:Double>
+    <x:Double x:Key="WolvenKitPluginsToolButtonHeight">20</x:Double>
+    <x:Double x:Key="WolvenKitPluginsToolProgressBarHeight">10</x:Double>
+
+    <!-- LogView -->
+    <x:Double x:Key="WolvenKitLogScriptMinWidth">240</x:Double>
+    <x:Double x:Key="WolvenKitLogLineMinHeight">16</x:Double>
+    <x:Double x:Key="WolvenKitLogBreakpointWidth">504</x:Double>
+
+    <!-- BackStageView -->
+    <Thickness x:Key="WolvenKitBackStageBgMargin">5,55,5,5</Thickness>
+
+    <!-- DockingAdapter -->
+    <Rect x:Key="WolvenKitDockingAdapterViewport">0,0,90,90</Rect>
+    <Rect x:Key="WolvenKitDockingAdapterSammy">0,0,70,80</Rect>
+
+    <!-- MenuBarView -->
+    <Thickness x:Key="WolvenKitMenuBarItemMarginHorizontal">4,2</Thickness>
+
+    <!-- RibbonView -->
+    <Thickness x:Key="WolvenKitRibbonMenuIconMargin">0,2,4,2</Thickness>
+
+    <!-- StatusBarView -->
+    <GridLength x:Key="WolvenKitStatusBarRowHeight">25</GridLength>
+    <x:Double x:Key="WolvenKitStatusBarProgressBarWidth">200</x:Double>
+    <x:Double x:Key="WolvenKitStatusBarProgressBarHeight">16</x:Double>
+
+    <!-- AudioPlayerView -->
+    <x:Double x:Key="WolvenKitAudioPlayerVisualizationWidth">200</x:Double>
+
+    <!-- LocKeyBrowserView -->
+    <GridLength x:Key="WolvenKitLocKeyBrowserKeyLength">110</GridLength>
+
+    <!-- TweakBrowserView -->
+    <GridLength x:Key="WolvenKitTweakBrowserTabColumnWidth">300</GridLength>
+
+    <!-- RedTreeView -->
+    <GridLength x:Key="WolvenKitRedTreeIconColumnWidth">20</GridLength>
+    <GridLength x:Key="WolvenKitRedTreeArrayColumnWidthLvl0">218</GridLength>
+    <GridLength x:Key="WolvenKitRedTreeArrayColumnWidthLvl1">200</GridLength>
+    <GridLength x:Key="WolvenKitRedTreeArrayColumnWidthLvl2">180</GridLength>
+    <GridLength x:Key="WolvenKitRedTreeArrayColumnWidthLvl3">160</GridLength>
+    <GridLength x:Key="WolvenKitRedTreeArrayColumnWidthLvl4">140</GridLength>
+    <GridLength x:Key="WolvenKitRedTreeArrayColumnWidthLvl5">120</GridLength>
+    <GridLength x:Key="WolvenKitRedTreeArrayColumnWidthLvl6">100</GridLength>
+
+    <!-- DialogView -->
+    <x:Double x:Key="WolvenKitDialogWidthSmall">480</x:Double>
+    <x:Double x:Key="WolvenKitDialogHeightSmall">190</x:Double>
+    <x:Double x:Key="WolvenKitDialogWidth">640</x:Double>
+    <x:Double x:Key="WolvenKitDialogHeight">320</x:Double>
+    <x:Double x:Key="WolvenKitDialogWidthMedium">800</x:Double>
+    <x:Double x:Key="WolvenKitDialogHeightMedium">600</x:Double>
+    <x:Double x:Key="WolvenKitDialogWidthLarge">1024</x:Double>
+    <x:Double x:Key="WolvenKitDialogHeightLarge">768</x:Double>
+
+    <GridLength x:Key="WolvenKitDialogLabelColumnWidth">112</GridLength>
+    <GridLength x:Key="WolvenKitDialogLabelColumnWidthMedium">140</GridLength>
+    <GridLength x:Key="WolvenKitDialogLabelColumnWidthLarge">180</GridLength>
+
+    <x:Double x:Key="WolvenKitLabelWidth">112</x:Double>
+    <x:Double x:Key="WolvenKitLabelWidthMedium">140</x:Double>
+    <x:Double x:Key="WolvenKitLabelWidthLarge">180</x:Double>
+    <x:Double x:Key="WolvenKitDialogSammySize">40</x:Double>
+
+    <!-- FirstSetupView -->
+    <x:Double x:Key="WolvenKitFirstSetupWidth">720</x:Double>
+    <x:Double x:Key="WolvenKitFirstSetupHeight">278</x:Double>
+
+    <!-- MaterialsRepositoryDialog -->
+    <x:Double x:Key="WolvenKitMaterialsRepositoryHeight">354</x:Double>
+    <x:Double x:Key="WolvenKitMaterialsRepositoryButtonWidth">180</x:Double>
+    <x:Double x:Key="WolvenKitMaterialsRepositoryComboBoxWidth">80</x:Double>
+
+    <!-- SaveGameSelectionDialog -->
+    <x:Double x:Key="WolvenKitSaveGameSelectionColumnWidth">160</x:Double>
+    <x:Double x:Key="WolvenKitSaveGameSelectionRowHeight">64</x:Double>
+    <x:Double x:Key="WolvenKitSaveGameSelectionImageWidth">100</x:Double>
+    <x:Double x:Key="WolvenKitSaveGameSelectionImageHeight">56</x:Double>
+
+    <!-- NewFileView -->
+    <x:Double x:Key="WolvenKitNewFileRowHeight">42</x:Double>
+    <GridLength x:Key="WolvenKitNewFileIconWidth">36</GridLength>
+
+    <!-- ScriptManagerView -->
+    <x:Double x:Key="WolvenKitScriptManagerFileNameWidth">248</x:Double>
+    <x:Double x:Key="WolvenKitScriptManagerRowHeight">24</x:Double>
+
+    <!-- SoundModdingView -->
+    <GridLength x:Key="WolvenKitSoundModdingLabelWidth">64</GridLength>
+
+    <!-- CurveEditorWindow -->
+    <Thickness x:Key="WolvenKitCurveEditorMargin">38</Thickness>
+    <Thickness x:Key="WolvenKitCurveEditorCanvasMargin">48,0,12,30</Thickness>
+    <x:Double x:Key="WolvenKitCurveEditorRangeWidth">98</x:Double>
+    <GridLength x:Key="WolvenKitCurveEditorRangeLength">98</GridLength>
+    <x:Double x:Key="WolvenKitCurveEditorPointSize">8</x:Double>
+
+    <!-- Red...Editor -->
+    <x:Double x:Key="WolvenKitRedEditorRowMinHeight">27</x:Double>
+    <GridLength x:Key="WolvenKitRedEditorHashWidth">166</GridLength>
+    <GridLength x:Key="WolvenKitRedEditorComponentWidth">24</GridLength>
+    <GridLength x:Key="WolvenKitRedEditorTrimmingWidth">16</GridLength>
+
+    <!-- RedTreeView -->
+    <x:Double x:Key="WolvenKitRedTreeRowMinHeight">27</x:Double>
+    <Thickness x:Key="WolvenKitRedTreeMarginDeleteTop">0,6,0,0</Thickness>
+
+    <!-- RedDocument...View -->
+    <x:Double x:Key="WolvenKitRedDocumentSearchBarWidth">248</x:Double>
+
+    <!-- RDTInkAtlasView -->
+    <x:Double x:Key="WolvenKitInkAtlasComboWidth">100</x:Double>
+    <GridLength x:Key="WolvenKitInkAtlasPropertyWidth">100</GridLength>
+</ResourceDictionary>

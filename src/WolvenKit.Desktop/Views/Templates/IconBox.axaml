@@ -1,0 +1,15 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    x:Class="WolvenKit.Desktop.Views.Templates.IconBox">
+
+    <Grid
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center">
+        <materialIcons:MaterialIcon
+            x:Name="PART_Icon"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

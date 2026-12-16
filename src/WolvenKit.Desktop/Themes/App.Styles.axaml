@@ -1,0 +1,94 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Base Window defaults -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
+        <Setter Property="FontFamily" Value="{StaticResource WolvenKitUiFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+    </Style>
+
+    <!-- High-density flat WolvenKit toolbar button -->
+    <Style Selector="Button.wk-toolbar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{DynamicResource WolvenKitMarginTinyHorizontal}" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
+    </Style>
+    <Style Selector="Button.wk-toolbar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt5}" />
+    </Style>
+    <Style Selector="Button.wk-toolbar:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+    </Style>
+    <Style Selector="Button.wk-toolbar:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- Primary WolvenKit Red action button -->
+    <Style Selector="Button.wk-accent">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitTinyRadius}" />
+        <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="Button.wk-accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource WolvenKitSammyRedShaded}" />
+    </Style>
+    <Style Selector="Button.wk-accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRedShadow}" />
+    </Style>
+
+    <!-- Surface card button (WelcomePage, HomePage, Settings) -->
+    <Style Selector="Button.wk-surface">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
+        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource WolvenKitSmallRadius}" />
+    </Style>
+    <Style Selector="Button.wk-surface:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+    </Style>
+
+    <!-- Menu & MenuItem styling -->
+    <Style Selector="Menu.wk-menubar">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
+    </Style>
+    <Style Selector="Menu.wk-menubar > MenuItem">
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+    </Style>
+
+    <!-- Compact DataGrid defaults -->
+    <Style Selector="DataGrid.wk-grid">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="RowBackground" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+    </Style>
+
+    <!-- ProgressBar WolvenKit Red -->
+    <Style Selector="ProgressBar.wk-progress">
+        <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="Background" Value="#131313" />
+    </Style>
+
+    <!-- Modal card container -->
+    <Style Selector="Border.wk-modal-card">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAlt}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BoxShadow" Value="0 12 32 0 #AA000000" />
+    </Style>
+</Styles>

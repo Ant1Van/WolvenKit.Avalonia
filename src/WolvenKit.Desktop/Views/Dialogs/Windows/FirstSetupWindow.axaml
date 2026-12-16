@@ -1,0 +1,101 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.FirstSetupWindow"
+    x:DataType="dialogs:FirstSetupViewModel"
+    Title="WolvenKit First-Time Setup"
+    Width="680"
+    MinWidth="560"
+    SizeToContent="Height"
+    CanResize="False"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt2}">
+
+    <Border
+        Padding="24"
+        BorderBrush="{StaticResource BorderAlt}"
+        BorderThickness="1">
+        <StackPanel Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Image
+                    Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Home.png"
+                    Width="40"
+                    Height="40" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock
+                        Text="Welcome to WolvenKit"
+                        FontSize="{DynamicResource WolvenKitFontHeader}"
+                        FontWeight="SemiBold"
+                        Foreground="White" />
+                    <TextBlock
+                        Text="Configure your Cyberpunk 2077 installation and Material Depot path."
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Foreground="{StaticResource ContentForegroundMuted}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Grid ColumnDefinitions="160,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+                <TextBlock
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Text="Game Executable:"
+                    VerticalAlignment="Center" />
+                <TextBox
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Text="{Binding CP77ExePath, Mode=TwoWay}"
+                    PlaceholderText="Path to Cyberpunk2077.exe or Cyberpunk2077.app" />
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    Content="Browse..."
+                    Classes="wk-surface"
+                    Padding="12,6"
+                    Command="{Binding OpenCP77GamePathCommand}" />
+
+                <TextBlock
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Text="Material Depot:"
+                    VerticalAlignment="Center" />
+                <TextBox
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Text="{Binding MaterialDepotPath, Mode=TwoWay}"
+                    PlaceholderText="Folder for unbundled material depot" />
+                <Button
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    Content="Browse..."
+                    Classes="wk-surface"
+                    Padding="12,6"
+                    Command="{Binding OpenDepotPathCommand}" />
+            </Grid>
+
+            <StackPanel
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="8"
+                Margin="0,8,0,0">
+                <Button
+                    x:Name="PART_HelpButton"
+                    Content="Wiki Help"
+                    Classes="wk-surface"
+                    Padding="12,6" />
+                <Button
+                    x:Name="PART_SkipButton"
+                    Content="Cancel"
+                    MinWidth="90"
+                    IsCancel="True"
+                    Classes="wk-surface" />
+                <Button
+                    x:Name="PART_FinishButton"
+                    Content="Finish"
+                    MinWidth="100"
+                    IsDefault="True"
+                    Classes="wk-accent" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

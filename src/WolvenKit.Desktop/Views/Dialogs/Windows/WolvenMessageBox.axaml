@@ -1,0 +1,55 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.WolvenMessageBox"
+    Width="480"
+    MinWidth="380"
+    MaxWidth="640"
+    SizeToContent="Height"
+    CanResize="False"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt2}">
+
+    <Border
+        Padding="20"
+        BorderBrush="{StaticResource BorderAlt}"
+        BorderThickness="1">
+        <Grid RowDefinitions="Auto,Auto,Auto">
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+                <templates:IconBox
+                    x:Name="PART_Icon"
+                    Grid.Column="0"
+                    Size="28"
+                    Margin="0,0,14,0"
+                    VerticalAlignment="Top" />
+
+                <ScrollViewer Grid.Column="1" MaxHeight="300">
+                    <TextBlock
+                        x:Name="PART_Message"
+                        TextWrapping="Wrap"
+                        FontSize="{DynamicResource WolvenKitFontBody}"
+                        Foreground="{StaticResource ContentForeground}" />
+                </ScrollViewer>
+            </Grid>
+
+            <Button
+                x:Name="PART_LinkButton"
+                Grid.Row="1"
+                IsVisible="False"
+                Margin="42,12,0,0"
+                HorizontalAlignment="Left"
+                Classes="wk-surface"
+                Padding="10,5"
+                Foreground="{StaticResource WolvenKitCyan}" />
+
+            <StackPanel
+                x:Name="PART_Buttons"
+                Grid.Row="2"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="8"
+                Margin="0,18,0,0" />
+        </Grid>
+    </Border>
+</Window>

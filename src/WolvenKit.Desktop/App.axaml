@@ -1,3 +1,29 @@
-<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="WolvenKit.Desktop.App" Name="WolvenKit" RequestedThemeVariant="Dark">
- <Application.Styles><FluentTheme /></Application.Styles>
+<Application
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dockFluent="clr-namespace:Dock.Avalonia.Themes.Fluent;assembly=Dock.Avalonia.Themes.Fluent"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    x:Class="WolvenKit.Desktop.App"
+    Name="WolvenKit"
+    RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://WolvenKit.Desktop/Themes/App.Colors.axaml" />
+                <ResourceInclude Source="avares://WolvenKit.Desktop/Themes/App.Sizes.axaml" />
+                <ResourceInclude Source="avares://WolvenKit.Desktop/Themes/App.Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <dockFluent:DockFluentTheme />
+        <materialIcons:MaterialIconStyles />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+        <StyleInclude Source="avares://WolvenKit.Desktop/Themes/App.Styles.axaml" />
+    </Application.Styles>
 </Application>
