@@ -7,14 +7,16 @@ if(APPLE)
 endif()
 option(WK_ASAN "AddressSanitizer instrumentation" OFF)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-get_filename_component(AUDIT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+set(KRAKEN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/kraken")
+set(SIMDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/simde")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${CMAKE_CURRENT_SOURCE_DIR}/prepare_decoder.py"
   "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/dependencies.py"
-  "${AUDIT_ROOT}/native-audit/candidate-A/kraken.cpp"
-  "${AUDIT_ROOT}/native-audit/candidate-A/kraken.h"
-  "${AUDIT_ROOT}/native-audit/candidate-A/compr_match_finder.cpp"
-  "${AUDIT_ROOT}/native-audit/candidate-A/compr_util.h")
+  "${KRAKEN_DIR}/SHA256SUMS.json"
+  "${KRAKEN_DIR}/kraken.cpp"
+  "${KRAKEN_DIR}/kraken.h"
+  "${KRAKEN_DIR}/compr_match_finder.cpp"
+  "${KRAKEN_DIR}/compr_util.h")
 set(decoder_options)
 if(WIN32)
   list(APPEND decoder_options --windows)
@@ -33,7 +35,7 @@ set(KRAKEN_GEN_SOURCES
   "${GEN_DIR}/compr_entropy.cpp"
   "${GEN_DIR}/kraken.cpp")
 add_library(wkcodec SHARED boundary.cpp ${KRAKEN_GEN_SOURCES})
-target_include_directories(wkcodec PRIVATE "${GEN_DIR}" "${AUDIT_ROOT}/native-audit/candidate-A/simde")
+target_include_directories(wkcodec PRIVATE "${GEN_DIR}" "${SIMDE_DIR}")
 target_compile_definitions(wkcodec PRIVATE SIMDE_ENABLE_NATIVE_ALIASES)
 set_target_properties(wkcodec PROPERTIES OUTPUT_NAME wkcodec)
 if(WIN32)

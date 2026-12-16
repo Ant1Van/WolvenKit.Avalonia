@@ -1,4 +1,4 @@
-"""Build the framework-dependent macOS ARM64 app and its test workers."""
+"""Build the framework-dependent macOS ARM64 app bundle and native ARM64 codec."""
 import argparse
 from pathlib import Path
 import os
@@ -9,14 +9,13 @@ import subprocess
 import sys
 import tempfile
 
-from dependencies import ROOT, WORKSPACE, UPSTREAM, UPSTREAM_REVISION, require_checkout, require_files, require_native_inputs
+from dependencies import ROOT, WORKSPACE, require_files, require_native_inputs
 
 ARTIFACTS = ROOT / "artifacts"
 MAC_OUTPUT = ARTIFACTS / "phase2/macos-arm64"
 GAME_DEFAULT = Path.home() / "Library/Application Support/Steam/steamapps/common/Cyberpunk 2077/archive/Mac"
 GAME_ARCHIVES = ["content/basegame_2_mainmenu.archive", "ep1/lang_en_text.archive"]
 CORPUS = WORKSPACE / "evidence/kraken-arm64/segments.tsv"
-UPSTREAM_BUILD_INPUTS = ["Directory.Build.props", "Directory.Packages.props", "global.json", "WolvenKit.Core", "WolvenKit.RED4"]
 
 
 def run(name, *args):
@@ -27,10 +26,10 @@ def run(name, *args):
 
 def require_host():
     if platform.system() != "Darwin" or platform.machine() != "arm64":
-        raise SystemExit("BLOCKED: building the app requires macOS ARM64.")
+        raise SystemExit("BLOCKED: building the macOS app bundle requires macOS ARM64.")
     if sys.version_info < (3, 11):
         raise SystemExit("BLOCKED: Python 3.11 or newer is required.")
-    for tool in ("git", "dotnet", "cmake", "ninja", "clang++", "tar"):
+    for tool in ("dotnet", "cmake", "ninja", "clang++"):
         if shutil.which(tool) is None:
             raise SystemExit(f"BLOCKED: required build tool not found: {tool}.")
 
@@ -56,24 +55,8 @@ def native_regression(game):
     run("native-asan-regression", "env", "ASAN_OPTIONS=detect_leaks=0", asan / "corpus-tests", CORPUS, game)
 
 
-def build_upstream(stage, prepare=None, log_prefix="upstream"):
-    work = stage / "upstream"
-    work.mkdir()
-    archive = stage / "upstream.tar"
-    run(f"{log_prefix}-source-export", "git", "-C", UPSTREAM, "archive", "--output", archive, UPSTREAM_REVISION,
-        *UPSTREAM_BUILD_INPUTS)
-    run(f"{log_prefix}-source-extract", "tar", "-xf", archive, "-C", work)
-    (work / ".wk-source-revision").write_text(UPSTREAM_REVISION + "\n", encoding="utf-8")
-    if prepare is not None:
-        prepare(work)
-    run(f"{log_prefix}-red4-build", "dotnet", "build", work / "WolvenKit.RED4/WolvenKit.RED4.csproj",
-        "-c", "Release", "-m:1", "-nodeReuse:false")
-    return work
-
-
-def build_bundle(stage, upstream, native):
-    binary_root = f"-p:WolvenKitBinaryRoot={upstream}"
-    common = ["-c", "Release", "-m:1", "-nodeReuse:false", binary_root]
+def build_bundle(stage, native):
+    common = ["-c", "Release", "-m:1", "-nodeReuse:false"]
     app = stage / "app"
     run("desktop-final-build", "dotnet", "build", "src/WolvenKit.Desktop/WolvenKit.Desktop.csproj", *common, "-o", app)
     desktop_codec = app / "native/osx-arm64/libwkcodec.dylib"
@@ -95,7 +78,7 @@ exec "$here/WolvenKit.Desktop" "$@"
     launcher.chmod(0o755)
     resources = bundle / "Resources"
     resources.mkdir(parents=True, exist_ok=True)
-    icon_source = UPSTREAM / "WolvenKit/Resources/Media/Images/Icons/Application/TaskBarIcon.ico"
+    icon_source = ROOT / "src/WolvenKit.Desktop/Assets/WolvenKit.ico"
     if icon_source.is_file():
         run("macos-icon", "sips", "-s", "format", "icns", str(icon_source), "--out", str(resources / "AppIcon.icns"))
     with (bundle / "Info.plist").open("wb") as stream:
@@ -139,7 +122,6 @@ def main():
     parser.add_argument("--build-only", action="store_true", help="Build without the real archive regression.")
     args = parser.parse_args()
     require_host()
-    require_checkout(UPSTREAM, UPSTREAM_REVISION)
     require_native_inputs()
     game = Path(os.environ.get("WK_GAME_ROOT", GAME_DEFAULT)).expanduser().resolve()
     if not args.build_only:
@@ -148,15 +130,13 @@ def main():
     ARTIFACTS.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".build-stage-", dir=ARTIFACTS) as folder:
         stage = Path(folder)
-        upstream = build_upstream(stage)
         native = build_native()
         if not args.build_only:
             native_regression(game)
-        build_bundle(stage, upstream, native)
+        build_bundle(stage, native)
         destinations = {
             "app": MAC_OUTPUT / "app",
             "WolvenKit.app": MAC_OUTPUT / "WolvenKit.app",
-            "upstream": ARTIFACTS / "upstream-build",
         }
         promote(stage, destinations)
     print("Built local app:", MAC_OUTPUT / "WolvenKit.app")

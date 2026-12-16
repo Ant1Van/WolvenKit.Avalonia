@@ -109,6 +109,11 @@ def patch_match_finder(text: str) -> str:
 
 def main():
     require_native_inputs()
+    expected_hashes = json.loads((KRAKEN / "SHA256SUMS.json").read_text(encoding="utf-8"))
+    for name, expected in expected_hashes.items():
+        actual = hashlib.sha256((KRAKEN / name).read_bytes()).hexdigest()
+        if actual != expected:
+            raise SystemExit(f"BLOCKED: vendored Kraken file checksum mismatch for {name}: expected {expected}, got {actual}.")
     out = Path(sys.argv[1])
     windows = "--windows" in sys.argv[2:]
     out.mkdir(parents=True, exist_ok=True)
