@@ -11,6 +11,7 @@ using WolvenKit.App.Factories;
 using WolvenKit.App.Helpers;
 using WolvenKit.App.Models.ProjectManagement.Project;
 using WolvenKit.App.Services;
+using WolvenKit.App.ViewModels.Dialogs;
 using WolvenKit.App.ViewModels.Shell;
 using WolvenKit.Common;
 using WolvenKit.Common.FNV1A;
@@ -21,6 +22,7 @@ using WolvenKit.RED4.Archive;
 using WolvenKit.RED4.Archive.CR2W;
 using WolvenKit.RED4.CR2W;
 using WolvenKit.RED4.Types;
+using static WolvenKit.App.ViewModels.Dialogs.DialogViewModel;
 
 namespace WolvenKit.App.ViewModels.Documents;
 
@@ -44,6 +46,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
     private readonly IHookService _hookService;
     private readonly Cr2WTools _cr2WTools;
     private readonly INodeWrapperFactory _nodeWrapperFactory;
+    private readonly RedTypeTemplateService _redTypeTemplateService;
 
 
     private readonly AppViewModel _appViewModel;
@@ -66,6 +69,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         Cr2WTools cr2WTools,
         ISettingsManager settingsManager,
         INodeWrapperFactory nodeWrapperFactory,
+        RedTypeTemplateService redTypeTemplateService,
         bool isReadyOnly = false) : base(path)
     {
         _documentTabViewmodelFactory = documentTabViewmodelFactory;
@@ -78,6 +82,7 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         _hookService = hookService;
         _cr2WTools = cr2WTools;
         _nodeWrapperFactory = nodeWrapperFactory;
+        _redTypeTemplateService = redTypeTemplateService;
 
         _appViewModel = appViewModel;
         _embedHashSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -160,7 +165,6 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
 
     #region commands
 
-#if WOLVENKIT_WPF
     private bool CanExecuteNewEmbeddedFile() => !_embedHashSet.Contains(Extension);
     [RelayCommand(CanExecute = nameof(CanExecuteNewEmbeddedFile))]
     private async Task NewEmbeddedFile()
@@ -176,7 +180,6 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         });
     }
 
-#endif
     #endregion
 
     #region methods
@@ -441,13 +444,11 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
 
         TabItemViewModels.Clear();
 
-#if WOLVENKIT_WPF
         if (ReferenceEquals(NodeSelectionService.Instance.SelectedNode?.DocumentViewModel, this))
         {
             NodeSelectionService.Instance.SelectedNode = null;
         }
 
-#endif
         foreach (var disposableTab in previousTabs.OfType<IDisposable>())
         {
             if (!ReferenceEquals(disposableTab, rootTab))
@@ -523,7 +524,6 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
         return Files[existingPath];
     }
 
-#if WOLVENKIT_WPF
     public void HandleEmbeddedFile(DialogViewModel? sender)
     {
         if (Cr2wFile is null)
@@ -553,8 +553,6 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
             AddTabForRedType(file.Content);
         }
     }
-
-#endif
     public CR2WFile? GetFileFromDepotPath(ResourcePath depotPath, bool original = false)
     {
         if (depotPath == ResourcePath.Empty)
@@ -692,13 +690,11 @@ public partial class RedDocumentViewModel : DocumentViewModel, IDisposable
 
         _disposed = true;
 
-#if WOLVENKIT_WPF
         if (ReferenceEquals(NodeSelectionService.Instance.SelectedNode?.DocumentViewModel, this))
         {
             NodeSelectionService.Instance.SelectedNode = null;
         }
 
-#endif
         foreach (var disposableTab in TabItemViewModels.OfType<IDisposable>().ToList())
         {
             disposableTab.Dispose();

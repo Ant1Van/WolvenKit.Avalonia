@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Splat;
+using WolvenKit.App.Interaction;
+using WolvenKit.App.ViewModels.Dialogs;
 using WolvenKit.App.ViewModels.Shell;
 using WolvenKit.Common.Services;
 using WolvenKit.RED4.Archive.CR2W;
@@ -188,7 +190,6 @@ public abstract partial class RedDocumentTabViewModel : ObservableObject
 
     #endregion
 
-#if WOLVENKIT_WPF
     private bool CanRenameEmbeddedFile() => this is RDTDataViewModel data && data.IsEmbeddedFile;
     [RelayCommand(CanExecute = nameof(CanRenameEmbeddedFile))]
     private void RenameEmbeddedFile()
@@ -226,7 +227,7 @@ public abstract partial class RedDocumentTabViewModel : ObservableObject
     }
 
     private bool CanExtractEmbeddedFile() => this is RDTDataViewModel data && data.IsEmbeddedFile;
-    [RelayCommand(CanExecute = nameof(CanRenameEmbeddedFile))]
+    [RelayCommand(CanExecute = nameof(CanExtractEmbeddedFile))]
     private async Task ExtractEmbeddedFile()
     {
         if (this is not RDTDataViewModel datavm)
@@ -277,9 +278,6 @@ public abstract partial class RedDocumentTabViewModel : ObservableObject
 
         cw.WriteFile(new CR2WFile { RootChunk = embeddedFile.Content });
     }
-
-
-#endif
     public static event EventHandler? OnSelectionChanged;
     public virtual void OnSelected() => OnSelectionChanged?.Invoke(this, EventArgs.Empty);
 

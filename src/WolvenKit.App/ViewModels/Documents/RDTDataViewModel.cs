@@ -13,6 +13,7 @@ using WolvenKit.App.Factories;
 using WolvenKit.App.Models;
 using WolvenKit.App.Models.Nodify;
 using WolvenKit.App.Services;
+using WolvenKit.App.ViewModels.Events;
 using WolvenKit.App.ViewModels.Shell;
 using WolvenKit.Common.FNV1A;
 using WolvenKit.Core.Extensions;
@@ -161,7 +162,6 @@ public partial class RDTDataViewModel : RedDocumentTabViewModel
 
     #endregion
 
-#if WOLVENKIT_WPF
     #region commands
 
     [RelayCommand]
@@ -170,12 +170,10 @@ public partial class RDTDataViewModel : RedDocumentTabViewModel
         var depotpath = input.DepotPath;
         var key = FNV1A64HashAlgorithm.HashString(depotpath.GetResolvedText().NotNull());
 
-        await _gameController.GetController().AddFileToModModalAsync(key);
+        await _appViewModel.AddFileToModAsync(key);
     }
 
     #endregion
-
-#endif
     #region methods
 
     public void LookForReferences(ChunkViewModel cvm)
@@ -564,7 +562,6 @@ public partial class RDTDataViewModel : RedDocumentTabViewModel
         SetSelection(selectedNode, addToSelection);
     }
 
-#if WOLVENKIT_WPF
     // A material was renamed
     public void OnCNameValueChanged(ValueChangedEventArgs args)
     {
@@ -573,8 +570,6 @@ public partial class RDTDataViewModel : RedDocumentTabViewModel
             GetRootChunk()?.OnMaterialNameChange(args.OldValue, args.NewValue);
         }
     }
-
-#endif
     public static event EventHandler<List<ChunkViewModel>>? OnSearchStringChanged;
     public void OnSearchChanged(string searchBoxText)
     {

@@ -4,6 +4,8 @@ using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using WolvenKit.App.Interaction;
 using WolvenKit.Common.Model.Arguments;
 using WolvenKit.Core.Interfaces;
 using WolvenKit.RED4.Archive.CR2W;
@@ -73,6 +75,11 @@ public partial class RDTTextureViewModel : RedDocumentTabViewModel
     public int ArraySize => _redImage?.Metadata.ArraySize ?? 1;
     public string FormatName => _redImage?.Metadata.Format.ToString() ?? "Unknown";
     public bool CanReplaceTexture => !Parent.IsReadOnly && _data is CBitmapTexture;
+    public bool IsLut =>
+        _data is CBitmapTexture bitmapTexture &&
+        bitmapTexture.Setup.Group == GpuWrapApieTextureGroup.TEXG_Generic_LUT;
+    public bool CanExportLut => IsLut && _redImage is not null;
+    public bool CanImportLut => IsLut && CanReplaceTexture;
 
     public override void OnSelected() => Render.Invoke();
 
@@ -85,7 +92,7 @@ public partial class RDTTextureViewModel : RedDocumentTabViewModel
 
         try
         {
-            var pngBytes = _redImage.GetPreview(true);
+            var pngBytes = IsLut ? _redImage.GetHaldPreview() : _redImage.GetPreview(true);
             if (pngBytes.Length > 0)
             {
                 using var ms = new MemoryStream(pngBytes);
@@ -100,7 +107,71 @@ public partial class RDTTextureViewModel : RedDocumentTabViewModel
         IsRendered = true;
     }
 
-    public byte[]? GetPngBytes() => _redImage?.GetPreview(true);
+    public byte[]? GetPngBytes() => IsLut ? _redImage?.GetHaldPreview() : _redImage?.GetPreview(true);
+
+    public bool SaveAsCubeToFile(string filePath)
+    {
+        if (!CanExportLut || string.IsNullOrWhiteSpace(filePath) || _redImage is null)
+        {
+            return false;
+        }
+
+        var lines = _redImage.GetLutCube();
+        File.WriteAllText(filePath, lines);
+        return true;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExportLut))]
+    private void SaveAsCube()
+    {
+        var defaultName = Path.GetFileNameWithoutExtension(FilePath) + ".cube";
+        var savePath = Interactions.ShowSaveFileDialog(("Save cube file", "cube Image|*.cube", defaultName, null));
+        if (!string.IsNullOrWhiteSpace(savePath))
+        {
+            SaveAsCubeToFile(savePath);
+        }
+    }
+
+    public async Task<bool> LoadFromCubeFileAsync(string filePath)
+    {
+        if (!CanImportLut || string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        {
+            return false;
+        }
+
+        var image = RedImage.CreateFromLutCube(await File.ReadAllLinesAsync(filePath));
+        if (image == null)
+        {
+            _loggerService.Error($"\"{filePath}\" could not be loaded!");
+            return false;
+        }
+
+        return await ReplaceXbmAsync(image);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanImportLut))]
+    private async Task LoadFromCube()
+    {
+        var files = Interactions.ShowOpenFileDialog(("Load cube file", "cube files (*.cube)|*.cube|All files (*.*)|*.*", false, null));
+        if (files.Length > 0 && !string.IsNullOrWhiteSpace(files[0]))
+        {
+            await LoadFromCubeFileAsync(files[0]);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanReplaceTexture))]
+    private async Task ReplaceTexture()
+    {
+        var files = Interactions.ShowOpenFileDialog((
+            "Replace texture",
+            "PNG files (*.png)|*.png|TGA files (*.tga)|*.tga|DDS files (*.dds)|*.dds|BMP files (*.bmp)|*.bmp|JPG files (*.jpg)|*.jpg|All files (*.*)|*.*",
+            false,
+            null));
+        if (files.Length > 0 && !string.IsNullOrWhiteSpace(files[0]))
+        {
+            await ReplaceFromFileAsync(files[0]);
+        }
+    }
 
     public async Task<bool> ReplaceFromFileAsync(string filePath)
     {

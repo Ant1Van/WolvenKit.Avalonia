@@ -1,14 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog.Core;
 using Serilog.Events;
 using WolvenKit.App.Helpers;
 using WolvenKit.App.Models.Docking;
+using WolvenKit.App.Services;
+using WolvenKit.App.ViewModels.Scripting;
 using WolvenKit.Core;
+using WolvenKit.Core.Interfaces;
+using WolvenKit.Modkit.Scripting;
 
 namespace WolvenKit.App.ViewModels.Tools;
 
@@ -76,6 +82,9 @@ public partial class LogViewModel : ToolViewModel, IDisposable
     private const int MaxEntries = 2000;
 
     private readonly AppLogSink _sink;
+    private readonly ILoggerService _loggerService;
+    private readonly AppScriptService _scriptService;
+    private readonly ISettingsManager _settingsManager;
     private readonly List<AppLogEntry> _allEntries = [];
 
     [ObservableProperty]
@@ -86,14 +95,33 @@ public partial class LogViewModel : ToolViewModel, IDisposable
 
     public ObservableCollection<AppLogEntry> Entries { get; } = new();
 
+    public ObservableCollection<ScriptFileViewModel> ScriptFiles { get; } = new();
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanRunScript))]
+    private ScriptFileViewModel? _selectedScriptFile;
+
+    [ObservableProperty]
+    private bool _isRunningScript;
+
+    public bool CanRunScript => SelectedScriptFile != null;
+
     public string Summary => $"{Entries.Count} / {_allEntries.Count} messages";
 
-    public LogViewModel(AppLogSink sink) : base(ToolTitle)
+    public LogViewModel(
+        AppLogSink sink,
+        ILoggerService loggerService,
+        AppScriptService scriptService,
+        ISettingsManager settingsManager) : base(ToolTitle)
     {
         _sink = sink;
+        _loggerService = loggerService;
+        _scriptService = scriptService;
+        _settingsManager = settingsManager;
         ContentId = ToolContentId;
         SideInDockedMode = DockSide.Bottom;
         _sink.EntryReceived += OnEntryReceived;
+        GetScriptFiles();
     }
 
     private void OnEntryReceived(AppLogEntry entry)
@@ -153,6 +181,69 @@ public partial class LogViewModel : ToolViewModel, IDisposable
         _allEntries.Clear();
         Entries.Clear();
         OnPropertyChanged(nameof(Summary));
+    }
+
+    [RelayCommand]
+    public void UpdateScripts() => GetScriptFiles();
+
+    [RelayCommand]
+    public async Task RunScript()
+    {
+        if (!CanRunScript || IsRunningScript)
+        {
+            return;
+        }
+
+        var scriptFile = SelectedScriptFile!;
+        if (!File.Exists(scriptFile.Path))
+        {
+            return;
+        }
+
+        scriptFile.Reload(_loggerService);
+        IsRunningScript = true;
+        try
+        {
+            await _scriptService.ExecuteAsync(scriptFile.Code);
+        }
+        finally
+        {
+            IsRunningScript = false;
+        }
+    }
+
+    [RelayCommand]
+    public void StopScript()
+    {
+        if (!IsRunningScript)
+        {
+            return;
+        }
+
+        _scriptService.Stop();
+        IsRunningScript = false;
+    }
+
+    private void GetScriptFiles()
+    {
+        ScriptFiles.Clear();
+        var collected = new List<ScriptFileViewModel>();
+        ScanDir(ScriptSource.System, Path.Combine(AppContext.BaseDirectory, "Resources", "Scripts"));
+        ScanDir(ScriptSource.User, ISettingsManager.GetWScriptDir());
+
+        foreach (var item in collected.OrderBy(s => s.Source).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            ScriptFiles.Add(item);
+        }
+
+        void ScanDir(ScriptSource scriptSource, string path)
+        {
+            var scripts = _scriptService.GetScripts(path)
+                .Where(script => script.Type == ScriptType.General)
+                .Select(script => new ScriptFileViewModel(_settingsManager, scriptSource, script));
+
+            collected.AddRange(scripts);
+        }
     }
 
     private void RebuildFiltered()
