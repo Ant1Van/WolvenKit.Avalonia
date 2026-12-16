@@ -1,0 +1,116 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Tools.HashToolView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tools="clr-namespace:WolvenKit.App.ViewModels.Tools;assembly=WolvenKit.App"
+    x:DataType="tools:HashToolViewModel"
+    Background="{StaticResource ContentBackground}">
+
+    <UserControl.Styles>
+        <Style Selector="TabControl.wk-hash-tabs > TabItem">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+            <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+            <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+            <Setter Property="Height" Value="{DynamicResource WolvenKitTabHeight}" />
+            <Setter Property="MinHeight" Value="{DynamicResource WolvenKitTabHeight}" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TabControl.wk-hash-tabs > TabItem /template/ Border#PART_SelectedPipe">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TabControl.wk-hash-tabs > TabItem:selected">
+            <Setter Property="Background" Value="#313131" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+
+    <TabControl Classes="wk-hash-tabs" Padding="0">
+        <!-- Tab 0: Calculate (upstream lines 15-200) -->
+        <TabItem Header="Calculate">
+            <Border
+                Background="{StaticResource ContentBackground}"
+                BorderBrush="{StaticResource ContentBackgroundAlt4}"
+                BorderThickness="0,1,0,0"
+                Padding="{DynamicResource WolvenKitMarginSmall}">
+                <Grid
+                    ColumnDefinitions="Auto,6,*,8,Auto,6,*"
+                    RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                    RowSpacing="6">
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Text:" />
+                    <TextBox
+                        x:Name="InputTextBox"
+                        Grid.Row="0"
+                        Grid.Column="2"
+                        Grid.ColumnSpan="5"
+                        TextChanged="InputTextBox_OnTextChanged" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="CName (FNV1A64):" />
+                    <TextBox x:Name="CNameHash" Grid.Row="1" Grid.Column="2" IsReadOnly="True" />
+                    <TextBlock Grid.Row="1" Grid.Column="4" VerticalAlignment="Center" Text="Hex:" />
+                    <TextBox x:Name="CNameHashHex" Grid.Row="1" Grid.Column="6" IsReadOnly="True" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="DepotPath (FNV1A64):" />
+                    <TextBox x:Name="DepotHash" Grid.Row="2" Grid.Column="2" IsReadOnly="True" />
+                    <TextBlock Grid.Row="2" Grid.Column="4" VerticalAlignment="Center" Text="Hex:" />
+                    <TextBox x:Name="DepotHashHex" Grid.Row="2" Grid.Column="6" IsReadOnly="True" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="NodeRef (FNV1A64):" />
+                    <TextBox x:Name="NodeRefHash" Grid.Row="3" Grid.Column="2" IsReadOnly="True" />
+                    <TextBlock Grid.Row="3" Grid.Column="4" VerticalAlignment="Center" Text="Hex:" />
+                    <TextBox x:Name="NodeRefHashHex" Grid.Row="3" Grid.Column="6" IsReadOnly="True" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="TweakDbId (CRC32):" />
+                    <TextBox x:Name="TweakDbIdHash" Grid.Row="4" Grid.Column="2" IsReadOnly="True" />
+                    <TextBlock Grid.Row="4" Grid.Column="4" VerticalAlignment="Center" Text="Hex:" />
+                    <TextBox x:Name="TweakDbIdHashHex" Grid.Row="4" Grid.Column="6" IsReadOnly="True" />
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Text="Murmur3:" />
+                    <TextBox x:Name="Murmur3Hash" Grid.Row="5" Grid.Column="2" IsReadOnly="True" />
+                    <TextBlock Grid.Row="5" Grid.Column="4" VerticalAlignment="Center" Text="Hex:" />
+                    <TextBox x:Name="Murmur3HashHex" Grid.Row="5" Grid.Column="6" IsReadOnly="True" />
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Text="CName Hashmap Key:" />
+                    <TextBox x:Name="CNameKeyHash" Grid.Row="6" Grid.Column="2" IsReadOnly="True" />
+                    <TextBlock Grid.Row="6" Grid.Column="4" VerticalAlignment="Center" Text="Hex:" />
+                    <TextBox x:Name="CNameKeyHashHex" Grid.Row="6" Grid.Column="6" IsReadOnly="True" />
+                </Grid>
+            </Border>
+        </TabItem>
+
+        <!-- Tab 1: LookUp (upstream lines 202-283) -->
+        <TabItem Header="LookUp">
+            <Border
+                Background="{StaticResource ContentBackground}"
+                BorderBrush="{StaticResource ContentBackgroundAlt4}"
+                BorderThickness="0,1,0,0"
+                Padding="{DynamicResource WolvenKitMarginSmall}">
+                <Grid
+                    ColumnDefinitions="Auto,8,*"
+                    RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                    RowSpacing="6">
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Number:" />
+                    <TextBox
+                        x:Name="NumberTextBox"
+                        Grid.Row="0"
+                        Grid.Column="2"
+                        TextChanged="NumberTextBox_OnTextChanged" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="CName:" />
+                    <TextBox x:Name="CNameTextBox" Grid.Row="1" Grid.Column="2" IsReadOnly="True" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Depot:" />
+                    <TextBox x:Name="DepotTextBox" Grid.Row="2" Grid.Column="2" IsReadOnly="True" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="NodeRef:" />
+                    <TextBox x:Name="NodeRefTextBox" Grid.Row="3" Grid.Column="2" IsReadOnly="True" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="TweakDbId:" />
+                    <TextBox x:Name="TweakDbIdTextBox" Grid.Row="4" Grid.Column="2" IsReadOnly="True" />
+                </Grid>
+            </Border>
+        </TabItem>
+    </TabControl>
+</UserControl>

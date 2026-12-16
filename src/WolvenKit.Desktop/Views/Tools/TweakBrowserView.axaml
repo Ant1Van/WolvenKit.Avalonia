@@ -1,0 +1,311 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Tools.TweakBrowserView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Controls"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.App.ViewModels.Tools;assembly=WolvenKit.App"
+    x:DataType="tools:TweakBrowserViewModel"
+    Background="{StaticResource ContentBackground}">
+
+    <UserControl.Styles>
+        <Style Selector="TabControl.wk-tweak-tabs">
+            <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="TabControl.wk-tweak-tabs > TabItem">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+            <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+            <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+            <Setter Property="Height" Value="{DynamicResource WolvenKitTabHeight}" />
+            <Setter Property="MinHeight" Value="{DynamicResource WolvenKitTabHeight}" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TabControl.wk-tweak-tabs > TabItem /template/ Border#PART_SelectedPipe">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TabControl.wk-tweak-tabs > TabItem:pointerover">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="TabControl.wk-tweak-tabs > TabItem:selected">
+            <Setter Property="Background" Value="#313131" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Row 0: Search and filters (upstream lines 26-102) -->
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1"
+            Padding="4">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                    <TextBox
+                        x:Name="SearchTextBox"
+                        Grid.Column="0"
+                        IsEnabled="{Binding !IsLoading}"
+                        PlaceholderText="Search all TweakDB Records"
+                        Text="{Binding SearchText, Mode=TwoWay}"
+                        KeyDown="OnSearchKeyDown" />
+                    <Button
+                        Grid.Column="1"
+                        Margin="4,0,0,0"
+                        Classes="wk-custom"
+                        Width="22"
+                        Height="22"
+                        Click="OnClearSearchClick"
+                        ToolTip.Tip="Clear search">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="ChromeClose"
+                            Foreground="{StaticResource ForegroundColor_Grey1}"
+                            Size="12" />
+                    </Button>
+                </Grid>
+
+                <Grid
+                    Grid.Row="1"
+                    ColumnDefinitions="*,*"
+                    RowDefinitions="Auto,Auto"
+                    ColumnSpacing="8"
+                    RowSpacing="4">
+                    <CheckBox
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        IsEnabled="{Binding !IsLoading}"
+                        IsChecked="{Binding ShowNonResolvableEntries, Mode=TwoWay}"
+                        Content="Show non-resolvable entries" />
+
+                    <Grid
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="6">
+                        <TextBlock
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            Text="Filter record type:" />
+                        <ComboBox
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding !IsLoading}"
+                            ItemsSource="{Binding RecordTypes}"
+                            SelectedItem="{Binding SelectedRecordType, Mode=TwoWay}" />
+                    </Grid>
+
+                    <CheckBox
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        IsEnabled="{Binding !IsLoading}"
+                        IsChecked="{Binding ShowInlineEntries, Mode=TwoWay}"
+                        Content="Show inline records" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Loading overlay (upstream lines 105-124) -->
+        <Border
+            x:Name="LoadingBorder"
+            Grid.Row="1"
+            Background="{StaticResource ContentBackgroundAlt3}"
+            IsVisible="{Binding IsLoading}">
+            <StackPanel
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="10">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Foreground="#7EFFFFFF"
+                    FontSize="{DynamicResource WolvenKitFontHuge}"
+                    FontWeight="Bold"
+                    Text="Loading TweakDB Browser..."
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- 4-tab TweakDB Browser (upstream lines 126-321) -->
+        <TabControl
+            Grid.Row="1"
+            Classes="wk-tweak-tabs"
+            IsVisible="{Binding !IsLoading}">
+
+            <!-- Records -->
+            <TabItem Header="{Binding RecordsHeader}">
+                <Grid ColumnDefinitions="240,5,*">
+                    <ListBox
+                        Grid.Column="0"
+                        Classes="wk-tree"
+                        BorderBrush="{StaticResource BorderAlt}"
+                        BorderThickness="0,1,0,0"
+                        ItemsSource="{Binding Records}"
+                        SelectedItem="{Binding SelectedRecordEntry, Mode=TwoWay}">
+                        <ListBox.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem
+                                    Click="OnCopyRecordNameClick"
+                                    Header="Copy Tweak Name">
+                                    <MenuItem.Icon>
+                                        <templates:IconBox
+                                            IconPack="Material"
+                                            Kind="ContentCopy"
+                                            Size="{DynamicResource WolvenKitIconTiny}" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem
+                                    Command="{Binding ExecuteConvertToYamlCommand}"
+                                    Header="Add TweakXL Override">
+                                    <MenuItem.Icon>
+                                        <templates:IconBox
+                                            IconPack="Codicons"
+                                            Kind="SaveAs"
+                                            Foreground="{StaticResource WolvenKitCyan}"
+                                            Size="{DynamicResource WolvenKitIconTiny}" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="tools:TweakBrowserViewModel+TweakEntry">
+                                <TextBlock
+                                    Margin="4,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Text="{Binding DisplayName}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding DisplayName}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <GridSplitter
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        Background="{StaticResource ContentBackgroundAlt2}"
+                        ResizeDirection="Columns" />
+
+                    <controls:FlatVirtualTreeControl
+                        x:Name="RecordInspectorTree"
+                        Grid.Column="2"
+                        SelectionMode="Single" />
+                </Grid>
+            </TabItem>
+
+            <!-- Flats -->
+            <TabItem Header="{Binding FlatsHeader}">
+                <Grid ColumnDefinitions="240,5,*">
+                    <ListBox
+                        Grid.Column="0"
+                        Classes="wk-tree"
+                        BorderBrush="{StaticResource BorderAlt}"
+                        BorderThickness="0,1,0,0"
+                        ItemsSource="{Binding Flats}"
+                        SelectedItem="{Binding SelectedFlatEntry, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="tools:TweakBrowserViewModel+TweakEntry">
+                                <TextBlock
+                                    Margin="4,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Text="{Binding DisplayName}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <GridSplitter
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        Background="{StaticResource ContentBackgroundAlt2}"
+                        ResizeDirection="Columns" />
+
+                    <controls:FlatVirtualTreeControl
+                        x:Name="FlatInspectorTree"
+                        Grid.Column="2"
+                        SelectionMode="Single" />
+                </Grid>
+            </TabItem>
+
+            <!-- Queries -->
+            <TabItem Header="{Binding QueriesHeader}">
+                <Grid ColumnDefinitions="240,5,*">
+                    <ListBox
+                        Grid.Column="0"
+                        Classes="wk-tree"
+                        BorderBrush="{StaticResource BorderAlt}"
+                        BorderThickness="0,1,0,0"
+                        ItemsSource="{Binding Queries}"
+                        SelectedItem="{Binding SelectedQueryEntry, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="tools:TweakBrowserViewModel+TweakEntry">
+                                <TextBlock
+                                    Margin="4,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Text="{Binding DisplayName}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <GridSplitter
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        Background="{StaticResource ContentBackgroundAlt2}"
+                        ResizeDirection="Columns" />
+
+                    <controls:FlatVirtualTreeControl
+                        x:Name="QueryInspectorTree"
+                        Grid.Column="2"
+                        SelectionMode="Single" />
+                </Grid>
+            </TabItem>
+
+            <!-- Groups -->
+            <TabItem Header="{Binding GroupTagsHeader}">
+                <Grid ColumnDefinitions="240,5,*">
+                    <ListBox
+                        Grid.Column="0"
+                        Classes="wk-tree"
+                        BorderBrush="{StaticResource BorderAlt}"
+                        BorderThickness="0,1,0,0"
+                        ItemsSource="{Binding GroupTags}"
+                        SelectedItem="{Binding SelectedGroupTagEntry, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="tools:TweakBrowserViewModel+TweakEntry">
+                                <TextBlock
+                                    Margin="4,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Text="{Binding DisplayName}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <GridSplitter
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        Background="{StaticResource ContentBackgroundAlt2}"
+                        ResizeDirection="Columns" />
+
+                    <controls:FlatVirtualTreeControl
+                        x:Name="GroupTagInspectorTree"
+                        Grid.Column="2"
+                        SelectionMode="Single" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

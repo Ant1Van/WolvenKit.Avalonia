@@ -1,0 +1,278 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Exporters.ExportView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:exporters="clr-namespace:WolvenKit.App.ViewModels.Exporters;assembly=WolvenKit.App"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Exporters"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.App.ViewModels.Tools;assembly=WolvenKit.App"
+    x:DataType="exporters:ExportViewModel"
+    Background="{StaticResource ContentBackgroundAlt2}">
+
+    <UserControl.Styles>
+        <Style Selector="Button.wk-ie-btn">
+            <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+            <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.wk-ie-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt5}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.wk-ie-btn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt}" />
+        </Style>
+        <Style Selector="Button.wk-ie-btn:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Row 0: Upstream ExportView top toolbar -->
+        <WrapPanel
+            Grid.Row="0"
+            Margin="6,6,6,6"
+            Orientation="Horizontal">
+            <Button
+                Margin="0,0,4,4"
+                Classes="wk-ie-btn"
+                Command="{Binding ProcessSelectedCommand}"
+                ToolTip.Tip="Export selected files">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="Play"
+                        Foreground="{StaticResource WolvenKitGreen}"
+                        Size="14" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Export Selected" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                Margin="0,0,4,4"
+                Classes="wk-ie-btn"
+                Command="{Binding ProcessAllCommand}"
+                ToolTip.Tip="Export all files">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="RunAll"
+                        Foreground="{StaticResource WolvenKitGreen}"
+                        Size="14" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Export All" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                Margin="0,0,6,4"
+                Classes="wk-ie-btn"
+                Command="{Binding RefreshCommand}"
+                ToolTip.Tip="Refresh all files">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Refresh"
+                        Foreground="{StaticResource WolvenKitPurple}"
+                        Size="14" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Refresh" />
+                </StackPanel>
+            </Button>
+
+            <Border
+                Width="1"
+                Height="20"
+                Margin="2,0,8,4"
+                VerticalAlignment="Center"
+                Background="{StaticResource ContentBackgroundAlt4}" />
+
+            <TextBlock
+                Margin="0,0,6,4"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Text="Settings:" />
+
+            <Button
+                Margin="0,0,4,4"
+                Classes="wk-ie-btn"
+                Padding="6,5"
+                Command="{Binding ImportSettingsCommand}"
+                ToolTip.Tip="Reset export settings on selected files">
+                <templates:IconBox
+                    IconPack="ForkAwesome"
+                    Kind="Recycle"
+                    Size="{DynamicResource WolvenKitIconTiny}" />
+            </Button>
+
+            <Button
+                Margin="0,0,4,4"
+                Classes="wk-ie-btn"
+                Padding="6,5"
+                Command="{Binding CopyArgumentsTemplateToCommand}"
+                ToolTip.Tip="Copy export settings from selected file">
+                <templates:IconBox
+                    IconPack="Material"
+                    Kind="ContentCopy"
+                    Size="{DynamicResource WolvenKitIconTiny}" />
+            </Button>
+
+            <Button
+                Margin="0,0,4,4"
+                Classes="wk-ie-btn"
+                Padding="6,5"
+                Command="{Binding PasteArgumentsTemplateToCommand}"
+                ToolTip.Tip="Paste export settings to all selected files">
+                <templates:IconBox
+                    IconPack="Material"
+                    Kind="ContentPaste"
+                    Size="{DynamicResource WolvenKitIconTiny}" />
+            </Button>
+        </WrapPanel>
+
+        <!-- Row 1: Split Left File Grid | 3px Splitter | Right PropertyGrid -->
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="*,3,*">
+
+            <!-- Left Placeholder: No files to export (upstream lines 198-229) -->
+            <Border
+                Grid.Column="0"
+                Background="{StaticResource ContentBackground}"
+                BorderBrush="{StaticResource BorderAlt}"
+                BorderThickness="0,1,0,0"
+                IsVisible="{Binding !HasItems}">
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10"
+                    Margin="12">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Foreground="#7EFFFFFF"
+                        FontSize="{DynamicResource WolvenKitFontTitle}"
+                        Text="No files to export"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Foreground="#7EFFFFFF"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Add files to your project to export them"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Left Export File Grid -->
+            <Grid
+                Grid.Column="0"
+                IsVisible="{Binding HasItems}"
+                RowDefinitions="Auto,*">
+                <Border
+                    Grid.Row="0"
+                    Background="{StaticResource ContentBackgroundAlt}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="0,1,0,1"
+                    Padding="4">
+                    <TextBox
+                        x:Name="FilterTextBox"
+                        MinHeight="22"
+                        Padding="6,2"
+                        PlaceholderText="Filter files..."
+                        TextChanged="OnFilterTextChanged" />
+                </Border>
+
+                <DataGrid
+                    x:Name="ExportGrid"
+                    Grid.Row="1"
+                    Classes="wk-grid"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    SelectionMode="Extended"
+                    SelectionChanged="OnGridSelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn
+                            Width="34"
+                            CanUserResize="False"
+                            CanUserSort="False">
+                            <DataGridTemplateColumn.HeaderTemplate>
+                                <DataTemplate>
+                                    <CheckBox
+                                        MinWidth="0"
+                                        MinHeight="0"
+                                        Padding="0"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Click="OnSelectAllClick" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.HeaderTemplate>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="tools:ImportExportItemViewModel">
+                                    <CheckBox
+                                        MinWidth="0"
+                                        MinHeight="0"
+                                        Padding="0"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                        IsCheckedChanged="OnRowCheckChanged" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn
+                            Width="*"
+                            Header="Name"
+                            SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="tools:ImportExportItemViewModel">
+                                    <TextBlock
+                                        Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                                        VerticalAlignment="Center"
+                                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                        Text="{Binding Name}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding FullPath}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn
+                            Width="*"
+                            x:DataType="tools:ImportExportItemViewModel"
+                            Binding="{Binding PropertiesDisplay}"
+                            Header="Export Task" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <GridSplitter
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                Background="{StaticResource ContentBackgroundAlt2}"
+                ResizeDirection="Columns" />
+
+            <!-- Right PropertyGrid for ExportArgs -->
+            <Border
+                Grid.Column="2"
+                BorderBrush="{StaticResource BorderAlt}"
+                BorderThickness="0,1,0,0">
+                <local:ImportExportArgsEditor x:Name="OverlayPropertyGrid" />
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

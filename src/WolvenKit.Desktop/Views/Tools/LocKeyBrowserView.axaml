@@ -1,0 +1,186 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Tools.LocKeyBrowserView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.App.ViewModels.Tools;assembly=WolvenKit.App"
+    x:DataType="tools:LocKeyBrowserViewModel"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid RowDefinitions="Auto,*,5,*">
+        <!-- Row 0: Search bar (upstream lines 31-42) -->
+        <Grid
+            Grid.Row="0"
+            Margin="{DynamicResource WolvenKitMarginTiny}"
+            ColumnDefinitions="Auto,*,Auto"
+            ColumnSpacing="6">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Text="Search for localisation:" />
+
+            <TextBox
+                x:Name="SearchTextBox"
+                Grid.Column="1"
+                PlaceholderText="Search all localisation keys"
+                Text="{Binding SearchText, Mode=TwoWay}"
+                KeyDown="OnSearchKeyDown" />
+
+            <Button
+                Grid.Column="2"
+                Classes="wk-custom"
+                Width="22"
+                Height="22"
+                Click="OnClearSearchClick"
+                ToolTip.Tip="Clear search">
+                <templates:IconBox
+                    IconPack="Codicons"
+                    Kind="ChromeClose"
+                    Foreground="{StaticResource ForegroundColor_Grey1}"
+                    Size="12" />
+            </Button>
+        </Grid>
+
+        <!-- Row 1: LocKey DataGrid (upstream lines 45-77) -->
+        <DataGrid
+            Grid.Row="1"
+            Margin="1"
+            Classes="wk-grid"
+            AutoGenerateColumns="False"
+            IsReadOnly="True"
+            ItemsSource="{Binding LocKeys}"
+            SelectedItem="{Binding SelectedLocKey, Mode=TwoWay}"
+            SelectionMode="Extended">
+            <DataGrid.Columns>
+                <DataGridTextColumn
+                    Width="130"
+                    x:DataType="tools:LocKeyViewModel"
+                    Binding="{Binding PrimaryKey}"
+                    Header="PrimaryKey" />
+
+                <DataGridTextColumn
+                    Width="*"
+                    x:DataType="tools:LocKeyViewModel"
+                    Binding="{Binding SecondaryKey}"
+                    Header="SecondaryKey" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Row 2: Horizontal splitter -->
+        <GridSplitter
+            Grid.Row="2"
+            HorizontalAlignment="Stretch"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            ResizeDirection="Rows" />
+
+        <!-- Row 3: Key details + multi-line content viewer (upstream lines 83-213) -->
+        <Grid
+            Grid.Row="3"
+            RowDefinitions="Auto,Auto,Auto,*">
+
+            <!-- Primary Key -->
+            <Grid
+                Grid.Row="0"
+                ColumnDefinitions="110,*,Auto"
+                Margin="0,4,0,2">
+                <TextBlock
+                    Grid.Column="0"
+                    Padding="{DynamicResource WolvenKitMarginSmallLeft}"
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource WolvenKitFontBody}"
+                    Text="Primary Key:" />
+
+                <SelectableTextBlock
+                    Grid.Column="1"
+                    Padding="{DynamicResource WolvenKitMarginSmallHorizontal}"
+                    VerticalAlignment="Center"
+                    Foreground="Gold"
+                    FontSize="{DynamicResource WolvenKitFontBody}"
+                    Text="{Binding SelectedPrimaryKey, Mode=OneWay}" />
+
+                <Button
+                    Grid.Column="2"
+                    Classes="wk-custom"
+                    Padding="6,4"
+                    Click="OnCopyPrimaryKeyClick"
+                    ToolTip.Tip="Copy">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ContentCopy"
+                        Foreground="White"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+            </Grid>
+
+            <!-- Secondary Key -->
+            <Grid
+                Grid.Row="1"
+                ColumnDefinitions="110,*,Auto"
+                Margin="0,2,0,4">
+                <TextBlock
+                    Grid.Column="0"
+                    Padding="{DynamicResource WolvenKitMarginSmallLeft}"
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource WolvenKitFontBody}"
+                    Text="Secondary Key:" />
+
+                <SelectableTextBlock
+                    Grid.Column="1"
+                    Padding="{DynamicResource WolvenKitMarginSmallHorizontal}"
+                    VerticalAlignment="Center"
+                    Foreground="{StaticResource WolvenKitPurple}"
+                    FontSize="{DynamicResource WolvenKitFontBody}"
+                    Text="{Binding SelectedSecondaryKey, Mode=OneWay}" />
+
+                <Button
+                    Grid.Column="2"
+                    Classes="wk-custom"
+                    Padding="6,4"
+                    Click="OnCopySecondaryKeyClick"
+                    ToolTip.Tip="Copy">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ContentCopy"
+                        Foreground="White"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+            </Grid>
+
+            <Border
+                Grid.Row="2"
+                Height="1"
+                Background="{StaticResource ContentBackgroundAlt4}" />
+
+            <!-- LocKey Content -->
+            <Grid
+                Grid.Row="3"
+                ColumnDefinitions="*,Auto">
+                <TextBox
+                    Grid.Column="0"
+                    Padding="{DynamicResource WolvenKitMarginTiny}"
+                    VerticalContentAlignment="Top"
+                    Background="{StaticResource ContentBackgroundAlt3}"
+                    BorderThickness="0"
+                    FontSize="{DynamicResource WolvenKitFontBody}"
+                    IsReadOnly="True"
+                    Text="{Binding SelectedContent, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+
+                <Button
+                    Grid.Column="1"
+                    VerticalAlignment="Top"
+                    Classes="wk-custom"
+                    Padding="6,6"
+                    Click="OnCopyContentClick"
+                    ToolTip.Tip="Copy">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ContentCopy"
+                        Foreground="White"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
