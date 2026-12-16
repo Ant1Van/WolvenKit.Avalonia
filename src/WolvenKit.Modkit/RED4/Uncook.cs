@@ -1341,7 +1341,7 @@ namespace WolvenKit.Modkit.RED4
             }
         }
 
-        internal static void WriteOggBufferToWav(byte[] oggBuffer, string wavOutPath)
+        public static void WriteOggBufferToWav(byte[] oggBuffer, string wavOutPath)
         {
             using var ms = new MemoryStream(oggBuffer, writable: false);
             using var vorbis = new VorbisReader(ms, closeOnDispose: false);

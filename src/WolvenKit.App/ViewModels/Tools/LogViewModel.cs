@@ -27,17 +27,17 @@ public enum AppLogLevel
     Error = 4
 }
 
-public sealed record AppLogEntry(DateTimeOffset Timestamp, AppLogLevel Level, string Message)
+public sealed record AppLogEntry(DateTimeOffset Timestamp, AppLogLevel Level, string Message, Uri? InfoUri = null)
 {
-    public string FormattedTime => Timestamp.LocalDateTime.ToString("HH:mm:ss");
+    public string FormattedTime => Timestamp.LocalDateTime.ToString("G");
     public string LevelTag => Level switch
     {
-        AppLogLevel.Debug => "DBG",
-        AppLogLevel.Info => "INF",
-        AppLogLevel.Success => "OK ",
-        AppLogLevel.Warning => "WRN",
-        AppLogLevel.Error => "ERR",
-        _ => "INF"
+        AppLogLevel.Debug => "Debug    ",
+        AppLogLevel.Info => "Important",
+        AppLogLevel.Success => "Success  ",
+        AppLogLevel.Warning => "Warning  ",
+        AppLogLevel.Error => "Error    ",
+        _ => "Normal   "
     };
     public string FormattedLine => $"[{FormattedTime}] [{LevelTag}] {Message}";
 }
@@ -67,7 +67,14 @@ public sealed class AppLogSink : ILogEventSink
             msg = string.IsNullOrEmpty(msg) ? logEvent.Exception.ToString() : $"{msg}\n{logEvent.Exception}";
         }
 
-        EntryReceived?.Invoke(new AppLogEntry(logEvent.Timestamp, level, msg));
+        Uri? infoUri = null;
+        if (logEvent.Properties.TryGetValue(WolvenKit.Core.Constants.InfoCode, out var infoCodeObj) &&
+            infoCodeObj is ScalarValue { Value: int infoCode })
+        {
+            infoUri = LogCodeHelper.GetUrl(infoCode);
+        }
+
+        EntryReceived?.Invoke(new AppLogEntry(logEvent.Timestamp, level, msg, infoUri));
     }
 }
 

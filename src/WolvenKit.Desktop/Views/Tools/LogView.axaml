@@ -1,0 +1,363 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Tools.LogView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    xmlns:scripting="clr-namespace:WolvenKit.App.ViewModels.Scripting;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.App.ViewModels.Tools;assembly=WolvenKit.App"
+    x:DataType="tools:LogViewModel"
+    Background="{StaticResource ContentBackgroundAlt2}"
+    MinWidth="348"
+    SizeChanged="LogView_OnSizeChanged">
+
+    <UserControl.Styles>
+        <Style Selector="Button.wk-log-level">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Margin" Value="{DynamicResource WolvenKitMarginTinyRight}" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.wk-log-level:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#18FFFFFF" />
+        </Style>
+
+        <Style Selector="Grid.wk-log-line">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Grid.wk-log-line:pointerover">
+            <Setter Property="Background" Value="#19808080" />
+        </Style>
+
+        <Style Selector="Button.wk-log-side">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="5,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.wk-log-side:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#18FFFFFF" />
+        </Style>
+
+        <Style Selector="ToggleButton.wk-log-autoscroll">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="5,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ToggleButton.wk-log-autoscroll:checked">
+            <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
+        </Style>
+        <Style Selector="ToggleButton.wk-log-autoscroll:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
+        </Style>
+        <Style Selector="ToggleButton.wk-log-autoscroll:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#18FFFFFF" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid
+        ColumnDefinitions="*,Auto"
+        RowDefinitions="Auto,*">
+
+        <!-- Top header bar: Level filters (left) + WScript quick-runner (right) -->
+        <Grid
+            x:Name="LogViewHeader"
+            Grid.Row="0"
+            Grid.Column="0"
+            ColumnDefinitions="Auto,*,Auto"
+            Margin="0,2,0,2">
+
+            <!-- 5 Colored Alpha*Box Log Level Filter Buttons (E / W / S / I / D) -->
+            <StackPanel
+                x:Name="LogLevelFilter"
+                Grid.Column="0"
+                Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="FilterErrorButton"
+                    Classes="wk-log-level"
+                    Command="{Binding ToggleFilterLevelCommand}"
+                    CommandParameter="4"
+                    ToolTip.Tip="Error">
+                    <templates:IconBox
+                        Margin="{DynamicResource WolvenKitMarginMicro}"
+                        IconPack="Material"
+                        Kind="AlphaEBox"
+                        Foreground="{StaticResource WolvenKitRed}"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+
+                <Button
+                    x:Name="FilterWarningButton"
+                    Classes="wk-log-level"
+                    Command="{Binding ToggleFilterLevelCommand}"
+                    CommandParameter="3"
+                    ToolTip.Tip="Warning">
+                    <templates:IconBox
+                        Margin="{DynamicResource WolvenKitMarginMicro}"
+                        IconPack="Material"
+                        Kind="AlphaWBox"
+                        Foreground="{StaticResource WolvenKitYellow}"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+
+                <Button
+                    x:Name="FilterSuccessButton"
+                    Classes="wk-log-level"
+                    Command="{Binding ToggleFilterLevelCommand}"
+                    CommandParameter="2"
+                    ToolTip.Tip="Success">
+                    <templates:IconBox
+                        Margin="{DynamicResource WolvenKitMarginMicro}"
+                        IconPack="Material"
+                        Kind="AlphaSBox"
+                        Foreground="{StaticResource WolvenKitGreen}"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+
+                <Button
+                    x:Name="FilterInfoButton"
+                    Classes="wk-log-level"
+                    Command="{Binding ToggleFilterLevelCommand}"
+                    CommandParameter="1"
+                    ToolTip.Tip="Normal / Important">
+                    <templates:IconBox
+                        Margin="{DynamicResource WolvenKitMarginMicro}"
+                        IconPack="Material"
+                        Kind="AlphaIBox"
+                        Foreground="{StaticResource ForegroundColor}"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+
+                <Button
+                    x:Name="FilterDebugButton"
+                    Classes="wk-log-level"
+                    Command="{Binding ToggleFilterLevelCommand}"
+                    CommandParameter="0"
+                    ToolTip.Tip="Debug">
+                    <templates:IconBox
+                        Margin="{DynamicResource WolvenKitMarginMicro}"
+                        IconPack="Material"
+                        Kind="AlphaDBox"
+                        Foreground="{StaticResource WolvenKitPurple}"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+            </StackPanel>
+
+            <!-- WScript Quick-Runner (upstream lines 148-262) -->
+            <Grid
+                x:Name="ScriptShortcutGrid"
+                Grid.Column="2"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                ColumnDefinitions="Auto,Auto,Auto,Auto">
+
+                <Button
+                    x:Name="UpdateButton"
+                    Grid.Column="0"
+                    Margin="{DynamicResource WolvenKitMarginTinyRight}"
+                    Classes="wk-tool-icon"
+                    Command="{Binding UpdateScriptsCommand}"
+                    ToolTip.Tip="Update scripts">
+                    <templates:IconBox
+                        Margin="3"
+                        IconPack="Material"
+                        Kind="Refresh"
+                        Foreground="{StaticResource WolvenKitPurple}"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+
+                <ComboBox
+                    x:Name="ScriptFileComboBox"
+                    Grid.Column="1"
+                    MinWidth="{DynamicResource WolvenKitLogScriptMinWidth}"
+                    Margin="{DynamicResource WolvenKitMarginTinyRight}"
+                    ItemsSource="{Binding ScriptFiles}"
+                    SelectedItem="{Binding SelectedScriptFile, Mode=TwoWay}"
+                    PlaceholderText="Select script..."
+                    ToolTip.Tip="Select script">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="scripting:ScriptFileViewModel">
+                            <StackPanel
+                                Orientation="Vertical"
+                                ToolTip.Tip="{Binding HoverInfo}">
+                                <TextBlock
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Text="{Binding Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <Button
+                    x:Name="RunButton"
+                    Grid.Column="2"
+                    Margin="{DynamicResource WolvenKitMarginTinyRight}"
+                    Classes="wk-tool-icon"
+                    IsVisible="{Binding !IsRunningScript}"
+                    IsEnabled="{Binding CanRunScript}"
+                    Command="{Binding RunScriptCommand}"
+                    ToolTip.Tip="Reload and run">
+                    <templates:IconBox
+                        Margin="3"
+                        IconPack="Material"
+                        Kind="Play"
+                        Foreground="{StaticResource WolvenKitGreen}"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+
+                <Button
+                    x:Name="StopButton"
+                    Grid.Column="3"
+                    Margin="{DynamicResource WolvenKitMarginTinyRight}"
+                    Classes="wk-tool-icon"
+                    IsVisible="{Binding IsRunningScript}"
+                    Command="{Binding StopScriptCommand}"
+                    ToolTip.Tip="Stop running script">
+                    <templates:IconBox
+                        Margin="3"
+                        IconPack="Material"
+                        Kind="Stop"
+                        Foreground="{StaticResource WolvenKitRed}"
+                        Size="{DynamicResource WolvenKitIconTiny}" />
+                </Button>
+            </Grid>
+        </Grid>
+
+        <!-- Console output list (#131313 background, virtualized) -->
+        <ScrollViewer
+            x:Name="LogScrollViewer"
+            Grid.Row="1"
+            Grid.Column="0"
+            Background="#131313"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <ItemsControl
+                x:Name="LogItemsControl"
+                Margin="4,2"
+                ItemsSource="{Binding Entries}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="tools:AppLogEntry">
+                        <Grid
+                            Classes="wk-log-line"
+                            ColumnDefinitions="*,Auto,Auto"
+                            HorizontalAlignment="Stretch">
+                            <SelectableTextBlock
+                                Grid.Column="0"
+                                MinHeight="{DynamicResource WolvenKitLogLineMinHeight}"
+                                Padding="2,1"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource WolvenKitMonoFont}"
+                                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                Foreground="{Binding Level, Converter={x:Static local:LogLevelToBrushConverter.Instance}}"
+                                Text="{Binding FormattedLine}"
+                                TextWrapping="Wrap" />
+
+                            <Button
+                                Grid.Column="1"
+                                Classes="wk-custom"
+                                Padding="4,0"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding InfoUri, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                Click="OnMoreInfoClick"
+                                Tag="{Binding InfoUri}"
+                                ToolTip.Tip="{Binding InfoUri}">
+                                <TextBlock
+                                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                    Foreground="{StaticResource WolvenKitCyan}"
+                                    Text="More Info"
+                                    TextDecorations="Underline" />
+                            </Button>
+
+                            <Button
+                                Grid.Column="2"
+                                Classes="wk-custom"
+                                Padding="4,1,12,1"
+                                VerticalAlignment="Center"
+                                Click="OnCopyLineClick"
+                                Tag="{Binding FormattedLine}"
+                                ToolTip.Tip="Copy line">
+                                <templates:IconBox
+                                    IconPack="Material"
+                                    Kind="ClipboardArrowRightOutline"
+                                    Foreground="White"
+                                    Size="{DynamicResource WolvenKitIconMicro}" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Right vertical action strip (AutoScroll | ScrollToBottom | OpenLogFolder | ClearAll) -->
+        <StackPanel
+            x:Name="LogPanelButtons"
+            Grid.Row="1"
+            Grid.Column="1"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            Orientation="Vertical"
+            Spacing="2">
+            <ToggleButton
+                x:Name="AutoScrollToggle"
+                Classes="wk-log-autoscroll"
+                IsChecked="True"
+                IsCheckedChanged="OnAutoScrollChanged"
+                ToolTip.Tip="Disable autoscroll">
+                <templates:IconBox
+                    IconPack="MaterialDesign"
+                    Kind="Repeat"
+                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                    Size="{DynamicResource WolvenKitIconSmall}" />
+            </ToggleButton>
+
+            <Button
+                x:Name="ScrollToBottomButton"
+                Classes="wk-log-side"
+                Click="OnScrollToBottomClick"
+                ToolTip.Tip="Scroll to bottom">
+                <templates:IconBox
+                    IconPack="MaterialDesign"
+                    Kind="VerticalAlignBottom"
+                    Size="{DynamicResource WolvenKitIconSmall}" />
+            </Button>
+
+            <Button
+                x:Name="OpenLogFolderButton"
+                Classes="wk-log-side"
+                Click="OnOpenLogFolderClick"
+                ToolTip.Tip="Open log folder. Hold SHIFT to open most recent log file.">
+                <templates:IconBox
+                    IconPack="Codicons"
+                    Kind="FolderOpened"
+                    Foreground="{StaticResource WolvenKitYellow}"
+                    Size="{DynamicResource WolvenKitIconSmall}" />
+            </Button>
+
+            <Button
+                x:Name="ClearAllButton"
+                Classes="wk-log-side"
+                Command="{Binding ClearCommand}"
+                ToolTip.Tip="Clear log">
+                <templates:IconBox
+                    IconPack="Codicons"
+                    Kind="ClearAll"
+                    Size="{DynamicResource WolvenKitIconSmall}" />
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

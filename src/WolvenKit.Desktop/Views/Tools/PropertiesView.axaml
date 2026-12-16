@@ -1,0 +1,256 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Tools.PropertiesView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.App.ViewModels.Tools;assembly=WolvenKit.App"
+    x:DataType="tools:PropertiesViewModel"
+    Background="{StaticResource ContentBackground}">
+
+    <UserControl.Styles>
+        <!-- Compact upstream WolvenKitTabControl / WolvenKitTabItemStyle (25px height, zero blue underline) -->
+        <Style Selector="TabControl.wk-prop-tabs">
+            <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="TabControl.wk-prop-tabs /template/ ItemsPresenter#PART_ItemsPresenter">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="TabControl.wk-prop-tabs > TabItem">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+            <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+            <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Height" Value="{DynamicResource WolvenKitTabHeight}" />
+            <Setter Property="MinHeight" Value="{DynamicResource WolvenKitTabHeight}" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TabControl.wk-prop-tabs > TabItem /template/ Border#PART_SelectedPipe">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TabControl.wk-prop-tabs > TabItem:pointerover">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="TabControl.wk-prop-tabs > TabItem:selected">
+            <Setter Property="Background" Value="#313131" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="TabControl.wk-prop-tabs > TabItem:disabled">
+            <Setter Property="Opacity" Value="0.38" />
+        </Style>
+    </UserControl.Styles>
+
+    <TabControl
+        x:Name="PreviewTabs"
+        Classes="wk-prop-tabs"
+        SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
+
+        <!-- Tab 0: Properties (Syncfusion PropertyGrid 1:1 parity) -->
+        <TabItem Header="Properties">
+            <Border
+                Background="{StaticResource ContentBackground}"
+                BorderBrush="{StaticResource ContentBackgroundAlt4}"
+                BorderThickness="0,1,0,0">
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="PropertyRowsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="local:FilePropertyEntry">
+                                <Border
+                                    Background="{StaticResource ContentBackground}"
+                                    BorderBrush="#242424"
+                                    BorderThickness="0,0,0,1"
+                                    MinHeight="24">
+                                    <Grid ColumnDefinitions="100,1,*">
+                                        <TextBlock
+                                            Grid.Column="0"
+                                            Margin="6,3,4,3"
+                                            VerticalAlignment="Center"
+                                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                            Foreground="{StaticResource ForegroundColor_Grey1}"
+                                            Text="{Binding Name}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTip.Tip="{Binding Name}" />
+
+                                        <Border
+                                            Grid.Column="1"
+                                            Background="#242424" />
+
+                                        <TextBox
+                                            Grid.Column="2"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            CornerRadius="0"
+                                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                            Foreground="{StaticResource ForegroundColor}"
+                                            IsReadOnly="True"
+                                            MinHeight="22"
+                                            Padding="6,2"
+                                            Text="{Binding Value, Mode=OneWay}"
+                                            ToolTip.Tip="{Binding Value}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </TabItem>
+
+        <!-- Tab 1: Mesh (Phase 4 / Vulkan 3D viewport hook) -->
+        <TabItem
+            Header="Mesh"
+            IsEnabled="{Binding IsMeshPreviewVisible}">
+            <Border
+                Background="#121212"
+                BorderBrush="{StaticResource ContentBackgroundAlt4}"
+                BorderThickness="0,1,0,0">
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="6">
+                    <templates:IconBox
+                        HorizontalAlignment="Center"
+                        IconPack="Codicons"
+                        Kind="SymbolMethod"
+                        Foreground="{StaticResource ForegroundColor_Grey1}"
+                        Size="28" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Foreground="{StaticResource ForegroundColor_Grey1}"
+                        Text="3D Mesh Preview (Phase 4)" />
+                </StackPanel>
+            </Border>
+        </TabItem>
+
+        <!-- Tab 2: Audio (upstream AudioPlayerView.xaml 1:1 layout) -->
+        <TabItem
+            Header="Audio"
+            IsEnabled="{Binding IsAudioPreviewVisible}">
+            <Border
+                Background="{StaticResource ContentBackground}"
+                BorderBrush="{StaticResource ContentBackgroundAlt4}"
+                BorderThickness="0,1,0,0"
+                Padding="5">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <TextBlock
+                        x:Name="AudioTitleText"
+                        Grid.Row="0"
+                        Margin="{DynamicResource WolvenKitMargin}"
+                        HorizontalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        FontWeight="Bold"
+                        TextTrimming="CharacterEllipsis" />
+
+                    <Border
+                        Grid.Row="1"
+                        Margin="8,4"
+                        Background="#121212"
+                        BorderBrush="{StaticResource ContentBackgroundAlt3}"
+                        BorderThickness="1"
+                        CornerRadius="2">
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="4">
+                            <templates:IconBox
+                                HorizontalAlignment="Center"
+                                IconPack="Material"
+                                Kind="VolumeHigh"
+                                Foreground="{StaticResource WolvenKitCyan}"
+                                Size="24" />
+                            <TextBlock
+                                x:Name="AudioInfoText"
+                                HorizontalAlignment="Center"
+                                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                                Foreground="{StaticResource ForegroundColor_Grey1}"
+                                Text="Select a .wem audio file to preview" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel
+                        Grid.Row="2"
+                        Margin="{DynamicResource WolvenKitMarginVertical}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="12">
+                        <Button
+                            x:Name="AudioPlayButton"
+                            Classes="wk-custom"
+                            Padding="4"
+                            Click="OnAudioPlayClick"
+                            ToolTip.Tip="Play audio">
+                            <templates:IconBox
+                                IconPack="Material"
+                                Kind="Play"
+                                Foreground="{StaticResource WolvenKitGreen}"
+                                Size="{DynamicResource WolvenKitIconTiny}" />
+                        </Button>
+
+                        <Button
+                            x:Name="AudioStopButton"
+                            Classes="wk-custom"
+                            Padding="4"
+                            Click="OnAudioStopClick"
+                            ToolTip.Tip="Stop audio">
+                            <templates:IconBox
+                                IconPack="Material"
+                                Kind="Stop"
+                                Foreground="{StaticResource WolvenKitRed}"
+                                Size="{DynamicResource WolvenKitIconTiny}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </TabItem>
+
+        <!-- Tab 3: Image (2D zoom/pan preview matching upstream ImageCanvas) -->
+        <TabItem
+            Header="Image"
+            IsEnabled="{Binding IsImagePreviewVisible}">
+            <Border
+                x:Name="ImageViewport"
+                Background="#121212"
+                BorderBrush="{StaticResource ContentBackgroundAlt4}"
+                BorderThickness="0,1,0,0"
+                ClipToBounds="True"
+                PointerMoved="OnImagePointerMoved"
+                PointerPressed="OnImagePointerPressed"
+                PointerReleased="OnImagePointerReleased"
+                PointerWheelChanged="OnImagePointerWheelChanged">
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem
+                            Click="OnImageResetZoomClick"
+                            Header="Reset Zoom / Pan" />
+                    </ContextMenu>
+                </Border.ContextMenu>
+
+                <Image
+                    x:Name="PreviewImage"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    RenderTransformOrigin="0.5,0.5"
+                    Source="{Binding LoadedBitmapFrame}"
+                    Stretch="Uniform" />
+            </Border>
+        </TabItem>
+
+        <!-- Tab 4: Video Preview (hidden unless IsVideoPreviewVisible, exact upstream line 509) -->
+        <TabItem
+            Header="Video Preview"
+            IsVisible="{Binding IsVideoPreviewVisible}">
+            <Border
+                Background="#121212"
+                BorderBrush="{StaticResource ContentBackgroundAlt4}"
+                BorderThickness="0,1,0,0" />
+        </TabItem>
+    </TabControl>
+</UserControl>
