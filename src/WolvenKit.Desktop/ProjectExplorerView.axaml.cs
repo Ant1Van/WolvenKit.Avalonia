@@ -508,7 +508,7 @@ public partial class ProjectExplorerView : UserControl
         }
         var layout = new DockPanel { Margin = new Thickness(18), LastChildFill = true };
         buttons.Margin = new Thickness(0, 14, 0, 0);
-        DockPanel.SetDock(buttons, Dock.Bottom);
+        DockPanel.SetDock(buttons, Avalonia.Controls.Dock.Bottom);
         layout.Children.Add(buttons);
         layout.Children.Add(new ScrollViewer { Content = body, MaxHeight = 490 });
         window.Content = layout;

@@ -5,7 +5,7 @@
     <ApplicationIcon>Assets/WolvenKit.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <AvaloniaResource Include="Assets/WolvenKit.ico" />
+    <AvaloniaResource Include="Assets/**" />
     <ProjectReference Include="../WolvenKit.App/WolvenKit.App.csproj" />
     <ProjectReference Include="../WolvenKit.Codec/WolvenKit.Codec.csproj" />
     <ProjectReference Include="../WolvenKit.RED4/WolvenKit.RED4.csproj" />
@@ -19,6 +19,13 @@
     <PackageReference Include="Avalonia.Skia" Version="12.1.6" />
     <PackageReference Include="Avalonia.HarfBuzz" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.6" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <PackageReference Include="Dock.Avalonia" Version="12.1.5" />
+    <PackageReference Include="Dock.Model.Mvvm" Version="12.1.5" />
+    <PackageReference Include="Dock.Avalonia.Themes.Fluent" Version="12.1.5" />
+    <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2" />
   </ItemGroup>
   <PropertyGroup>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</RuntimeIdentifier>
