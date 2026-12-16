@@ -73,15 +73,25 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Upgraded `ChunkViewModel.cs` to full upstream parity (all 40 `[RelayCommand]` actions wired to `ICvmTools`, `CvmDropdownHelper`, and `RedTypeTemplateService`), deleted 5 outdated local copies (`ContextMenu`, `Descriptor`, `MeshFunctions`, `UserInteractionStates`, `Value`) in favor of direct upstream links (231 linked upstream files + 72 local ports = 303 compiled `WolvenKit.App` files), and added SkiaSharp-backed `UIHelper.GetTextWidth`.
 - Unblocked `#if WOLVENKIT_WPF` commands in `RedDocumentViewModel` (`NewEmbeddedFile`/`HandleEmbeddedFile`, `NodeSelectionService` cleanup), `RedDocumentTabViewModel` (`RenameEmbeddedFile`/`ExtractEmbeddedFile`), `RDTDataViewModel` (`OpenImport`, `OnCNameValueChanged` with Avalonia `ValueChangedEventArgs`), `RDTTextureViewModel` (`.cube` 3D LUT export/import & Hald preview, plus 3D volume encoding fix in `RedImage.GetSetupAndBlob3D`), and `LogViewModel` (WScript Quick-Runner).
 
+### 10. UI-readiness Stage B — Complete non-3D `WolvenKit.App` parity (Shell, HomePage, Tools, Controllers, Factories, 2D Document Tabs)
+- **Status:** **Verified** on **macOS ARM64** (220 automated tests including full `GenericHost` DI resolution of all Stage B controllers/factories/ViewModels, `.inkwidget` + `.mlmask` 2D tabs, `inkWidgetSerializer` XML export, `RedDocumentViewToolbarModel` context switching, `SectionTimelineViewModel`, cross-platform helpers, and modal lifecycle); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Reached **382** compiled `WolvenKit.App` files (**288** linked directly from `upstream/` + **94** cross-platform ports) with **zero** remaining `#if WOLVENKIT_WPF` guards (3D-only `RDTMeshViewModel` hooks cleanly isolated under `#if PHASE4_3D` and `PropertiesViewModel.Is3DPreviewAvailable => false`).
+- Ported & linked cross-platform Controllers/Helpers/Services/Dialogs: `RED4Controller` (with macOS `archive/Mac/mod` and `archive/Mac/hot` support), `MockGameController`, `IGameControllerFactory`/`GameControllerFactory`, `PluginService` (`Octokit 14.0.0`, MIT), `AppIdleStateService`, `FolderPicker`, `Commonfunctions`, `ImageDecoder`, `ProcessHelper`, and all 30+ non-Windows dialog ViewModels.
+- Unblocked 2D document tabs & toolbars: `RDTLayeredPreviewViewModel` (`.mlmask`/`.texarray`/`.envprobe` via Avalonia `Bitmap`), `RDTWidgetViewModel` (`.inkwidget` via Avalonia/SkiaSharp + XML export), `RedDocumentViewToolbarModel` (1,170 lines linked directly from `upstream/`), and `SectionTimelineViewModel`.
+- Replaced the minimal `AppViewModel.Documents.cs` stub with full upstream `AppViewModel` (+ `AppViewModel.ComplexFiles`, `AppViewModel.WScript`, `AppViewModel.Avalonia`), `MenuBarViewModel`, `RibbonViewModel`, `StatusBarViewModel`, `HomePageViewModel`, `WelcomePageViewModel`, `PluginsToolViewModel`, `AssetBrowserViewModel`, `ProjectExplorerViewModel` + `Watcher`, `PropertiesViewModel`, and all Factories (`Page`/`Dialog`/`Pane`/`Document`), wired into `GenericHost`.
+
 ## Next engineering priorities
 
-### 1. Avalonia UI 1:1 parity
-- Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout, themes, file-type icons, and UI surfaces on top of the completed backend services and upstream ViewModels.
+### 1. Stage C — Standalone repository decoupling (detach `../upstream/` build dependency)
+- Internalize/vendor `WolvenKit.Core`, `WolvenKit.RED4`, and linked upstream sources into `src/` so a fresh `git clone && dotnet build` works standalone without requiring a sibling `../upstream/` checkout.
 
-### 2. Phase 4 — Cross-platform 3D rendering architecture
+### 2. Avalonia UI 1:1 parity (Sprints 1–6)
+- Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout (`Dock.Avalonia`), WolvenKit dark theme, pre-compiled vector file-type icons, virtualized trees/grids, AvaloniaEdit code editor, and UI surfaces on top of the completed Stage A+B ViewModels.
+
+### 3. Phase 4 — Cross-platform 3D rendering architecture
 - Shared REDengine scene preparation layer (geometry, materials, textures, skeletons, shaders) feeding platform backends (Windows x64: `HelixToolkit.SharpDX`/DX11, macOS ARM64: native Metal/MetalKit, Linux: `HelixToolkit.Nex`/Vulkan candidate).
 
-### 3. Cross-platform physical runtime & CI
+### 4. Cross-platform physical runtime & CI
 - Physically verify the newest Modkit/Tools/Texture Preview/Graph Editor/WScript features on **Windows x64**, **Linux ARM64**, and **Linux x64** (`libkraken.so`).
 - Expand automated cross-platform CI across macOS ARM64, Windows x64, and Linux.
 
