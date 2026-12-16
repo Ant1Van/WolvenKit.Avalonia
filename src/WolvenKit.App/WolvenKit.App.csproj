@@ -12,6 +12,7 @@
     <PackageReference Include="AutomaticGraphLayout" Version="1.1.12" />
     <PackageReference Include="Avalonia" Version="12.1.6" />
     <PackageReference Include="DiscordRichPresence" Version="1.2.1.24" />
+    <PackageReference Include="Octokit" Version="14.0.0" />
     <PackageReference Include="Semver" Version="3.0.0" />
     <PackageReference Include="Splat" Version="15.3.1" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
@@ -160,4 +161,43 @@
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.Value.cs" Link="ViewModels/Tools/ChunkViewModelExtended/ChunkViewModel.Value.cs" />
     <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Tools/HashToolViewModel.cs" Link="ViewModels/Tools/HashToolViewModel.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Controllers/IGameController.cs" Link="Controllers/IGameController.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Controllers/IGameControllerFactory.cs" Link="Controllers/IGameControllerFactory.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Controllers/MockGameController.cs" Link="Controllers/MockGameController.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Helpers/GitHelper.cs" Link="Helpers/GitHelper.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/AudioObject.cs" Link="Models/AudioObject.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/DispatchedObservableCollection.cs" Link="Models/DispatchedObservableCollection.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/FancyProjectObject.cs" Link="Models/FancyProjectObject.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/FileSystemModel.cs" Link="Models/FileSystemModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ITree.cs" Link="Models/ITree.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/MaterialXmlModel.cs" Link="Models/MaterialXmlModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/MinimalGithubRelease.cs" Link="Models/MinimalGithubRelease.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ModsInfo.cs" Link="Models/ModsInfo.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/ObservableCollectionEx.cs" Link="Models/ObservableCollectionEx.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Models/PanelVisibility.cs" Link="Models/PanelVisibility.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/IPluginService.cs" Link="Services/IPluginService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/Services/PluginService.cs" Link="Services/PluginService.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/HomePage/Pages/PluginViewModel.cs" Link="ViewModels/HomePage/Pages/PluginViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ChangeComponentPropertiesDialogViewModel.cs" Link="ViewModels/Dialogs/ChangeComponentPropertiesDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ConvertHairToCCXLMaterialsDialogViewModel.cs" Link="ViewModels/Dialogs/ConvertHairToCCXLMaterialsDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/CreateMaterialsDialogViewModel.cs" Link="ViewModels/Dialogs/CreateMaterialsDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/CreateTemplateFromChunkDialogViewModel.cs" Link="ViewModels/Dialogs/CreateTemplateFromChunkDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/DeleteOrMoveFilesListDialogViewModel.cs" Link="ViewModels/Dialogs/DeleteOrMoveFilesListDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ExportArgsDialogViewModel.cs" Link="ViewModels/Dialogs/ExportArgsDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/FolderPathInputDialogViewModel.cs" Link="ViewModels/Dialogs/FolderPathInputDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ImportArgsDialogViewModel.cs" Link="ViewModels/Dialogs/ImportArgsDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/InputDialogViewModel.cs" Link="ViewModels/Dialogs/InputDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/LaunchProfileViewModel.cs" Link="ViewModels/Dialogs/LaunchProfileViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/LaunchProfilesViewModel.cs" Link="ViewModels/Dialogs/LaunchProfilesViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/MarkdownInfoViewModel.cs" Link="ViewModels/Dialogs/MarkdownInfoViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ProjectSettingsDialogViewModel.cs" Link="ViewModels/Dialogs/ProjectSettingsDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/ProjectWizardViewModel.cs" Link="ViewModels/Dialogs/ProjectWizardViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/RedTypeTemplateManagerViewModel.cs" Link="ViewModels/Dialogs/RedTypeTemplateManagerViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/RenameDialogViewModel.cs" Link="ViewModels/Dialogs/RenameDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/SaveGameSelectionDialogModel.cs" Link="ViewModels/Dialogs/SaveGameSelectionDialogModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/SelectDropdownEntryDialogViewModel.cs" Link="ViewModels/Dialogs/SelectDropdownEntryDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/SoundModdingViewModel.cs" Link="ViewModels/Dialogs/SoundModdingViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/StringsGUIImporterIDDialogViewModel.cs" Link="ViewModels/Dialogs/StringsGUIImporterIDDialogViewModel.cs" />
+    <Compile Include="$(UpstreamRoot)/WolvenKit.App/ViewModels/Dialogs/StringsGuiScriptsPrefixDialogViewModel.cs" Link="ViewModels/Dialogs/StringsGuiScriptsPrefixDialogViewModel.cs" />
 </Project>

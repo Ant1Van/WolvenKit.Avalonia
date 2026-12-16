@@ -206,11 +206,28 @@ public static class Interactions
 
     public static Action<string> SetClipboardText { get; set; } = _ => { };
 
+    public static Func<string?> GetClipboardText { get; set; } = () => null;
+
     public static Func<(string title, string filter, string? defaultFileName, string? initialDirectory), string?>
         ShowSaveFileDialog { get; set; } = _ => null;
 
     public static Func<(string title, string filter, bool multiSelect, string? initialDirectory), string[]>
         ShowOpenFileDialog { get; set; } = _ => [];
+
+    public static Func<(string title, string? initialDirectory), string?>
+        ShowOpenFolderDialog { get; set; } = _ => null;
+
+    public static Action<string> MoveToTrash { get; set; } = path =>
+    {
+        if (System.IO.Directory.Exists(path))
+        {
+            System.IO.Directory.Delete(path, true);
+        }
+        else if (System.IO.File.Exists(path))
+        {
+            System.IO.File.Delete(path);
+        }
+    };
 
     #endregion
 }

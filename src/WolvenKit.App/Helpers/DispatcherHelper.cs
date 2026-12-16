@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Threading;
 
 namespace WolvenKit.App.Helpers;
@@ -24,6 +25,43 @@ public static class DispatcherHelper
         }
 
         Dispatcher.UIThread.Invoke(action, priority ?? DispatcherPriority.Normal);
+    }
+
+    public static void PostOnMainThread(Action action, DispatcherPriority? priority = null)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+
+        if (Avalonia.Application.Current is null)
+        {
+            action();
+            return;
+        }
+
+        Dispatcher.UIThread.Post(action, priority ?? DispatcherPriority.Normal);
+    }
+
+    public static void DelayOnMainThread(Action action, int millisecondsDelay)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        Task.Delay(millisecondsDelay)
+            .ContinueWith(_ => RunOnMainThread(action), TaskScheduler.Default);
+    }
+
+    public static void DrainTheQueue()
+    {
+        if (Avalonia.Application.Current is null)
+        {
+            return;
+        }
+
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.RunJobs();
+        }
+        else
+        {
+            Dispatcher.UIThread.Invoke(() => Dispatcher.UIThread.RunJobs());
+        }
     }
 
     #region repeating actions
