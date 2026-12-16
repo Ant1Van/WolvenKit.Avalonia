@@ -72,7 +72,8 @@ public partial class StatusBarViewModel : ObservableObject
         }
     }
 
-    private void ProgressService_ProgressChanged(object? sender, double e) => Progress = e * 100;
+    private void ProgressService_ProgressChanged(object? sender, double e) =>
+        DispatcherHelper.PostOnMainThread(() => Progress = e * 100);
 
     [ObservableProperty] private double _progress;
     [ObservableProperty] private bool _isIndeterminate;

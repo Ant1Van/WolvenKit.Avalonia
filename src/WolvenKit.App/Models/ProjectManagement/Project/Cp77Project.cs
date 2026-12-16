@@ -591,11 +591,13 @@ public sealed partial class Cp77Project : IEquatable<Cp77Project>, ICloneable
             return relativeOrAbsolutePath;
         }
 
-        var (prefix, relativePath) = SplitFilePath(relativeOrAbsolutePath);
+        var normalizedInput = relativeOrAbsolutePath.Replace('\\', Path.DirectorySeparatorChar);
+        var (prefix, relativePath) = SplitFilePath(normalizedInput);
         prefix = prefix.Replace(ProjectDirectory, "");
+        relativePath = relativePath.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
 
         // IMPORTANT: the relativePath here is a GameRelativePath.
-        if (relativePath == relativeOrAbsolutePath)
+        if (relativePath == normalizedInput)
         {
             return Path.Join(ModDirectory, prefix, relativePath);
         }
@@ -613,6 +615,9 @@ public sealed partial class Cp77Project : IEquatable<Cp77Project>, ICloneable
 
     public string GetAbsolutePath(string fileName, string? rootRelativeFolder)
     {
+        fileName = fileName.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+        rootRelativeFolder = rootRelativeFolder?.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+
         if (!fileName.HasFileExtension(".yaml"))
         {
             return Path.GetExtension(fileName) switch

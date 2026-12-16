@@ -35,7 +35,7 @@ public abstract partial class ImportExportItemViewModel : ObservableObject, ISel
     public string Extension => Path.GetExtension(BaseFile).TrimStart('.');
     public string Name => Path.GetFileName(BaseFile);
 
-    [GeneratedRegex(@"^.*source\\(archive|raw)\\")]
+    [GeneratedRegex(@"^.*source[\\/](archive|raw)[\\/]")]
     private static partial Regex ProjectSubfolderRegex();
 
     // This is used by ExportView.xaml and TextureImportView.xaml

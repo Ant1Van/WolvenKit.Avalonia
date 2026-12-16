@@ -67,7 +67,15 @@ public partial class MenuBarViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenGameFolder() => Commonfunctions.ShowFolderInExplorer(SettingsManager.GetRED4GameRootDir());
+    private void OpenGameFolder()
+    {
+        if (!SettingsManager.IsHealthy())
+        {
+            return;
+        }
+
+        Commonfunctions.ShowFolderInExplorer(SettingsManager.GetRED4GameRootDir());
+    }
 
     public Dictionary<string, List<string>> GenerateItemCodesFromYaml()
     {

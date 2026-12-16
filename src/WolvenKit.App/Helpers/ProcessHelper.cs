@@ -31,13 +31,16 @@ namespace WolvenKit.App.Helpers;
 
 public static class ProcessHelper
 {
-    public static int RunCommandLine(string workingDirectory = "", params string[] commands) => RunProcess(Path.Combine(Environment.SystemDirectory, "cmd.exe"), workingDirectory, commands);
+    private static string GetPlatformShell() =>
+        OperatingSystem.IsWindows()
+            ? Path.Combine(Environment.SystemDirectory, "cmd.exe")
+            : "/bin/sh";
 
-    public static async Task<int> RunCommandLineAsync(ILoggerService loggerService, string workingDirectory = "", params string[] commands) => await RunProcessAsync(loggerService,
-                Path.Combine(Environment.SystemDirectory, "cmd.exe"),
-                workingDirectory,
-                commands)
-            .ConfigureAwait(false);
+    public static int RunCommandLine(string workingDirectory = "", params string[] commands) =>
+        RunProcess(GetPlatformShell(), workingDirectory, commands);
+
+    public static async Task<int> RunCommandLineAsync(ILoggerService loggerService, string workingDirectory = "", params string[] commands) =>
+        await RunProcessAsync(loggerService, GetPlatformShell(), workingDirectory, commands).ConfigureAwait(false);
 
     public static int RunProcess(string filePath, string workingDirectory = "", params string[] commands)
     {
@@ -113,8 +116,8 @@ public static class ProcessHelper
                 stream.Close();
             }
 
-            var fiveMinutes = new TimeSpan(0, 5, 0);
-            process.WaitForExit(fiveMinutes.Milliseconds);
+            var fiveMinutes = TimeSpan.FromMinutes(5);
+            process.WaitForExit((int)fiveMinutes.TotalMilliseconds);
             return process.ExitCode;
         }
     }
@@ -162,14 +165,13 @@ public static class ProcessHelper
                 stream.Close();
             }
 
-            process.WaitForExit();
+            await process.WaitForExitAsync().ConfigureAwait(false);
             result = process.ExitCode;
             if (errorLog.Any())
             {
                 result = 1;
             }
             //loggerService.LogString($"Process exited with code {result}", Logtype.Important);
-            //await process.WaitForExitAsync();
         }
 
         //process.BeginOutputReadLine();
@@ -178,7 +180,7 @@ public static class ProcessHelper
         return result;
     }
 
-    private static Task<int> RunProcessAsync(ILoggerService loggerService, string filePath, string workingDirectory = "", params string[] commands)
+    private static async Task<int> RunProcessAsync(ILoggerService loggerService, string filePath, string workingDirectory = "", params string[] commands)
     {
         using var process = new Process
         {
@@ -195,6 +197,6 @@ public static class ProcessHelper
 					//RedirectStandardOutput = true
 		}
         };
-        return RunProcessAsync(loggerService, process, commands);
+        return await RunProcessAsync(loggerService, process, commands).ConfigureAwait(false);
     }
 }

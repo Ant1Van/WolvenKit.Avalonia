@@ -1038,7 +1038,8 @@ public partial class RED4Controller : ObservableObject, IGameController
             return false;
         }
 
-        FileInfo diskPathInfo = new(Path.Combine(_projectManager.ActiveProject.ModDirectory, file.Name));
+        var normalizedName = file.Name.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+        FileInfo diskPathInfo = new(Path.Combine(_projectManager.ActiveProject.ModDirectory, normalizedName));
         if (diskPathInfo.Exists)
         {
             var response = await Interactions.ShowMessageBoxAsync(
@@ -1170,7 +1171,8 @@ public partial class RED4Controller : ObservableObject, IGameController
             fileName += file.GuessedExtension;
         }
 
-        FileInfo diskPathInfo = new(Path.Combine(_projectManager.ActiveProject.ModDirectory, fileName));
+        var normalizedFileName = fileName.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+        FileInfo diskPathInfo = new(Path.Combine(_projectManager.ActiveProject.ModDirectory, normalizedFileName));
         if (diskPathInfo.Directory == null)
         {
             return false;

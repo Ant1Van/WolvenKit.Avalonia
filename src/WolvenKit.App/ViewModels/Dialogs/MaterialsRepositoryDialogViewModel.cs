@@ -180,7 +180,8 @@ public partial class MaterialsRepositoryViewModel : DialogWindowViewModel
                 {
                     async Task UnbundleAsync(IGameFile entry)
                     {
-                        var endPath = Path.Combine(materialRepoDir.FullName, entry.Name);
+                        var normalizedEntry = entry.Name.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+                        var endPath = Path.Combine(materialRepoDir.FullName, normalizedEntry);
                         var dirpath = Path.GetDirectoryName(endPath).NotNull();
                         var dirInfo = Directory.CreateDirectory(dirpath);
 
@@ -210,7 +211,8 @@ public partial class MaterialsRepositoryViewModel : DialogWindowViewModel
                         _parallelOptions,
                         entry =>
                         {
-                            var endPath = Path.Combine(materialRepoDir.FullName, entry.Name);
+                            var normalizedEntry = entry.Name.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+                            var endPath = Path.Combine(materialRepoDir.FullName, normalizedEntry);
                             var dirpath = Path.GetDirectoryName(endPath).NotNull();
                             var dirInfo = Directory.CreateDirectory(dirpath);
 

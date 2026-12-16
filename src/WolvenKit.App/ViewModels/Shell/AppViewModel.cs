@@ -178,8 +178,6 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
         UpdateTitle();
         OnDiscordRPCChanged();
 
-        ShowFirstTimeSetup();
-
         ClearMaterialCache();
 
         DockedViews.CollectionChanged += DockedViews_OnCollectionChanged;
@@ -326,6 +324,7 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
             SettingsManager.UpdateChannel = EUpdateChannel.Nightly;
         }
 
+        ShowFirstTimeSetup();
         _pluginService.Init();
 
         if (!OpenFileFromLaunchArgs())
@@ -631,8 +630,9 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
         }
 
         var localHash = "";
-        var resourceDir = new DirectoryInfo(Path.Combine("Resources", "Scripts"));
-        FileInfo hashPath = new(Path.Combine("Resources", "scripthash.txt"));
+        var scriptsPath = AppScriptService.GetSystemScriptsDir();
+        var resourceDir = new DirectoryInfo(scriptsPath);
+        FileInfo hashPath = new(Path.Combine(resourceDir.Parent?.FullName ?? ISettingsManager.GetAppData(), "scripthash.txt"));
         if (hashPath.Exists)
         {
             localHash = await File.ReadAllTextAsync(hashPath.FullName);
@@ -1340,13 +1340,36 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
             case EGameLaunchCommand.Launch:
                 try
                 {
-                    Process.Start(new ProcessStartInfo
+                    var launchCommand = SettingsManager.GetRED4GameLaunchCommand();
+                    var launchOptions = SettingsManager.GetRED4GameLaunchOptions();
+                    if (string.IsNullOrWhiteSpace(launchCommand))
                     {
-                        FileName = SettingsManager.GetRED4GameLaunchCommand(),
-                        Arguments = SettingsManager.GetRED4GameLaunchOptions(),
-                        ErrorDialog = true,
-                        UseShellExecute = true,
-                    });
+                        _loggerService.Error("Launch: error launching game! Please check your executable path in Settings.");
+                        break;
+                    }
+
+                    if (OperatingSystem.IsMacOS() && launchCommand.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var psi = new ProcessStartInfo("open") { UseShellExecute = false };
+                        psi.ArgumentList.Add("-a");
+                        psi.ArgumentList.Add(launchCommand);
+                        if (!string.IsNullOrWhiteSpace(launchOptions))
+                        {
+                            psi.ArgumentList.Add("--args");
+                            psi.ArgumentList.Add(launchOptions);
+                        }
+                        Process.Start(psi);
+                    }
+                    else
+                    {
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = launchCommand,
+                            Arguments = launchOptions,
+                            ErrorDialog = true,
+                            UseShellExecute = OperatingSystem.IsWindows(),
+                        });
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -1358,13 +1381,23 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
                 try
                 {
                     var steamRunId = "steam://rungameid/1091500";
-
-                    Process.Start(new ProcessStartInfo
+                    if (OperatingSystem.IsMacOS())
                     {
-                        FileName = steamRunId,
-                        ErrorDialog = true,
-                        UseShellExecute = true
-                    });
+                        Process.Start(new ProcessStartInfo("open") { ArgumentList = { steamRunId }, UseShellExecute = false });
+                    }
+                    else if (OperatingSystem.IsLinux())
+                    {
+                        Process.Start(new ProcessStartInfo("xdg-open") { ArgumentList = { steamRunId }, UseShellExecute = false });
+                    }
+                    else
+                    {
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = steamRunId,
+                            ErrorDialog = true,
+                            UseShellExecute = true
+                        });
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -1811,8 +1844,9 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
 
         if (OpenStream(stream, file.FileName, out var redFile))
         {
+            var normalizedName = file.FileName.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
             return _documentViewmodelFactory.RedDocumentViewModel(redFile,
-                Path.Combine(projArchive.Project.ModDirectory, file.FileName),
+                Path.Combine(projArchive.Project.ModDirectory, normalizedName),
                 this);
         }
 
@@ -2453,7 +2487,7 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
                 RedDocumentViewModel red =>
                     saveAsDialogRequested ||
                     string.IsNullOrEmpty(red.FilePath) ||
-                    !Directory.Exists(Path.GetDirectoryName(Path.Combine(_projectManager.ActiveProject!.ModDirectory, red.RelativePath)))
+                    !Directory.Exists(Path.GetDirectoryName(Path.Combine(_projectManager.ActiveProject!.ModDirectory, red.RelativePath.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar))))
                 ,
                 WScriptDocumentViewModel wScript =>
                     saveAsDialogRequested ||
@@ -2468,12 +2502,13 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
             string? initialDirectory;
             if (fileToSave.FilePath == null && fileToSave is RedDocumentViewModel red)
             {
-                var directory = Path.GetDirectoryName(Path.Combine(_projectManager.ActiveProject!.ModDirectory, red.RelativePath)).NotNull();
+                var normalizedRel = red.RelativePath.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+                var directory = Path.GetDirectoryName(Path.Combine(_projectManager.ActiveProject!.ModDirectory, normalizedRel)).NotNull();
                 if (!Directory.Exists(directory))
                 {
                     Directory.CreateDirectory(directory);
                 }
-                defaultFileName = Path.GetFileName(red.RelativePath);
+                defaultFileName = Path.GetFileName(normalizedRel);
                 initialDirectory = directory;
             }
             else
@@ -3200,7 +3235,8 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
                 {
                     // FileName is a resource path and may use '/'; normalize to an OS path so it matches the
                     // document's FilePath (which the watcher builds via FileInfo).
-                    TryRefreshOpenDocument(Path.GetFullPath(Path.Combine(project.ModDirectory, gameFile.FileName)));
+                    var normalizedFileName = gameFile.FileName.Replace('\\', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+                    TryRefreshOpenDocument(Path.GetFullPath(Path.Combine(project.ModDirectory, normalizedFileName)));
                 }
 
                 break;

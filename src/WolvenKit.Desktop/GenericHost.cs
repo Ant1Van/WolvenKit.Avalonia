@@ -62,7 +62,7 @@ public static class GenericHost
             services.AddSingleton(_ => new CRUIDService(false));
             services.AddSingleton<ILoggerService, SerilogWrapper>();
             services.AddSingleton<IHookService, AppHookService>();
-            services.AddTransient<INotificationService, NotificationService>();
+            services.AddSingleton<INotificationService, NotificationService>();
             services.AddSingleton<IProgressService<double>, ProgressService<double>>();
             services.AddSingleton<AppIdleStateService>();
             services.AddTransient<Red4ParserService>();
@@ -131,6 +131,7 @@ public static class GenericHost
             services.AddTransient<HomePageViewModel>();
             services.AddTransient<WelcomePageViewModel>();
             services.AddTransient<PluginsToolViewModel>();
+            services.AddTransient<SettingsPageViewModel>();
             services.AddTransient<AssetBrowserViewModel>();
             services.AddSingleton<ProjectExplorerViewModel>();
             services.AddSingleton<PropertiesViewModel>();

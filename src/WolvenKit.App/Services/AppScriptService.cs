@@ -28,7 +28,7 @@ public partial class AppScriptService : ScriptService
 
     public Dictionary<string, object> DefaultHostObject { get; }
 
-    public static string GetSystemScriptsDir() => Path.Combine(AppContext.BaseDirectory, "Resources", "Scripts");
+    public static string GetSystemScriptsDir() => Path.Combine(ISettingsManager.GetAppData(), "Resources", "Scripts");
 
     public AppScriptService(
         ISettingsManager settingsManager,

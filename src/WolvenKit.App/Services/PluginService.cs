@@ -46,7 +46,24 @@ public partial class PluginService : ObservableObject, IPluginService
 
     public void Init()
     {
-        if (!Directory.Exists(_settings.GetRED4GameRootDir()))
+        if (string.IsNullOrWhiteSpace(_settings.CP77ExecutablePath))
+        {
+            _loggerService.Warning("No game executable configured yet. Please select the game in Settings.");
+            return;
+        }
+
+        string gameRootDir;
+        try
+        {
+            gameRootDir = _settings.GetRED4GameRootDir();
+        }
+        catch (Exception)
+        {
+            _loggerService.Error("No gamedirectory found. Please select the game in your settings");
+            return;
+        }
+
+        if (!Directory.Exists(gameRootDir))
         {
             _loggerService.Error("No gamedirectory found. Please select the game in your settings");
             return;
@@ -429,10 +446,12 @@ public partial class PluginService : ObservableObject, IPluginService
             _progressService.Report(0.1);
             foreach (var entry in archive.Entries)
             {
-                // Gets the full path to ensure that relative segments are removed.
-                var destinationPath = Path.GetFullPath(Path.Combine(extractPath, entry.FullName));
+                // Normalize Windows separators inside plugin zips for macOS/Linux extraction.
+                var normalizedEntryName = entry.FullName.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+                var isDirectoryEntry = entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\');
+                var destinationPath = Path.GetFullPath(Path.Combine(extractPath, normalizedEntryName.TrimStart(Path.DirectorySeparatorChar)));
 
-                if (destinationPath.EndsWith(Path.DirectorySeparatorChar))
+                if (isDirectoryEntry || destinationPath.EndsWith(Path.DirectorySeparatorChar))
                 {
                     if (!Directory.Exists(destinationPath))
                     {

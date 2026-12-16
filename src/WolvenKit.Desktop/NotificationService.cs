@@ -8,7 +8,8 @@ namespace WolvenKit.Desktop;
 
 internal sealed class NotificationService : INotificationService
 {
-    private static WindowNotificationManager? notifications;
+    private Window? ownerWindow;
+    private WindowNotificationManager? notifications;
 
     public bool IsShowNotificationsEnabled { get; set; } = true;
     public ENotificationCategory NotificationCategory { get; set; } = ENotificationCategory.App;
@@ -38,6 +39,11 @@ internal sealed class NotificationService : INotificationService
             if (MainWindow() is not { } window)
                 return;
 
+            if (!ReferenceEquals(ownerWindow, window))
+            {
+                ownerWindow = window;
+                notifications = new WindowNotificationManager(window);
+            }
             notifications ??= new WindowNotificationManager(window);
             var appearance = type switch
             {

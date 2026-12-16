@@ -297,13 +297,13 @@ public partial class WelcomePageViewModel : PageViewModel
             var path = item.Name;
 
             var newfo = fi.Name.Split('.');
-            var image = fi.Directory + "\\" + newfo[0] + "\\" + "img.png";
+            var image = Path.Combine(fi.DirectoryName ?? "", newfo[0], "img.png");
 
             if (Path.GetExtension(item.Name).TrimStart('.') == EProjectType.cpmodproj.ToString())
             {
                 if (!File.Exists(image))
                 {
-                    image = "pack://application:,,,/Resources/Media/Images/Application/V Male Logo Cropped.png";
+                    image = "";
                 }
 
                 var newItem = new FancyProjectObject(item, fi.Name, cd, "Cyberpunk 2077", path, image);

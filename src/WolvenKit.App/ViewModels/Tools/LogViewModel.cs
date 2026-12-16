@@ -228,7 +228,7 @@ public partial class LogViewModel : ToolViewModel, IDisposable
     {
         ScriptFiles.Clear();
         var collected = new List<ScriptFileViewModel>();
-        ScanDir(ScriptSource.System, Path.Combine(AppContext.BaseDirectory, "Resources", "Scripts"));
+        ScanDir(ScriptSource.System, AppScriptService.GetSystemScriptsDir());
         ScanDir(ScriptSource.User, ISettingsManager.GetWScriptDir());
 
         foreach (var item in collected.OrderBy(s => s.Source).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase))
