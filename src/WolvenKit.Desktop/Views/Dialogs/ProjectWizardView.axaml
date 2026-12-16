@@ -1,0 +1,45 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.ProjectWizardView"
+    x:DataType="dialogs:ProjectWizardViewModel"
+    Width="580">
+
+    <StackPanel Spacing="14" Margin="24">
+        <TextBlock
+            Text="Create a New Cyberpunk 2077 Mod Project"
+            FontSize="{DynamicResource WolvenKitFontHeader}"
+            FontWeight="SemiBold"
+            Foreground="White" />
+
+        <Grid ColumnDefinitions="130,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Project Name:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding ProjectName, Mode=TwoWay}" PlaceholderText="e.g. my_cyberpunk_mod" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Mod Name:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding ModName, Mode=TwoWay}" PlaceholderText="Display name for your mod" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Project Folder:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ProjectPath, Mode=TwoWay}" PlaceholderText="Parent directory" />
+            <Button Grid.Row="2" Grid.Column="2" Content="Browse..." Classes="wk-surface" Padding="10,6" Command="{Binding OpenProjectPathCommand}" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Author:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Author, Mode=TwoWay}" PlaceholderText="Optional" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Version:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Version, Mode=TwoWay}" PlaceholderText="1.0.0" />
+        </Grid>
+
+        <TextBlock
+            Text="{Binding WhyNotCreate}"
+            Foreground="{StaticResource WolvenKitOrange}"
+            FontSize="12"
+            TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Cancel" MinWidth="88" Classes="wk-surface" Command="{Binding CancelCommand}" />
+            <Button Content="Create" MinWidth="96" Classes="wk-accent" Command="{Binding OkCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

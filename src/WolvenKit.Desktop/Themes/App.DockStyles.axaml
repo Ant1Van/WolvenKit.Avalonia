@@ -1,0 +1,180 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dockControls="clr-namespace:Dock.Avalonia.Controls;assembly=Dock.Avalonia"
+    xmlns:proportional="clr-namespace:Dock.Controls.ProportionalStackPanel;assembly=Dock.Controls.ProportionalStackPanel">
+
+    <!--
+        Exact 1:1 WolvenKit MaterialDark Dock Theme Overrides
+        Mirrors upstream WolvenKit/Views/Shell/DockingAdapter.xaml lines 19-221:
+        - Tool headers: dark #1F1F1F (normal AND active — NEVER bright red!)
+        - Tool header chrome buttons: hover WolvenKitRed (#DF2935), pressed WolvenKitRedShadow (#951C2D)
+        - Tool tab strip: #161616 background, #1F1F1F inactive tabs, #373737 selected tab (NO blue underline!)
+        - Document container: #161616 with 1px #363636 border + tiled Sammy_Grayscale.png watermark (Opacity=0.025)
+        - Document tabs: 24px tall, #1F1F1F inactive, #363636 hover, #313131 selected with #474747 border
+        - Splitters: #1F1F1F (ContentBackgroundAlt2)
+    -->
+
+    <Styles.Resources>
+        <SolidColorBrush x:Key="DockThemeBackgroundBrush" Color="#161616" />
+        <SolidColorBrush x:Key="DockThemeBorderLowBrush" Color="#363636" />
+        <SolidColorBrush x:Key="DockThemeControlBackgroundBrush" Color="#1F1F1F" />
+        <SolidColorBrush x:Key="DockThemeAccentBrush" Color="#1F1F1F" />
+        <SolidColorBrush x:Key="DockThemeForegroundBrush" Color="#EBEBEB" />
+        <SolidColorBrush x:Key="DockToolChromeIconBrush" Color="#CCCCCC" />
+
+        <!-- Upstream DockingAdapter.xaml lines 92-117: tiled Sammy_Grayscale.png watermark on #161616 -->
+        <ImageBrush
+            x:Key="WolvenKitSammyTiledBrush"
+            Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Grayscale.png"
+            TileMode="Tile"
+            Stretch="Uniform"
+            Opacity="0.025"
+            DestinationRect="0,0,90,90"
+            AlignmentX="Center"
+            AlignmentY="Center" />
+    </Styles.Resources>
+
+    <!-- DockControl overall background (#1F1F1F ContentBackgroundAlt2) -->
+    <Style Selector="dockControls|DockControl">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+    </Style>
+
+    <!-- Splitters (#1F1F1F matching upstream SplitterBackground) -->
+    <Style Selector="proportional|ProportionalStackPanelSplitter">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+    </Style>
+    <Style Selector="proportional|ProportionalStackPanelSplitter:pointerover">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+    </Style>
+
+    <!-- ToolChromeControl: crisp #1F1F1F header (both inactive & active!) with 1px #363636 panel border -->
+    <Style Selector="dockControls|ToolChromeControl">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl /template/ Border#PART_Border">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl /template/ Grid#PART_Grip">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl:active /template/ Border#PART_Border">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl:active /template/ Grid#PART_Grip">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl /template/ TextBlock#PART_Title">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl:active /template/ TextBlock#PART_Title">
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Tool header chrome buttons: hover -> WolvenKitRed (#DF2935), pressed -> WolvenKitRedShadow (#951C2D) -->
+    <Style Selector="dockControls|ToolChromeControl /template/ Button#PART_CloseButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl /template/ Button#PART_CloseButton:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl /template/ Button#PART_CloseButton:pressed">
+        <Setter Property="Foreground" Value="{StaticResource WolvenKitRedShadow}" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl /template/ Button#PART_PinButton:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl /template/ Button#PART_MenuButton:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
+    </Style>
+    <Style Selector="dockControls|ToolChromeControl /template/ Button#PART_MaximizeRestoreButton:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
+    </Style>
+
+    <!-- ToolControl container background (#161616) -->
+    <Style Selector="dockControls|ToolControl">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+
+    <!-- ToolTabStrip & ToolTabStripItem (upstream DockingAdapter.xaml lines 156-165: #373737 selected, NO blue underline!) -->
+    <Style Selector="dockControls|ToolTabStrip">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="dockControls|ToolTabStripItem">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="#D4D4D4" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="Margin" Value="0,0,1,0" />
+    </Style>
+    <Style Selector="dockControls|ToolTabStripItem:pointerover">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="dockControls|ToolTabStripItem:selected">
+        <Setter Property="Background" Value="#373737" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="dockControls|ToolTabStripItem:selected /template/ Border#PART_Border">
+        <Setter Property="Background" Value="#373737" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="dockControls|ToolTabStripItem:selected /template/ Border#PART_BorderFill">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- DocumentControl: #161616 + tiled Sammy_Grayscale watermark when empty (NO "No documents open" text!) -->
+    <Style Selector="dockControls|DocumentControl">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="EmptyContentTemplate">
+            <DataTemplate>
+                <Border
+                    Background="{StaticResource ContentBackground}"
+                    BorderBrush="{StaticResource ContentBackgroundAlt4}"
+                    BorderThickness="1">
+                    <Border Background="{StaticResource WolvenKitSammyTiledBrush}" />
+                </Border>
+            </DataTemplate>
+        </Setter>
+    </Style>
+
+    <!-- DocumentTabStrip & DocumentTabStripItem (upstream DockingAdapter.xaml lines 174-210) -->
+    <Style Selector="dockControls|DocumentTabStrip">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStripItem">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="#EBEBEB" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderThickness" Value="1,1,1,0" />
+        <Setter Property="Height" Value="{DynamicResource WolvenKitFontHuge}" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStripItem:pointerover">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStripItem:selected">
+        <Setter Property="Background" Value="#313131" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAlt}" />
+        <Setter Property="BorderThickness" Value="1,1,1,0" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+</Styles>

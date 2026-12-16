@@ -20,6 +20,7 @@
     <Application.Styles>
         <FluentTheme />
         <dockFluent:DockFluentTheme />
+        <StyleInclude Source="avares://WolvenKit.Desktop/Themes/App.DockStyles.axaml" />
         <materialIcons:MaterialIconStyles />
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />

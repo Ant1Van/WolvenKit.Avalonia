@@ -78,7 +78,9 @@ public sealed class ReaderNativeTests
             var textureDocument = Assert.IsType<RedDocumentViewModel>(shell.ActiveDocument);
             Assert.IsType<CBitmapTexture>(textureDocument.Cr2wFile.RootChunk);
             Assert.NotEmpty(textureDocument.Cr2wFile.Info.BufferInfo);
-            var textureDataTab = Assert.IsType<RDTDataViewModel>(Assert.Single(textureDocument.TabItemViewModels));
+            Assert.Equal(2, textureDocument.TabItemViewModels.Count);
+            var textureDataTab = Assert.IsType<RDTDataViewModel>(textureDocument.TabItemViewModels[0]);
+            Assert.IsType<RDTTextureViewModel>(textureDocument.TabItemViewModels[1]);
             Assert.NotNull(textureDataTab.GetRootChunk()!.GetPropertyChild("renderResourceBlob"));
             shell.CloseFile(textureDocument);
         }

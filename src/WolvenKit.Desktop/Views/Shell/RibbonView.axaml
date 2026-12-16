@@ -1,0 +1,263 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shell="clr-namespace:WolvenKit.App.ViewModels.Shell;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Shell.RibbonView"
+    x:DataType="shell:RibbonViewModel">
+
+    <!-- Exact 1:1 port of upstream WolvenKit/Views/Shell/RibbonView.xaml -->
+    <Border
+        Background="{StaticResource ContentBackgroundAlt2}"
+        Padding="5,2,5,3">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="1">
+            <!-- New File -->
+            <Button
+                x:Name="ToolbarNewButton"
+                Classes="wk-toolbar"
+                ToolTip.Tip="New File"
+                Command="{Binding NewFileCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="NewFile"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitYellow}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="New File" />
+                </StackPanel>
+            </Button>
+
+            <!-- Save -->
+            <Button
+                x:Name="ToolbarSaveButton"
+                Classes="wk-toolbar"
+                ToolTip.Tip="Save Current File"
+                Command="{Binding SaveFileCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="Save"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitCyan}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Save" />
+                </StackPanel>
+            </Button>
+
+            <!-- Save As -->
+            <Button
+                x:Name="ToolbarSaveAsButton"
+                Classes="wk-toolbar"
+                ToolTip.Tip="Save File"
+                Command="{Binding SaveAsCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="SaveAs"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitCyan}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Save As" />
+                </StackPanel>
+            </Button>
+
+            <!-- Save All -->
+            <Button
+                x:Name="ToolbarSaveAllButton"
+                Classes="wk-toolbar"
+                ToolTip.Tip="Save All Files"
+                Command="{Binding SaveAllCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="SaveAll"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitCyan}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Save All" />
+                </StackPanel>
+            </Button>
+
+            <!-- REDmod Separator & Buttons -->
+            <Border
+                Width="1"
+                Height="16"
+                Margin="{DynamicResource WolvenKitMarginTiny}"
+                Background="{StaticResource ContentBackgroundAlt4}"
+                IsVisible="{Binding ShowRedmodInRibbon}" />
+
+            <Button
+                x:Name="ToolbarPackProjectButton"
+                Classes="wk-toolbar"
+                IsVisible="{Binding ShowRedmodInRibbon}"
+                ToolTip.Tip="Pack as zip file for Nexus upload, REDmod format"
+                Command="{Binding MainViewModel.PackRedModCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ArchiveCheckOutline"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitPurple}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Create Zip (REDmod)" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                x:Name="ToolbarPackInstallRedmodButton"
+                Classes="wk-toolbar"
+                IsVisible="{Binding ShowRedmodInRibbon}"
+                ToolTip.Tip="Pack as REDmod &amp; install to game. Hold SHIFT to trigger deploy. Not supported by HotReload."
+                Command="{Binding MainViewModel.PackInstallRedModCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ArchiveSyncOutline"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitPurple}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Install as REDmod" />
+                </StackPanel>
+            </Button>
+
+            <Border
+                Width="1"
+                Height="16"
+                Margin="{DynamicResource WolvenKitMarginTiny}"
+                Background="{StaticResource ContentBackgroundAlt4}" />
+
+            <!-- Create Zip -->
+            <Button
+                x:Name="ToolbarPackProjectLegacyButton"
+                Classes="wk-toolbar"
+                ToolTip.Tip="Pack as zip file for Nexus upload"
+                Command="{Binding MainViewModel.PackModCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ArchiveCheckOutline"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitPurple}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Create Zip" />
+                </StackPanel>
+            </Button>
+
+            <!-- Install Mod -->
+            <Button
+                x:Name="ToolbarPackInstallLegacyButton"
+                Classes="wk-toolbar"
+                ToolTip.Tip="Install mod to game directory"
+                Command="{Binding MainViewModel.PackInstallModCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ArchiveSyncOutline"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitPurple}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Install Mod" />
+                </StackPanel>
+            </Button>
+
+            <Border
+                Width="1"
+                Height="16"
+                Margin="{DynamicResource WolvenKitMarginTiny}"
+                Background="{StaticResource ContentBackgroundAlt4}" />
+
+            <!-- Launch Profile Split-Button (exact upstream RibbonView.xaml lines 361-430) -->
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="0">
+                <Button
+                    x:Name="LaunchProfileButton"
+                    Classes="wk-toolbar"
+                    ToolTip.Tip="Start from launch profile (configure in 'Launch Profiles')"
+                    Command="{Binding LaunchProfileCommand}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Play"
+                            Size="{DynamicResource WolvenKitIconMilli}"
+                            Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                            Foreground="{StaticResource WolvenKitGreen}" />
+                        <TextBlock
+                            x:Name="LaunchProfileTextBlock"
+                            Padding="{DynamicResource WolvenKitMarginTinyRight}"
+                            VerticalAlignment="Center"
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            Text="{Binding LaunchProfileText}" />
+                    </StackPanel>
+                </Button>
+
+                <Border
+                    Width="1"
+                    Height="14"
+                    Margin="2,0"
+                    Background="{StaticResource ContentBackgroundAlt4}" />
+
+                <Button
+                    x:Name="LaunchProfileDropdownButton"
+                    Classes="wk-toolbar"
+                    Padding="2,2"
+                    ToolTip.Tip="Select Launch Profile">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="TriangleDown"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Foreground="{StaticResource ForegroundColor}" />
+                </Button>
+            </StackPanel>
+
+            <Border
+                Width="1"
+                Height="16"
+                Margin="{DynamicResource WolvenKitMarginTiny}"
+                Background="{StaticResource ContentBackgroundAlt4}" />
+
+            <!-- Hot Reload -->
+            <Button
+                x:Name="ToolbarHotInstallButton"
+                Classes="wk-toolbar"
+                ToolTip.Tip="Install to Game Directory (HotReload Plugin required)"
+                Command="{Binding MainViewModel.HotInstallModCommand}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Fire"
+                        Size="{DynamicResource WolvenKitIconMilli}"
+                        Margin="{DynamicResource WolvenKitRibbonMenuIconMargin}"
+                        Foreground="{StaticResource WolvenKitRed}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Hot Reload" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </Border>
+</UserControl>

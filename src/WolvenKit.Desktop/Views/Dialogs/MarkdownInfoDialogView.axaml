@@ -1,0 +1,35 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.MarkdownInfoDialogView"
+    x:DataType="dialogs:MarkdownInfoViewModel"
+    Width="620"
+    MaxHeight="520">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24" RowSpacing="12">
+        <TextBlock
+            Grid.Row="0"
+            Text="{Binding Title}"
+            FontSize="{DynamicResource WolvenKitFontHeader}"
+            FontWeight="SemiBold"
+            Foreground="White" />
+
+        <ScrollViewer Grid.Row="1" MaxHeight="360">
+            <SelectableTextBlock
+                Text="{Binding Markdown}"
+                TextWrapping="Wrap"
+                FontFamily="{StaticResource WolvenKitMonoFont}"
+                FontSize="12"
+                Foreground="{StaticResource ContentForeground}" />
+        </ScrollViewer>
+
+        <Button
+            Grid.Row="2"
+            Content="Close"
+            MinWidth="90"
+            HorizontalAlignment="Right"
+            Classes="wk-accent"
+            Command="{Binding AppViewModel.CloseModalCommand}" />
+    </Grid>
+</UserControl>

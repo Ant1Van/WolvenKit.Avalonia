@@ -1,0 +1,54 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shell="clr-namespace:WolvenKit.App.ViewModels.Shell;assembly=WolvenKit.App"
+    x:Class="WolvenKit.Desktop.Views.Shell.StatusBarView"
+    x:DataType="shell:StatusBarViewModel">
+
+    <!-- Exact 1:1 port of upstream WolvenKit/Views/Shell/StatusBarView.xaml -->
+    <Border
+        Height="25"
+        Background="{Binding BarColor}">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+            <TextBlock
+                Grid.Column="0"
+                AutomationProperties.AutomationId="ProgressStatus"
+                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontBody}"
+                Foreground="White"
+                Text="{Binding Status}" />
+
+            <ProgressBar
+                x:Name="StatusBarProgressBar"
+                Grid.Column="1"
+                Classes="wk-progress"
+                Width="{DynamicResource WolvenKitStatusBarProgressBarWidth}"
+                Height="{DynamicResource WolvenKitStatusBarProgressBarHeight}"
+                Margin="8,4,0,4"
+                CornerRadius="0"
+                Minimum="0"
+                Maximum="100"
+                Value="{Binding Progress}"
+                IsIndeterminate="{Binding IsIndeterminate}"
+                VerticalAlignment="Center" />
+
+            <StackPanel
+                Grid.Column="3"
+                Margin="0,0,10,0"
+                Orientation="Horizontal"
+                VerticalAlignment="Center"
+                ToolTip.Tip="Current Project and Version Number">
+                <TextBlock
+                    FontSize="{DynamicResource WolvenKitFontBody}"
+                    Foreground="White"
+                    IsVisible="{Binding CurrentProject, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Text="{Binding CurrentProject, StringFormat='{}{0} | '}" />
+                <TextBlock
+                    FontSize="{DynamicResource WolvenKitFontBody}"
+                    Foreground="White"
+                    Text="{Binding VersionNumber, StringFormat='WolvenKit {0}'}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

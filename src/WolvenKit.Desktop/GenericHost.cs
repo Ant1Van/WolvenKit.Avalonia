@@ -143,6 +143,7 @@ public static class GenericHost
             services.AddSingleton<ScriptManagerViewModel>();
             services.AddSingleton(provider => ProjectStore.CreateDefault(AppContext.BaseDirectory,
                 provider.GetRequiredService<IProjectManager>(), provider.GetRequiredService<IArchiveManager>()));
+            services.AddSingleton<Views.Shell.MainView>();
             services.AddSingleton(provider => new MainWindow(args.FirstOrDefault(
                 argument => argument.EndsWith(".archive", StringComparison.OrdinalIgnoreCase)),
                 provider.GetRequiredService<ProjectStore>(), provider.GetRequiredService<AppViewModel>(),

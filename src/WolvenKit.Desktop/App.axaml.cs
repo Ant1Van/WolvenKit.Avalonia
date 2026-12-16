@@ -19,7 +19,7 @@ public partial class App(IServiceProvider services) : Avalonia.Application
         {
             services.UseMicrosoftDependencyResolver();
             InitializeReaderCodec();
-            lifetime.MainWindow = services.GetRequiredService<MainWindow>();
+            lifetime.MainWindow = services.GetRequiredService<Views.Shell.MainView>();
             if (services.GetRequiredService<IHashService>() is HashServiceExt hashService)
                 hashService.LoadGlobalCache();
             StartDeferredServiceLoad();

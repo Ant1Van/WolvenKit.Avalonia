@@ -1,0 +1,89 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shell="clr-namespace:WolvenKit.App.ViewModels.Shell;assembly=WolvenKit.App"
+    xmlns:shellViews="clr-namespace:WolvenKit.Desktop.Views.Shell"
+    xmlns:hp="clr-namespace:WolvenKit.App.ViewModels.HomePage;assembly=WolvenKit.App"
+    xmlns:hpViews="clr-namespace:WolvenKit.Desktop.Views.HomePage"
+    xmlns:dialogVMs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:dialogs="clr-namespace:WolvenKit.Desktop.Views.Dialogs"
+    x:Class="WolvenKit.Desktop.Views.Shell.MainView"
+    x:DataType="shell:AppViewModel"
+    Title="{Binding Title}"
+    Icon="/Assets/WolvenKit.ico"
+    Width="1440"
+    Height="900"
+    MinWidth="960"
+    MinHeight="600"
+    WindowStartupLocation="CenterScreen"
+    Background="{StaticResource ContentBackgroundAlt2}">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- Row 0: MenuBar (ScriptableMenu + macOS NativeMenu mirror) -->
+        <shellViews:MenuBarView x:Name="PART_MenuBar" Grid.Row="0" />
+
+        <!-- Row 1: Quick-Action Ribbon -->
+        <shellViews:RibbonView x:Name="PART_Ribbon" Grid.Row="1" />
+
+        <!-- Row 2: Dock.Avalonia Workspace (upstream MainView.xaml line 414: Margin="5,2,5,0") -->
+        <shellViews:DockingAdapter
+            x:Name="PART_DockingAdapter"
+            Grid.Row="2"
+            Margin="5,2,5,0" />
+
+        <!-- Row 3: StatusBar -->
+        <shellViews:StatusBarView x:Name="PART_StatusBar" Grid.Row="3" />
+
+        <!-- Full-Window Overlay Layer: HomePageView -->
+        <ContentControl
+            x:Name="PART_ActiveOverlay"
+            Grid.Row="0"
+            Grid.RowSpan="4"
+            ZIndex="1000"
+            IsVisible="{Binding IsOverlayShown}"
+            Content="{Binding ActiveOverlay}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="{x:Type hp:HomePageViewModel}">
+                    <hpViews:HomePageView />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+
+        <!-- Centered In-Window Modal Dialog Layer -->
+        <Grid
+            x:Name="PART_ActiveDialogLayer"
+            Grid.Row="0"
+            Grid.RowSpan="4"
+            ZIndex="1100"
+            IsVisible="{Binding IsDialogShown}">
+            <!-- Dim clickable backdrop -->
+            <Border
+                x:Name="PART_DialogBackdrop"
+                Background="#CC000000" />
+
+            <!-- Modal Card -->
+            <Border
+                Classes="wk-modal-card"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                MaxWidth="1040"
+                MaxHeight="780">
+                <ContentControl
+                    x:Name="PART_ActiveDialogContent"
+                    Content="{Binding ActiveDialog}">
+                    <ContentControl.DataTemplates>
+                        <DataTemplate DataType="{x:Type dialogVMs:ProjectWizardViewModel}">
+                            <dialogs:ProjectWizardView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:ProjectSettingsDialogViewModel}">
+                            <dialogs:ProjectSettingsDialogView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:MarkdownInfoViewModel}">
+                            <dialogs:MarkdownInfoDialogView />
+                        </DataTemplate>
+                    </ContentControl.DataTemplates>
+                </ContentControl>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

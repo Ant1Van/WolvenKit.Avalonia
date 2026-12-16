@@ -1,0 +1,38 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.ProjectSettingsDialogView"
+    x:DataType="dialogs:ProjectSettingsDialogViewModel"
+    Width="560">
+
+    <StackPanel Spacing="14" Margin="24">
+        <TextBlock
+            Text="Project Configuration"
+            FontSize="{DynamicResource WolvenKitFontHeader}"
+            FontWeight="SemiBold"
+            Foreground="White" />
+
+        <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Project Name:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Project.Name, Mode=TwoWay}" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Mod Name:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Project.ModName, Mode=TwoWay}" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Author:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Project.Author, Mode=TwoWay}" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Version:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Project.Version, Mode=TwoWay}" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Description:" VerticalAlignment="Top" Margin="0,6,0,0" />
+            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Project.Description, Mode=TwoWay}" AcceptsReturn="True" Height="80" TextWrapping="Wrap" />
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Cancel" MinWidth="88" Classes="wk-surface" Command="{Binding CancelCommand}" />
+            <Button Content="Save" MinWidth="96" Classes="wk-accent" Command="{Binding OkCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

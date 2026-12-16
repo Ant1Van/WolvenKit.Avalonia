@@ -1,0 +1,326 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shell="clr-namespace:WolvenKit.App.ViewModels.Shell;assembly=WolvenKit.App"
+    xmlns:others="clr-namespace:WolvenKit.Desktop.Views.Others"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Shell.MenuBarView"
+    x:DataType="shell:MenuBarViewModel">
+
+    <Border
+        Background="{StaticResource ContentBackgroundAlt2}">
+        <others:ScriptableMenu
+            x:Name="PART_ScriptableMenu"
+            Classes="wk-menubar"
+            ScriptingName="MenuBarMain">
+
+            <!-- HOME (exact upstream MenuBarView.xaml lines 36-41) -->
+            <MenuItem
+                x:Name="MenuItemHome"
+                Margin="1,0"
+                Padding="12,5"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Header="HOME"
+                Command="{Binding MainViewModel.ShowHomePageCommand}" />
+
+            <!-- File -->
+            <MenuItem x:Name="MenuItemFile" Header="File">
+                <MenuItem
+                    Header="New File..."
+                    Command="{Binding MainViewModel.NewFileCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="NewFile" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="Generate files">
+                    <MenuItem Header="ArchiveXL Clothing / Control Files..." Command="{Binding MainViewModel.AddAXlItemFilesCommand}" />
+                </MenuItem>
+
+                <MenuItem Header="Import">
+                    <MenuItem Header="Import .archive..." Command="{Binding MainViewModel.ImportArchiveCommand}" />
+                </MenuItem>
+
+                <Separator />
+
+                <MenuItem
+                    Header="Save"
+                    Command="{Binding MainViewModel.SaveFileCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="Save" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem
+                    Header="Save As..."
+                    Command="{Binding MainViewModel.SaveAsCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="SaveAs" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem
+                    Header="Save All"
+                    Command="{Binding MainViewModel.SaveAllCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="SaveAll" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator />
+
+                <MenuItem
+                    Header="Reload Active File"
+                    Command="{Binding MainViewModel.ReloadFileCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="Refresh" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- Project -->
+            <MenuItem x:Name="MenuItemProject" Header="Project">
+                <MenuItem Header="New Project..." Command="{Binding MainViewModel.NewProjectCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="NewFolder" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem x:Name="MenuItemOpenProject" Header="Open Project...">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="FolderOpened" Size="14" Foreground="{StaticResource WolvenKitTan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="Project Configuration..." Command="{Binding MainViewModel.ShowProjectSettingsCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="SettingsGear" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator />
+
+                <MenuItem Header="Clean up">
+                    <MenuItem Header="Find unused files" Command="{Binding MainViewModel.FindUnusedFilesCommand}" />
+                    <MenuItem Header="Delete empty folders" Command="{Binding MainViewModel.DeleteEmptyFoldersCommand}" />
+                    <MenuItem Header="Delete empty submeshes" Command="{Binding MainViewModel.DeleteEmptyMeshesCommand}" />
+                </MenuItem>
+
+                <MenuItem Header="Scan project for">
+                    <MenuItem Header="Broken file references" Command="{Binding MainViewModel.ScanForBrokenReferencePathsCommand}" />
+                    <MenuItem Header="Broken files" Command="{Binding MainViewModel.ScanForBrokenFilesCommand}" />
+                </MenuItem>
+            </MenuItem>
+
+            <!-- Build -->
+            <MenuItem x:Name="MenuItemBuild" Header="Build">
+                <MenuItem Header="Pack Project" Command="{Binding MainViewModel.PackModCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="Package" Size="14" Foreground="{StaticResource WolvenKitOrange}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem
+                    Header="Pack as REDmod"
+                    IsVisible="{Binding EnableRedmodCommands}"
+                    Command="{Binding MainViewModel.PackRedModCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="Package" Size="14" Foreground="{StaticResource WolvenKitRed}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator />
+
+                <MenuItem Header="Install Mod" Command="{Binding MainViewModel.PackInstallModCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Download" Size="14" Foreground="{StaticResource WolvenKitGreen}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem
+                    Header="Install as REDmod"
+                    IsVisible="{Binding EnableRedmodCommands}"
+                    Command="{Binding MainViewModel.PackInstallRedModCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Download" Size="14" Foreground="{StaticResource WolvenKitRed}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="Install and Launch" Command="{Binding MainViewModel.PackInstallRunCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="Rocket" Size="14" Foreground="{StaticResource WolvenKitGreen}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator />
+
+                <MenuItem Header="Hot Reload" Command="{Binding MainViewModel.HotInstallModCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="SymbolEvent" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="Clean All" Command="{Binding MainViewModel.CleanAllCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="ClearAll" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator />
+
+                <MenuItem Header="Launch Profiles..." Command="{Binding MainViewModel.LaunchOptionsCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="DebugStart" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- View -->
+            <MenuItem x:Name="MenuItemView" Header="View">
+                <MenuItem
+                    Header="Project Explorer"
+                    ToggleType="CheckBox"
+                    IsChecked="{Binding ProjectExplorerCheckbox, Mode=TwoWay}" />
+                <MenuItem
+                    Header="Asset Browser"
+                    ToggleType="CheckBox"
+                    IsChecked="{Binding AssetBrowserCheckbox, Mode=TwoWay}" />
+                <MenuItem
+                    Header="Tweak Browser"
+                    ToggleType="CheckBox"
+                    IsChecked="{Binding TweakBrowserCheckbox, Mode=TwoWay}" />
+                <MenuItem
+                    Header="LocKey Browser"
+                    ToggleType="CheckBox"
+                    IsChecked="{Binding LocKeyBrowserCheckbox, Mode=TwoWay}" />
+                <MenuItem
+                    Header="Properties"
+                    ToggleType="CheckBox"
+                    IsChecked="{Binding PropertiesCheckbox, Mode=TwoWay}" />
+                <MenuItem
+                    Header="Log"
+                    ToggleType="CheckBox"
+                    IsChecked="{Binding LogCheckbox, Mode=TwoWay}" />
+
+                <Separator />
+
+                <MenuItem Header="Layout">
+                    <MenuItem x:Name="MenuItemSaveDefaultLayout" Header="Save Default Layout" />
+                    <MenuItem x:Name="MenuItemResetDefaultLayout" Header="Reset Default Layout" />
+                    <Separator />
+                    <MenuItem x:Name="MenuItemSaveProjectLayout" Header="Save Project Layout" />
+                    <MenuItem x:Name="MenuItemResetProjectLayout" Header="Reset Project Layout" />
+                </MenuItem>
+            </MenuItem>
+
+            <!-- Tools -->
+            <MenuItem x:Name="MenuItemTools" Header="Tools">
+                <MenuItem Header="Import Tool" Command="{Binding MainViewModel.ShowTextureImporterCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Import" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Export Tool" Command="{Binding MainViewModel.ShowTextureExporterCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Export" Size="14" Foreground="{StaticResource WolvenKitOrange}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Hash Tool" Command="{Binding MainViewModel.ShowHashToolCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Pound" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator />
+
+                <MenuItem Header="Script Manager..." Command="{Binding MainViewModel.ShowScriptManagerCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="ScriptText" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Template Manager..." Command="{Binding MainViewModel.ShowRedTypeTemplateManagerCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="FileDocument" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Sound Modding Tool..." Command="{Binding MainViewModel.ShowSoundModdingToolCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Music" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator />
+
+                <MenuItem Header="Settings" Command="{Binding MainViewModel.ShowSettingsCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Tune" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- Game -->
+            <MenuItem x:Name="MenuItemGame" Header="Game">
+                <MenuItem Header="Launch Game" Command="{Binding MainViewModel.LaunchGameCommand}" CommandParameter="0">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="GamepadVariant" Size="14" Foreground="{StaticResource WolvenKitGreen}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Launch Game with Steam" Command="{Binding MainViewModel.LaunchGameCommand}" CommandParameter="1">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Steam" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Open Game Folder" Command="{Binding OpenGameFolderCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="FolderOpened" Size="14" Foreground="{StaticResource WolvenKitTan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- Extensions -->
+            <MenuItem x:Name="MenuItemExtensions" Header="Extensions">
+                <MenuItem Header="Plugin Manager" Command="{Binding MainViewModel.ShowPluginCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="Extensions" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem
+                    Header="Cyberpunk Blender Add-on (GitHub)"
+                    Command="{Binding MainViewModel.OpenExternalLinkCommand}"
+                    CommandParameter="https://github.com/WolvenKit/Cyberpunk-Blender-add-on">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="BlenderSoftware" Size="14" Foreground="{StaticResource WolvenKitOrange}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- Help -->
+            <MenuItem x:Name="MenuItemHelp" Header="Help">
+                <MenuItem
+                    Header="WolvenKit Wiki"
+                    Command="{Binding MainViewModel.OpenExternalLinkCommand}"
+                    CommandParameter="https://wiki.redmodding.org/wolvenkit">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="Book" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem
+                    Header="Cyberpunk 2077 Modding Discord"
+                    Command="{Binding MainViewModel.OpenExternalLinkCommand}"
+                    CommandParameter="https://discord.gg/Epkq79kd96">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="CommentDiscussion" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Open Logs Folder" Command="{Binding MainViewModel.OpenLogsCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Codicons" Kind="FolderOpened" Size="14" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+        </others:ScriptableMenu>
+    </Border>
+</UserControl>
