@@ -1,0 +1,129 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Templates.RedTypeView"
+    Background="{StaticResource ContentBackground}">
+
+    <UserControl.Styles>
+        <Style Selector="Button.rtv-icon-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="3,2" />
+            <Setter Property="MinWidth" Value="22" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.rtv-icon-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        </Style>
+        <Style Selector="ToggleButton.rtv-confirm-toggle">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="3,2" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ListBox.rtv-prop-list">
+            <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.rtv-prop-list ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.rtv-prop-list ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1B1B1B" />
+        </Style>
+        <Style Selector="ListBox.rtv-prop-list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Top Info Header (exact 1:1 mirror of upstream RedTypeView.xaml lines 960-1107) -->
+        <Border
+            x:Name="HeaderBorder"
+            Grid.Row="0"
+            IsVisible="False"
+            Background="{StaticResource ContentBackground}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,2"
+            Padding="6,4">
+            <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="2">
+                <TextBlock
+                    x:Name="RelativePathText"
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    Foreground="{StaticResource ForegroundColor_Grey_Light}"
+                    TextTrimming="CharacterEllipsis" />
+
+                <TextBlock
+                    x:Name="XPathText"
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource ForegroundColor}"
+                    TextTrimming="CharacterEllipsis" />
+
+                <!-- Type -> ResolvedType -->
+                <StackPanel
+                    Grid.Row="2"
+                    Grid.Column="0"
+                    Margin="0,3,0,0"
+                    Orientation="Horizontal"
+                    Spacing="4"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        x:Name="TypeText"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Foreground="{StaticResource WolvenKitTan}"
+                        VerticalAlignment="Center" />
+                    <StackPanel
+                        x:Name="ResolvedTypePanel"
+                        Orientation="Horizontal"
+                        Spacing="4"
+                        IsVisible="False"
+                        VerticalAlignment="Center">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="ArrowRight"
+                            Size="{DynamicResource WolvenKitIconMilli}"
+                            Foreground="{StaticResource ForegroundColor_Grey1}" />
+                        <TextBlock
+                            x:Name="ResolvedTypeText"
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            Foreground="{StaticResource WolvenKitTan}"
+                            VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Header Action Buttons (Cyan open/rename, Yellow add, Red two-step DeleteAll) -->
+                <StackPanel
+                    x:Name="HeaderActionsPanel"
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Margin="6,2,0,0"
+                    Orientation="Horizontal"
+                    Spacing="2"
+                    VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Virtualized DisplayProperties inspector -->
+        <ListBox
+            x:Name="PropertiesList"
+            Grid.Row="1"
+            Classes="rtv-prop-list"
+            SelectionMode="Single"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+    </Grid>
+</UserControl>

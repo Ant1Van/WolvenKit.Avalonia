@@ -1,0 +1,505 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Documents.RedDocumentViewMenuBar"
+    x:Name="RedDocumentViewToolbarControl"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <UserControl.Styles>
+        <Style Selector="Menu.doc-toolbar-menu">
+            <Setter Property="Background" Value="{StaticResource BackgroundColor_Frame_Background}" />
+            <Setter Property="Padding" Value="2,0" />
+            <Setter Property="MinHeight" Value="26" />
+        </Style>
+        <Style Selector="Menu.doc-toolbar-menu > MenuItem">
+            <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        </Style>
+        <Style Selector="Menu.doc-toolbar-menu MenuItem:disabled">
+            <Setter Property="Foreground" Value="{StaticResource ForegroundColor_Grey_Inactive}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border
+        Background="{StaticResource BackgroundColor_Frame_Background}"
+        BorderBrush="{StaticResource Border}"
+        BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="*,Auto">
+            <Menu
+                x:Name="MenuBar"
+                Grid.Column="0"
+                Classes="doc-toolbar-menu">
+
+                <!-- Editor Mode -->
+                <MenuItem x:Name="EditorModeMenuItem" Header="Editor Mode">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            x:Name="EditorModeIcon"
+                            IconPack="Material"
+                            Kind="EyeSettings"
+                            Size="{DynamicResource WolvenKitIconMilli}"
+                            Foreground="{StaticResource WolvenKitYellow}" />
+                    </MenuItem.Icon>
+
+                    <MenuItem Header="Easy" Click="OnEditorModeClick_Easy">
+                        <MenuItem.Icon>
+                            <templates:IconBox
+                                IconPack="Material"
+                                Kind="StarThreePoints"
+                                Size="{DynamicResource WolvenKitIconMilli}"
+                                Foreground="{StaticResource WolvenKitCyan}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem Header="Default" Click="OnEditorModeClick_Default">
+                        <MenuItem.Icon>
+                            <templates:IconBox
+                                IconPack="Material"
+                                Kind="StarFourPoints"
+                                Size="{DynamicResource WolvenKitIconMilli}"
+                                Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem Header="Advanced" Click="OnEditorModeClick_Advanced">
+                        <MenuItem.Icon>
+                            <templates:IconBox
+                                IconPack="Material"
+                                Kind="Star"
+                                Size="{DynamicResource WolvenKitIconMilli}"
+                                Foreground="{StaticResource WolvenKitRed}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
+                <!-- Materials: .mesh / .mi / .mlsetup -->
+                <MenuItem
+                    x:Name="MaterialsMenuItem"
+                    Header="Materials"
+                    IsVisible="False"
+                    SubmenuOpened="OnSubmenuOpened">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Palette"
+                            Size="{DynamicResource WolvenKitIconMilli}"
+                            Foreground="{StaticResource WolvenKitYellow}" />
+                    </MenuItem.Icon>
+
+                    <MenuItem
+                        x:Name="CopyMaterialsFromMeshItem"
+                        Header="Copy materials from other mesh(es)"
+                        Click="OnCopyMaterialsFromMeshClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="FileArrowLeftRight" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="CopyMaterialsToMeshesItem"
+                        Header="Copy materials to other mesh(es)"
+                        Click="OnCopyMaterialsToMeshesClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="FileArrowLeftRight" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="ScrollToMaterialItem"
+                        Header="Scroll to material"
+                        Click="OnScrollToMaterialClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="FileEye" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="ToggleEnableMaskItem"
+                        Header="Toggle 'EnableMask'"
+                        Click="OnToggleEnableMaskClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ToggleSwitchOutline" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="ToggleLocalInstanceItem"
+                        Header="Toggle 'IsLocalInstance'"
+                        Click="OnToggleLocalInstanceClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ToggleSwitchOutline" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="AddDependenciesItem"
+                        Header="Add material dependencies"
+                        ToolTip.Tip="Will run 'delete unused materials' first"
+                        Click="OnAddDependenciesClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="PackageVariantClosedPlus" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="AddDependenciesFullItem"
+                        Header="Add material dependencies (include basegame files)"
+                        ToolTip.Tip="Will run 'delete unused materials' first"
+                        Click="OnAddDependenciesFullClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="GraphOutline" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="GenerateMissingMaterialsItem"
+                        Header="Generate missing material entries"
+                        Click="OnGenerateMissingMaterialsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Autorenew" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="FlattenMiChainItem"
+                        Header="Resolve .mi files"
+                        Click="OnFlattenMiChainClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Iron" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem x:Name="PreloadSubmenuItem" Header="Convert material preloading state">
+                        <MenuItem
+                            x:Name="ConvertFromPreloadItem"
+                            Header="Convert preload materials to local"
+                            Click="OnConvertFromPreloadClick" />
+                        <MenuItem
+                            x:Name="ConvertToPreloadItem"
+                            Header="Convert local materials to preload"
+                            ToolTip.Tip="Do not do this unless you know why you need it!"
+                            Click="OnConvertToPreloadClick">
+                            <MenuItem.Icon>
+                                <templates:IconBox IconPack="Material" Kind="Alert" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitYellow}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </MenuItem>
+                </MenuItem>
+
+                <!-- Clean up: .mesh / .json / .app -->
+                <MenuItem
+                    x:Name="CleanUpMenuItem"
+                    Header="Clean up"
+                    IsVisible="False"
+                    SubmenuOpened="OnSubmenuOpened">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Recycle"
+                            Size="{DynamicResource WolvenKitIconMilli}"
+                            Foreground="{StaticResource WolvenKitRed}" />
+                    </MenuItem.Icon>
+
+                    <MenuItem
+                        x:Name="DeleteUnusedAnimComponentsItem"
+                        Header="Delete unused animated components"
+                        Click="OnDeleteUnusedAnimationComponentsClick" />
+
+                    <MenuItem
+                        x:Name="FindUnusedAppDepsItem"
+                        Header="Find unused files in project"
+                        ToolTip.Tip="Will only check files that can be used in .app files!"
+                        Click="OnFindUnusedAppDependenciesClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="FolderSearchOutline" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="DeleteUnusedMaterialsItem"
+                        Header="Delete unused materials"
+                        Click="OnDeleteUnusedMaterialsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ImageMinus" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="ClearAllMaterialsItem"
+                        Header="Clear all materials"
+                        Click="OnClearAllMaterialsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Delete" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="AdjustSubmeshCountItem"
+                        Header="Adjust submesh counts"
+                        Click="OnAdjustSubmeshCountClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="LayersTriple" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <Separator x:Name="CleanUpMeshSeparator" />
+
+                    <MenuItem
+                        x:Name="ClearChunkMaterialsItem"
+                        Header="Clear chunk materials"
+                        ToolTip.Tip="Clear chunk materials (for dynamic expansion)"
+                        Click="OnClearChunkMaterialsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Graph" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="DeleteChunkByIndexItem"
+                        Header="Delete chunk by submesh index"
+                        ToolTip.Tip="If you deleted submeshes"
+                        Click="OnDeleteChunkByIndexClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="FilterVariantRemove" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="DeleteDuplicateEntriesItem"
+                        Header="Delete duplicate entries"
+                        Click="OnDeleteDuplicateEntriesClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="MinusCircleMultiple" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
+                <!-- ArchiveXL: .mesh -->
+                <MenuItem
+                    x:Name="ArchiveXlMenuItem"
+                    Header="ArchiveXL"
+                    IsVisible="False"
+                    SubmenuOpened="OnSubmenuOpened">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="SizeXl"
+                            Size="{DynamicResource WolvenKitIconMilli}"
+                            Foreground="{StaticResource ForegroundColor}" />
+                    </MenuItem.Icon>
+
+                    <MenuItem
+                        x:Name="ClearChunkMaterialsAxlItem"
+                        Header="Clear chunk materials"
+                        ToolTip.Tip="Clear chunk materials (for dynamic expansion)"
+                        Click="OnClearChunkMaterialsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Graph" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="SelectTemplateAppearanceItem"
+                        Header="Select template appearance"
+                        Click="OnSelectTemplateAppearanceClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="TagPlus" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
+                <!-- Appearances (.app) / Components (.ent) -->
+                <MenuItem
+                    x:Name="AppearancesMenuItem"
+                    Header="Appearances"
+                    IsVisible="False"
+                    SubmenuOpened="OnSubmenuOpened">
+                    <MenuItem.Icon>
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="PaletteSwatch"
+                            Size="{DynamicResource WolvenKitIconMilli}"
+                            Foreground="White" />
+                    </MenuItem.Icon>
+
+                    <MenuItem
+                        x:Name="RegenerateAllCruidsItem"
+                        Header="Generate CRUIDs in selection"
+                        ToolTip.Tip="Regenerate component CRUIDs - these ensure component uniqueness across .app and .ent files."
+                        Click="OnRegenerateAllCruidsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Dice3" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem x:Name="DependenciesSubmenuItem" Header="Dependencies">
+                        <MenuItem
+                            x:Name="RegenerateVisualControllersItem"
+                            Header="Regenerate visual controllers"
+                            Click="OnRegenerateVisualControllersClick">
+                            <MenuItem.Icon>
+                                <templates:IconBox IconPack="Material" Kind="CogRefresh" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem
+                            x:Name="RegenerateResolvedDepsItem"
+                            Header="Regenerate resolved dependencies"
+                            Click="OnRegenerateResolvedDepsClick">
+                            <MenuItem.Icon>
+                                <templates:IconBox IconPack="Material" Kind="DatabaseRefreshOutline" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </MenuItem>
+
+                    <MenuItem x:Name="AppDeleteSubmenuItem" Header="Delete...">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="DeleteSweep" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                        </MenuItem.Icon>
+                        <MenuItem
+                            Header="Clear PartsOverrides"
+                            Click="OnClearPartsOverridesClick">
+                            <MenuItem.Icon>
+                                <templates:IconBox IconPack="Material" Kind="PlaylistRemove" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem
+                            Header="Clear PartsValues"
+                            Click="OnClearPartsValuesClick">
+                            <MenuItem.Icon>
+                                <templates:IconBox IconPack="Material" Kind="PlaylistRemove" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="ConnectToEntItem"
+                        Header="Connect to .ent file"
+                        Click="OnConnectToEntFileClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Connection" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="ForceLodZeroItem"
+                        Header="Force LOD level 0"
+                        ToolTip.Tip="Disables Level Of Detail switching for visual components (impacts performance!)"
+                        Click="OnForceLodZeroClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Hail" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
+                <!-- .scene -->
+                <MenuItem
+                    x:Name="SceneMenuItem"
+                    Header="Scene"
+                    IsVisible="False"
+                    SubmenuOpened="OnSubmenuOpened">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="MovieOpen" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                    </MenuItem.Icon>
+
+                    <MenuItem
+                        Header="Generate vanilla lipsync anim sets"
+                        ToolTip.Tip="Copies the base game lipsync animations of this scene's dialogue lines into anim sets of the project, and registers them for this scene in a lipmap through ArchiveXL"
+                        Click="OnGenerateLipsyncAnimSetsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="AccountVoice" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
+                <!-- Generate CRUID -->
+                <MenuItem
+                    x:Name="GenerateCruidMenuItem"
+                    Header="Generate CRUID"
+                    IsVisible="False"
+                    Click="OnGenerateNewCruidClick">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="Dice3" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <!-- Regenerate Ids: .physmatlib -->
+                <MenuItem
+                    x:Name="RegenerateIdsMenuItem"
+                    Header="Regenerate Ids"
+                    IsVisible="False"
+                    Click="OnRegenerateIdsClick">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="CogRefresh" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <!-- File Validation -->
+                <MenuItem
+                    x:Name="FileValidationMenuItem"
+                    Header="File Validation">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="TextSearch" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                    </MenuItem.Icon>
+
+                    <MenuItem
+                        Header="Full scan to log view"
+                        Click="OnFileValidationClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Play" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitGreen}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        Header="Find broken references"
+                        Click="OnFindBrokenReferencesClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="BookSearch" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+            </Menu>
+
+            <!-- Right-aligned Search Bar (248px width matching upstream WolvenKitRedDocumentSearchBarWidth) -->
+            <Grid
+                Grid.Column="1"
+                Width="{DynamicResource WolvenKitRedDocumentSearchBarWidth}"
+                Margin="4,2,4,2"
+                ColumnDefinitions="*,Auto">
+                <TextBox
+                    x:Name="SearchBar"
+                    Grid.Column="0"
+                    MinHeight="22"
+                    Height="22"
+                    Padding="6,2,24,2"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    Background="{StaticResource BackgroundColor_Frame_Background}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    CornerRadius="0"
+                    PlaceholderText="Search"
+                    KeyDown="SearchBar_OnKeyDown"
+                    TextChanged="SearchBar_OnTextChanged" />
+                <Button
+                    x:Name="ClearSearchButton"
+                    Grid.Column="0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Margin="0,0,2,0"
+                    Padding="2"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    IsVisible="False"
+                    ToolTip.Tip="Clear search"
+                    Click="SearchBar_OnClearClick">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="Close"
+                        Size="{DynamicResource WolvenKitIconMicro}"
+                        Foreground="{StaticResource ForegroundColor_Grey1}" />
+                </Button>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

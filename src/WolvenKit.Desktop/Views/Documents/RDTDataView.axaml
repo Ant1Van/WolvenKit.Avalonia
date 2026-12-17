@@ -1,0 +1,58 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docV="clr-namespace:WolvenKit.Desktop.Views.Documents"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    x:Class="WolvenKit.Desktop.Views.Documents.RDTDataView"
+    Background="{StaticResource ContentBackground}"
+    BorderBrush="{StaticResource BorderAlt}"
+    BorderThickness="1">
+
+    <Grid
+        x:Name="RootGrid"
+        ColumnDefinitions="*,5,*"
+        RowDefinitions="*,0,0">
+
+        <!-- Left: Virtualized CR2W Chunk Tree -->
+        <tools:RedTreeView
+            x:Name="ChunkTree"
+            Grid.Row="0"
+            Grid.Column="0" />
+
+        <!-- Vertical Splitter (5px matching upstream SfGridSplitter) -->
+        <GridSplitter
+            Grid.Row="0"
+            Grid.Column="1"
+            Width="5"
+            HorizontalAlignment="Stretch"
+            Background="{StaticResource ContentBackgroundAlt2}"
+            ResizeDirection="Columns" />
+
+        <!-- Right: RedTypeView Property Inspector -->
+        <templates:RedTypeView
+            x:Name="PropertyInspector"
+            Grid.Row="0"
+            Grid.Column="2" />
+
+        <!-- Horizontal Splitter for Reference Graph (shown when ShowReferenceGraph is True) -->
+        <GridSplitter
+            x:Name="RefGraphSplitter"
+            Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="3"
+            Height="5"
+            HorizontalAlignment="Stretch"
+            Background="{StaticResource BorderAlt}"
+            ResizeDirection="Rows"
+            IsVisible="False" />
+
+        <!-- Bottom: Reference Graph Canvas -->
+        <docV:ReferenceGraphControl
+            x:Name="RefGraphCanvas"
+            Grid.Row="2"
+            Grid.Column="0"
+            Grid.ColumnSpan="3"
+            IsVisible="False" />
+    </Grid>
+</UserControl>

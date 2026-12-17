@@ -1,0 +1,72 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="WolvenKit.Desktop.Views.Templates.CurveEditorWindow"
+    Title="Curve Editor"
+    Width="760"
+    Height="480"
+    MinWidth="560"
+    MinHeight="380"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt2}"
+    Foreground="{StaticResource ForegroundColor}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="10" RowSpacing="8">
+        <!-- Header toolbar -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,160,Auto,160,*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Grid.Column="0" Text="Interpolation:" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource ForegroundColor_Grey_Light}" />
+            <ComboBox x:Name="InterpolationCombo" Grid.Column="1" FontSize="12" SelectionChanged="OnInterpolationChanged" />
+
+            <TextBlock Grid.Column="2" Text="Link Type:" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource ForegroundColor_Grey_Light}" />
+            <ComboBox x:Name="LinkTypeCombo" Grid.Column="3" FontSize="12" SelectionChanged="OnLinkTypeChanged" />
+
+            <TextBlock x:Name="CurveSummaryText" Grid.Column="4" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="11" Foreground="{StaticResource WolvenKitTan}" />
+
+            <Button Grid.Column="5" Content="+ Add Point" FontSize="12" Padding="8,4" Click="OnAddPointClick" />
+            <Button x:Name="DeletePointBtn" Grid.Column="6" Content="Delete Point" FontSize="12" Padding="8,4" Click="OnDeletePointClick" />
+        </Grid>
+
+        <!-- Main split: interactive 2D curve canvas | point list & numeric inspector -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,5,240">
+            <Border
+                Grid.Column="0"
+                Background="{StaticResource ContentBackground}"
+                BorderBrush="{StaticResource BorderAlt}"
+                BorderThickness="1">
+                <Panel x:Name="CanvasHost" />
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="5" Background="{StaticResource ContentBackgroundAlt2}" ResizeDirection="Columns" />
+
+            <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto" RowSpacing="6">
+                <TextBlock Grid.Row="0" Text="Control Points" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource ForegroundColor_Grey_Light}" />
+                <ListBox
+                    x:Name="PointsList"
+                    Grid.Row="1"
+                    Background="{StaticResource ContentBackground}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    SelectionChanged="OnPointSelected" />
+                <Border
+                    Grid.Row="2"
+                    Background="{StaticResource ContentBackground}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="8">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="54,*" RowSpacing="6" ColumnSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Point (X):" VerticalAlignment="Center" FontSize="12" />
+                        <TextBox x:Name="PointXBox" Grid.Row="0" Grid.Column="1" FontSize="12" MinHeight="24" Height="24" KeyDown="OnNumericBoxKeyDown" LostFocus="OnNumericBoxLostFocus" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Value (Y):" VerticalAlignment="Center" FontSize="12" />
+                        <TextBox x:Name="PointYBox" Grid.Row="1" Grid.Column="1" FontSize="12" MinHeight="24" Height="24" KeyDown="OnNumericBoxKeyDown" LostFocus="OnNumericBoxLostFocus" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Footer -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Close" MinWidth="80" Click="OnCloseClick" />
+        </StackPanel>
+    </Grid>
+</Window>

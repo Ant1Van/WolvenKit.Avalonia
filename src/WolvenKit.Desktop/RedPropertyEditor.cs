@@ -592,6 +592,7 @@ public sealed class RedPropertyEditor : ContentControl
     public static string FormatEditableText(IRedType data) => data switch
     {
         CVariant { Value: { } v } => FormatEditableText(v),
+        IRedRef redRef => FormatDepotPath(redRef.DepotPath),
         CName cn => cn.GetResolvedText() ?? ((ulong)cn).ToString(CultureInfo.InvariantCulture),
         CString cs => cs.GetString() ?? "",
         ResourcePath rp => FormatDepotPath(rp),
@@ -637,6 +638,12 @@ public sealed class RedPropertyEditor : ContentControl
                 return true;
             case CString:
                 result = (CString)text;
+                return true;
+            case IRedRef redRef:
+                var nextPath = ulong.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var refHash) && text.All(char.IsDigit)
+                    ? (ResourcePath)refHash
+                    : (ResourcePath)text;
+                result = RedTypeManager.CreateRedType(redRef.GetType(), nextPath, redRef.Flags);
                 return true;
             case ResourcePath:
                 result = ulong.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var rpHash) && text.All(char.IsDigit)

@@ -1,0 +1,106 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Controls"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Tools.RedTreeView"
+    Background="{StaticResource ContentBackground}">
+
+    <UserControl.Styles>
+        <Style Selector="ListBox.wk-tree">
+            <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.wk-tree ListBoxItem">
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="ListBox.wk-tree ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#232323" />
+        </Style>
+        <Style Selector="ListBox.wk-tree ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BackgroundColor_Control}" />
+            <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRedShadow}" />
+            <Setter Property="BorderThickness" Value="0,0,0,0" />
+        </Style>
+        <Style Selector="Button.tree-inline-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="3,1" />
+            <Setter Property="MinWidth" Value="20" />
+            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.tree-inline-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Collapsible Search & Replace bar (Ctrl/Cmd+H or ContextMenu) -->
+        <Border
+            x:Name="SearchReplacePanel"
+            Grid.Row="0"
+            IsVisible="False"
+            Background="{StaticResource BackgroundColor_Frame_Background}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1"
+            Padding="6,4">
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="4" ColumnSpacing="6">
+                <Grid Grid.Row="0" Grid.Column="0" ColumnDefinitions="*,*" ColumnSpacing="6">
+                    <TextBox
+                        x:Name="SrSearchBox"
+                        Grid.Column="0"
+                        MinHeight="24"
+                        Height="24"
+                        FontSize="12"
+                        PlaceholderText="Search in selection..." />
+                    <TextBox
+                        x:Name="SrReplaceBox"
+                        Grid.Column="1"
+                        MinHeight="24"
+                        Height="24"
+                        FontSize="12"
+                        PlaceholderText="Replace with..." />
+                </Grid>
+
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Classes="tree-inline-btn"
+                    ToolTip.Tip="Close Search &amp; Replace"
+                    Click="OnCloseSearchReplaceClick">
+                    <templates:IconBox IconPack="Codicons" Kind="Close" Size="12" Foreground="{StaticResource ForegroundColor_Grey1}" />
+                </Button>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10">
+                    <CheckBox x:Name="SrWholeWordCheck" Content="Whole word" FontSize="11" />
+                    <CheckBox x:Name="SrRegexCheck" Content="Regex" FontSize="11" />
+                    <Button
+                        Content="Replace in Selection"
+                        FontSize="11"
+                        Padding="8,2"
+                        Background="{StaticResource BackgroundColor_Control}"
+                        BorderBrush="{StaticResource BorderAlt}"
+                        Click="OnExecuteSearchReplaceClick" />
+                    <TextBlock
+                        x:Name="SrStatusText"
+                        VerticalAlignment="Center"
+                        FontSize="11"
+                        Foreground="{StaticResource WolvenKitCyan}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Virtualized CR2W Chunk Tree -->
+        <controls:FlatVirtualTreeControl
+            x:Name="VirtualTree"
+            Grid.Row="1"
+            SelectionMode="Multiple" />
+    </Grid>
+</UserControl>

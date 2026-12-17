@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docV="clr-namespace:WolvenKit.Desktop.Views.Documents"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Documents.RedDocumentView"
+    Background="{StaticResource ContentBackground}">
+
+    <UserControl.Styles>
+        <Style Selector="Button.doc-tab-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource ForegroundColor_Grey_Light}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="MinHeight" Value="25" />
+            <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        </Style>
+        <Style Selector="Button.doc-tab-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource WolvenKitRedShadow}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.doc-tab-btn.active">
+            <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRedShadow}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.doc-tab-btn.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.doc-new-tab-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.doc-new-tab-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Row 0: Document-specific context menu bar & search -->
+        <docV:RedDocumentViewMenuBar
+            x:Name="RedDocumentViewToolbar"
+            Grid.Row="0" />
+
+        <!-- Row 1: Upstream TabControlExt strip (#313131 TabPanelBackground + New Embedded File '+' button) -->
+        <Border
+            Grid.Row="1"
+            Background="#313131"
+            BorderBrush="{StaticResource Border}"
+            BorderThickness="0,0,0,1">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Auto"
+                VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel x:Name="TabStripPanel" Orientation="Horizontal" />
+                    <Button
+                        x:Name="NewEmbeddedFileButton"
+                        Classes="doc-new-tab-btn"
+                        Margin="4,0,4,0"
+                        ToolTip.Tip="New Embedded File"
+                        Click="OnNewEmbeddedFileClick">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="Add"
+                            Size="{DynamicResource WolvenKitIconMicro}"
+                            Foreground="White" />
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Row 2: Active tab content -->
+        <ContentControl
+            x:Name="TabContentHost"
+            Grid.Row="2"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch" />
+    </Grid>
+</UserControl>

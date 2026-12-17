@@ -1349,11 +1349,18 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
             new TypeSelectorDialogViewModel(_redTypeTemplateService, _loggerService, types, allowCreating) { DialogHandler = HandlePointer });
     }
 
+    private static bool IsMutableArrayContainer(ChunkViewModel? chunk) =>
+        chunk is not null &&
+        chunk.ResolvedData switch
+        {
+            IRedArray ary => !ary.IsReadOnly && !ary.IsFixedSize,
+            _ => true,
+        };
+
     private bool CanAddItemToArray() =>
-        Parent is not null && !IsReadOnly && (PropertyType.IsAssignableTo(typeof(IRedArray)) ||
-                                              PropertyType.IsAssignableTo(
-                                                  typeof(
-                                                      IRedLegacySingleChannelCurve))); // TODO RelayCommand check notify
+        Parent is not null && !IsReadOnly && IsMutableArrayContainer(this) &&
+        (PropertyType.IsAssignableTo(typeof(IRedArray)) ||
+         PropertyType.IsAssignableTo(typeof(IRedLegacySingleChannelCurve))); // TODO RelayCommand check notify
 
     [RelayCommand(CanExecute = nameof(CanAddItemToArray))]
     private async Task AddItemToArray()
@@ -1739,7 +1746,7 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
     }
 
     private bool CanDeleteItem() =>
-        !IsReadOnly && IsInArray && Tab is not null && Data is not null; // TODO RelayCommand check notify
+        !IsReadOnly && IsInArray && Tab is not null && Data is not null && IsMutableArrayContainer(Parent); // TODO RelayCommand check notify
 
     [RelayCommand(CanExecute = nameof(CanDeleteItem))]
     private void DeleteItem()
@@ -1918,7 +1925,7 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
     }
 
     private bool CanDeleteSelection() =>
-        IsInArray && Tab is not null && Parent is not null; // TODO RelayCommand check notify
+        !IsReadOnly && IsInArray && Tab is not null && Parent is not null && IsMutableArrayContainer(Parent); // TODO RelayCommand check notify
 
     [RelayCommand(CanExecute = nameof(CanDeleteSelection))]
     private void DeleteSelection()
@@ -2241,10 +2248,21 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         }
     }
 
+    private static bool IsMutableClearableContainer(ChunkViewModel? chunk) =>
+        chunk is not null &&
+        chunk.PropertyCount > 0 &&
+        chunk.ResolvedData switch
+        {
+            IRedArray ary => !ary.IsReadOnly && !ary.IsFixedSize,
+            IRedLegacySingleChannelCurve => true,
+            IRedBufferPointer db => db.GetValue().Data is RedPackage or CR2WList,
+            _ => false,
+        };
+
     private bool CanDeleteAll() =>
         !IsReadOnly &&
-        (IsArray && PropertyCount > 0 ||
-         IsInArray && Parent is not null && Parent.PropertyCount > 0); // TODO RelayCommand check notify
+        (IsArray && IsMutableClearableContainer(this) ||
+         IsInArray && IsMutableClearableContainer(Parent)); // TODO RelayCommand check notify
 
     [RelayCommand(CanExecute = nameof(CanDeleteAll))]
     private void DeleteAll()
@@ -2259,7 +2277,7 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         }
     }
 
-    private bool CanDuplicateChunk() => IsInArray && Parent is not null; // TODO RelayCommand check notify
+    private bool CanDuplicateChunk() => !IsReadOnly && IsInArray && Parent is not null && IsMutableArrayContainer(Parent); // TODO RelayCommand check notify
 
     [RelayCommand(CanExecute = nameof(CanDuplicateChunk))]
     private void DuplicateChunk() => DuplicateChunk(-1);
@@ -3752,6 +3770,11 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
     {
         if (ResolvedData is IRedArray ary)
         {
+            if (ary.IsReadOnly || ary.IsFixedSize)
+            {
+                _loggerService.Warning($"Cannot clear fixed-size or read-only array '{Name}'.");
+                return;
+            }
             ary.Clear();
         }
         else if (ResolvedData is IRedLegacySingleChannelCurve curve)
@@ -3904,6 +3927,12 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
 
     private void DeleteFullSelection(List<int> indices, IRedArray a)
     {
+        if (a.IsReadOnly || a.IsFixedSize)
+        {
+            _loggerService.Warning($"Cannot remove items from fixed-size or read-only array '{Name}'.");
+            return;
+        }
+
         var sortedList = indices.OrderByDescending(x => x).ToList();
 
         if (sortedList is [-1])
@@ -3913,7 +3942,7 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
         }
 
         // do not delete outside of the bounds of the array
-        foreach (var i in sortedList.Where(i => a.Count >= i))
+        foreach (var i in sortedList.Where(i => i >= 0 && i < a.Count))
         {
             try
             {
@@ -3934,6 +3963,12 @@ public partial class ChunkViewModel : ObservableObject, ISelectableTreeViewItemM
 
     private void DeleteFullSelection(List<IRedType> l, IRedArray a)
     {
+        if (a.IsReadOnly || a.IsFixedSize)
+        {
+            _loggerService.Warning($"Cannot remove items from fixed-size or read-only array '{Name}'.");
+            return;
+        }
+
         foreach (var i in l)
         {
             try
