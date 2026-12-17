@@ -213,6 +213,12 @@ public partial class MainView : Window
 
     private void OnMainViewClosing(object? sender, WindowClosingEventArgs e)
     {
+        if (!PART_DockingAdapter.CloseAll())
+        {
+            e.Cancel = true;
+            return;
+        }
+
         try
         {
             PART_DockingAdapter.SaveDefaultLayout();
@@ -225,6 +231,8 @@ public partial class MainView : Window
         {
             // Never block window closing due to layout save errors.
         }
+
+        PART_DockingAdapter.CloseAllFloatingWindows();
     }
 
     private void SyncMacNativeMenu()

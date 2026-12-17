@@ -19,7 +19,12 @@ public sealed class WolvenToolDockable : Tool
         Title = string.IsNullOrWhiteSpace(element.Header) ? Id : element.Header;
         CanClose = true;
         CanFloat = true;
+        CanPin = false;
+        CanDrag = true;
+        CanDrop = true;
         CanPin = true;
+        CanDrag = true;
+        CanDrop = true;
 
         Element.PropertyChanged += OnElementPropertyChanged;
     }
@@ -52,6 +57,9 @@ public sealed class WolvenDocumentDockable : Document
         RelativePath = (document as RedDocumentViewModel)?.RelativePath ?? document.FilePath ?? document.ContentId ?? string.Empty;
         CanClose = true;
         CanFloat = true;
+        CanPin = false;
+        CanDrag = true;
+        CanDrop = true;
 
         SyncTitle();
         DocumentModel.PropertyChanged += OnDocumentPropertyChanged;

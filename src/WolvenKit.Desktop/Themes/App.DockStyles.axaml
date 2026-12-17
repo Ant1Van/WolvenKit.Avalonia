@@ -16,28 +16,46 @@
     -->
 
     <Styles.Resources>
-        <SolidColorBrush x:Key="DockThemeBackgroundBrush" Color="#161616" />
-        <SolidColorBrush x:Key="DockThemeBorderLowBrush" Color="#363636" />
-        <SolidColorBrush x:Key="DockThemeControlBackgroundBrush" Color="#1F1F1F" />
-        <SolidColorBrush x:Key="DockThemeAccentBrush" Color="#363636" />
-        <SolidColorBrush x:Key="DockApplicationAccentBrushLow" Color="#363636" />
-        <SolidColorBrush x:Key="DockApplicationAccentBrushMed" Color="#363636" />
-        <SolidColorBrush x:Key="DockApplicationAccentBrushHigh" Color="#474747" />
-        <SolidColorBrush x:Key="DockApplicationAccentBrushIndicator" Color="#363636" />
-        <SolidColorBrush x:Key="DockApplicationAccentForegroundBrush" Color="#EBEBEB" />
-        <SolidColorBrush x:Key="DockThemeForegroundBrush" Color="#EBEBEB" />
-        <SolidColorBrush x:Key="DockToolChromeIconBrush" Color="#CCCCCC" />
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="DockThemeAccentBrush" Color="#363636" />
+                    <SolidColorBrush x:Key="DockApplicationAccentBrushLow" Color="#363636" />
+                    <SolidColorBrush x:Key="DockApplicationAccentBrushMed" Color="#363636" />
+                    <SolidColorBrush x:Key="DockApplicationAccentBrushHigh" Color="#474747" />
+                    <SolidColorBrush x:Key="DockApplicationAccentBrushIndicator" Color="#363636" />
+                    <SolidColorBrush x:Key="DockApplicationAccentForegroundBrush" Color="#EBEBEB" />
+                    <SolidColorBrush x:Key="DockThemeBorderLowBrush" Color="#363636" />
+                    <SolidColorBrush x:Key="DockThemeBackgroundBrush" Color="#161616" />
+                    <SolidColorBrush x:Key="DockThemeControlBackgroundBrush" Color="#1F1F1F" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <SolidColorBrush x:Key="DockThemeBackgroundBrush" Color="#161616" />
+            <SolidColorBrush x:Key="DockThemeBorderLowBrush" Color="#363636" />
+            <SolidColorBrush x:Key="DockThemeControlBackgroundBrush" Color="#1F1F1F" />
+            <SolidColorBrush x:Key="DockThemeAccentBrush" Color="#363636" />
+            <SolidColorBrush x:Key="DockApplicationAccentBrushLow" Color="#363636" />
+            <SolidColorBrush x:Key="DockApplicationAccentBrushMed" Color="#363636" />
+            <SolidColorBrush x:Key="DockApplicationAccentBrushHigh" Color="#474747" />
+            <SolidColorBrush x:Key="DockApplicationAccentBrushIndicator" Color="#363636" />
+            <SolidColorBrush x:Key="DockApplicationAccentForegroundBrush" Color="#EBEBEB" />
+            <SolidColorBrush x:Key="DockThemeForegroundBrush" Color="#EBEBEB" />
+            <SolidColorBrush x:Key="DockToolChromeIconBrush" Color="#CCCCCC" />
+            <Color x:Key="DockApplicationAccentColorLow">#363636</Color>
+            <Color x:Key="DockApplicationAccentColorMed">#363636</Color>
+            <Color x:Key="DockApplicationAccentColorHigh">#474747</Color>
 
-        <!-- Upstream DockingAdapter.xaml lines 92-117: tiled Sammy_Grayscale.png watermark on #161616 -->
-        <ImageBrush
-            x:Key="WolvenKitSammyTiledBrush"
-            Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Grayscale.png"
-            TileMode="Tile"
-            Stretch="Uniform"
-            Opacity="0.025"
-            DestinationRect="0,0,90,90"
-            AlignmentX="Center"
-            AlignmentY="Center" />
+            <!-- Upstream DockingAdapter.xaml lines 92-117: tiled Sammy_Grayscale.png watermark on #161616 -->
+            <ImageBrush
+                x:Key="WolvenKitSammyTiledBrush"
+                Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Grayscale.png"
+                TileMode="Tile"
+                Stretch="Uniform"
+                Opacity="0.025"
+                DestinationRect="0,0,90,90"
+                AlignmentX="Center"
+                AlignmentY="Center" />
+        </ResourceDictionary>
     </Styles.Resources>
 
     <!-- DockControl overall background (#1F1F1F ContentBackgroundAlt2) -->
@@ -168,6 +186,15 @@
     <Style Selector="dockControls|DocumentControl /template/ Grid#PART_BorderFill">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
     </Style>
+    <Style Selector="dockControls|DocumentControl /template/ Border#PART_DocumentSeperator">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentControl:active /template/ Border#PART_DocumentSeperator">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentControl /template/ Panel#PART_DocumentSeperatorHost">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
     <Style Selector="dockControls|DocumentTabStrip /template/ Border#PART_BorderFill">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
         <Setter Property="Height" Value="1" />
@@ -176,10 +203,38 @@
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
         <Setter Property="Height" Value="1" />
     </Style>
+    <Style Selector="dockControls|DocumentTabStrip /template/ Border#PART_BorderLeftFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStrip /template/ Border#PART_BorderRightFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStrip /template/ Border#PART_TrailingFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStrip /template/ Border#PART_DocumentSeperator">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStrip:active /template/ Border#PART_DocumentSeperator">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStripItem /template/ Border#PART_BorderFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStripItem:selected /template/ Border#PART_BorderFill">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
 
     <!-- DocumentTabStrip & DocumentTabStripItem (upstream DockingAdapter.xaml lines 174-210) -->
     <Style Selector="dockControls|DocumentTabStrip">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentTabStrip /template/ Border">
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+    </Style>
+    <Style Selector="dockControls|DocumentControl:active /template/ Border">
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
     </Style>
     <Style Selector="dockControls|DocumentTabStripItem">
         <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
@@ -200,5 +255,54 @@
         <Setter Property="BorderBrush" Value="{StaticResource BorderAlt}" />
         <Setter Property="BorderThickness" Value="1,1,1,0" />
         <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- AutoHide Pinned Edge Strips (Tweak Browser / LocKey Browser on Right edge — mirrors Syncfusion AutoHidden tabs) -->
+    <Style Selector="dockControls|ToolPinnedControl">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="dockControls|ToolPinItemControl">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="#D4D4D4" />
+        <Setter Property="BorderBrush" Value="{StaticResource ContentBackgroundAlt4}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Margin" Value="1" />
+    </Style>
+    <Style Selector="dockControls|ToolPinItemControl:pointerover">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt3}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRed}" />
+    </Style>
+
+    <!-- AutoHide Overlay Flyout Container -->
+    <Style Selector="dockControls|PinnedDockControl">
+        <Setter Property="Background" Value="{StaticResource ContentBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAlt}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- Native Floating HostWindow (mirrors Syncfusion NativeFloatWindow MaterialDark chrome) -->
+    <Style Selector="dockControls|HostWindow">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="{StaticResource ContentForeground}" />
+    </Style>
+    <Style Selector="dockControls|HostWindowTitleBar">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Drag Preview Card & Dock Drop Targets (WolvenKit MaterialDark + Red/Cyan instead of Fluent Blue) -->
+    <Style Selector="dockControls|DragPreviewControl">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRed}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="dockControls|DockTarget">
+        <Setter Property="Background" Value="Transparent" />
     </Style>
 </Styles>
