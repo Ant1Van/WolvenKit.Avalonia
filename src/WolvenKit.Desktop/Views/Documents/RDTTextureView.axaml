@@ -1,0 +1,71 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Documents.RDTTextureView"
+    Background="{StaticResource ContentBackground}"
+    BorderBrush="{StaticResource BorderAlt}"
+    BorderThickness="1">
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Main ImageCanvas with exact upstream context menu -->
+        <Border
+            x:Name="CanvasHostBorder"
+            Grid.Row="0"
+            Padding="0"
+            Background="{StaticResource ContentBackground}"
+            ClipToBounds="True">
+            <Border.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Reset Zoom/Pan" Click="OnResetZoomPanClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Magnify" Size="14" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Save Image" Click="OnSaveImageClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Codicons" Kind="Save" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="ReplaceTextureMenuItem" Header="Replace Texture" Click="OnReplaceTextureClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="FileReplaceOutline" Size="14" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="SaveAsCubeMenuItem" Header="Save as cube" Click="OnSaveAsCubeClick" />
+                    <MenuItem x:Name="LoadFromCubeMenuItem" Header="Load from cube" Click="OnLoadFromCubeClick" />
+                </ContextMenu>
+            </Border.ContextMenu>
+
+            <controls:ImageCanvas x:Name="ImageCanvasItem" />
+        </Border>
+
+        <!-- Loading overlay matching upstream LoadingTextControl -->
+        <Border
+            x:Name="LoadingOverlay"
+            Grid.Row="0"
+            Background="#CC161616"
+            IsVisible="False">
+            <TextBlock
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="14"
+                Foreground="{StaticResource ForegroundColor_Grey_Light}"
+                Text="Loading..." />
+        </Border>
+
+        <!-- Compact metadata footer -->
+        <Border
+            Grid.Row="1"
+            Padding="8,3"
+            Background="{StaticResource ContentBackgroundAlt}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <TextBlock
+                x:Name="MetadataText"
+                FontSize="11"
+                Foreground="{StaticResource ForegroundColor_Grey_Light}" />
+        </Border>
+    </Grid>
+</UserControl>

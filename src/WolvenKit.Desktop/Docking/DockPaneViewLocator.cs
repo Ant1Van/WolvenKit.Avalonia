@@ -16,7 +16,7 @@ namespace WolvenKit.Desktop.Docking;
 /// <summary>
 /// Resolves Avalonia controls for every <see cref="WolvenToolDockable"/> and <see cref="WolvenDocumentDockable"/>
 /// inside <see cref="Views.Shell.DockingAdapter"/>.
-/// All 9 Sprint 2 tool panes now resolve to their 1:1 upstream XAML views; document editors arrive in Sprint 3.
+/// All Sprint 2 tool panes and Sprint 3 1:1 document editors resolve directly to their upstream-parity views.
 /// </summary>
 public sealed class DockPaneViewLocator : IDataTemplate
 {
@@ -61,42 +61,14 @@ public sealed class DockPaneViewLocator : IDataTemplate
             TweakBrowserViewModel tweakVm => new Views.Tools.TweakBrowserView { DataContext = tweakVm },
             LocKeyBrowserViewModel locVm => new Views.Tools.LocKeyBrowserView { DataContext = locVm },
             HashToolViewModel hashVm => new Views.Tools.HashToolView { DataContext = hashVm },
-            RedDocumentViewModel redDocVm => BuildRedDocumentBridge(redDocVm),
+            RedDocumentViewModel redDocVm => new Views.Documents.RedDocumentView { DataContext = redDocVm },
+            WScriptDocumentViewModel wscriptVm => new Views.Documents.WScriptDocumentView { DataContext = wscriptVm },
             IDockElement dockEl => BuildGenericToolPlaceholder(dockEl),
             _ => new TextBlock { Text = model.GetType().Name, Margin = new Thickness(12) },
         };
 
         _cachedViews[model] = view;
         return view;
-    }
-
-    private Control BuildRedDocumentBridge(RedDocumentViewModel docVm)
-    {
-        var tabs = new TabControl { Background = Brush.Parse("#1F1F1F") };
-        foreach (var tab in docVm.TabItemViewModels)
-        {
-            Control tabContent = tab switch
-            {
-                RDTTextureViewModel tex => new TexturePreviewView { DataContext = tex },
-                RDTInkTextureAtlasViewModel atlas => new InkTextureAtlasView { DataContext = atlas },
-                RDTGraphViewModel2 graph => new GraphEditorView { DataContext = graph },
-                _ => new TextBlock
-                {
-                    Text = $"{tab.Header} ({tab.GetType().Name}) — full RedTreeView + RedTypeView arrives in UI Sprint 3.",
-                    Margin = new Thickness(16),
-                    Foreground = Brush.Parse("#EBEBEB"),
-                    TextWrapping = TextWrapping.Wrap,
-                },
-            };
-
-            tabs.Items.Add(new TabItem
-            {
-                Header = tab.Header,
-                Content = tabContent,
-            });
-        }
-
-        return tabs;
     }
 
     private static Control BuildGenericToolPlaceholder(IDockElement element) =>

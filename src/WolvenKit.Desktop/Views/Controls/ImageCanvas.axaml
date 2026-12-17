@@ -1,0 +1,52 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="WolvenKit.Desktop.Views.Controls.ImageCanvas"
+    Background="{StaticResource ContentBackground}"
+    ClipToBounds="True">
+
+    <Grid x:Name="ViewportRoot" Background="Transparent" ClipToBounds="True">
+        <Canvas x:Name="TransformCanvas" ClipToBounds="False">
+            <Grid x:Name="StageGrid" RenderTransformOrigin="0,0">
+                <!-- Transparency checkerboard behind image -->
+                <Border
+                    x:Name="CheckerBorder"
+                    IsVisible="False">
+                    <Border.Background>
+                        <DrawingBrush TileMode="Tile" DestinationRect="0,0,16,16" Stretch="None">
+                            <DrawingBrush.Drawing>
+                                <DrawingGroup>
+                                    <GeometryDrawing Brush="#202020">
+                                        <GeometryDrawing.Geometry>
+                                            <RectangleGeometry Rect="0,0,16,16" />
+                                        </GeometryDrawing.Geometry>
+                                    </GeometryDrawing>
+                                    <GeometryDrawing Brush="#2B2B2B">
+                                        <GeometryDrawing.Geometry>
+                                            <GeometryGroup>
+                                                <RectangleGeometry Rect="0,0,8,8" />
+                                                <RectangleGeometry Rect="8,8,8,8" />
+                                            </GeometryGroup>
+                                        </GeometryDrawing.Geometry>
+                                    </GeometryDrawing>
+                                </DrawingGroup>
+                            </DrawingBrush.Drawing>
+                        </DrawingBrush>
+                    </Border.Background>
+                </Border>
+
+                <Image
+                    x:Name="SourceImage"
+                    Stretch="None"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top" />
+
+                <!-- Pixel-aligned overlay host (used by RDTInkAtlasView sprite boxes, etc.) -->
+                <ContentPresenter
+                    x:Name="OverlayHost"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top" />
+            </Grid>
+        </Canvas>
+    </Grid>
+</UserControl>

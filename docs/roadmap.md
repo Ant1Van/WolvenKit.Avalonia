@@ -87,16 +87,32 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - Vendored the 19 compiled ARM64 Kraken `.cpp`/`.h` sources (with `SHA256SUMS.json` verification) and minimal SIMDe x86/core headers into `native/third_party/`, updated `native/CMakeLists.txt`, `native/prepare_decoder.py`, `scripts/build.py`, `scripts/test.py`, and `scripts/dependencies.py`, and removed retired `scripts/bootstrap.py` and `scripts/prepare_reuse.py`.
 - Added root `LICENSE` (GPL-3.0) and `THIRD-PARTY-NOTICES.md` recording exact upstream provenance commits (`WolvenKit@8597a211`, `kraken@f75df7ab`, `SIMDe@e9cc73da`).
 
+### 12. UI Sprints 0–2 — 1:1 MaterialDark Theme, Shell, HomePage, and All 9 Tool Panes
+- **Status:** **Verified** on **macOS ARM64** (live visual QA + automated tests + `verify.py` `EXIT CODE 0`); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- Ported exact upstream MaterialDark resource dictionaries (`App.Colors.axaml`, `App.Sizes.axaml`, `App.Icons.axaml`, `App.Styles.axaml`, `App.DockStyles.axaml`), `IconBox` (`Material.Icons.Avalonia`), and 204 vector REDengine `FileIcon` SVGs (`Avalonia.Svg.Skia`).
+- Built 1:1 `MainView` (`MenuBarView`, `RibbonView`, `DockingAdapter`, `StatusBarView`, `ActiveOverlay` & `ActiveDialog` layers) and 1:1 `HomePageView` (`WelcomePageView` with pinned/recent color cards, `PluginsToolView`, `SettingsPageView`).
+- Built all 9 upstream tool panes: `ProjectExplorerView`, `AssetBrowserView`, `PropertiesView`, `LogView` (with WScript Quick-Runner), `ExportView`, `ImportView`, `TweakBrowserView`, `LocKeyBrowserView`, and `HashToolView`.
+
+### 13. UI Sprint 3 — 1:1 Docking Window Management, CR2W Editor, Graph Workspaces, 2D Viewers & WScript Editor
+- **Status:** **Verified** on **macOS ARM64** (249 automated tests PASS / 0 FAIL / 29 SKIP, native ASan boundary + 1,025-segment corpus PASS, `verify.py` `EXIT CODE 0`, and live visual QA across `.questphase`, `.inkatlas`, `.xbm`, and CR2W documents); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- **1:1 Upstream Window Management / Docking:** Native OS floating windows (`WolvenHostWindow`), right-pinned AutoHide flyouts (`TweakBrowser`/`LocKeyBrowser` matching `DockStatesDefault.xml`), bidirectional `IDockElement.State` sync, dirty-close confirmation, middle-click tab close, document/tool context menus, and v2 JSON layout persistence (`layout.avalonia.json`).
+- **Batch 3A (Core CR2W Editing):** `RedDocumentViewMenuBar` (`Editor Mode`, context-sensitive `Materials`/`Clean up`/`ArchiveXL`/`Appearances`/`Scene` menus, `File Validation`, `Search`), `RedDocumentView` (`#313131` tab strip, `+` embedded files, `WolvenKitRed` active tab), virtualized `RedTreeView` (35+ Shift/Ctrl context menu, Search & Replace), `RedTypeView` (1:1 2-row `RedRefEditor`, `CvmDropdownHelper` dropdowns, `ColorPicker`, interactive `CurveEditorWindow`, `LocalizationStringPopup`, two-step `Delete → Confirm?`), collapsible `ReferenceGraphControl`, and fixed-size `CStatic<T>` mutation guards in `ChunkViewModel`.
+- **Batch 3B (1:1 Graph Workspaces & Timeline):** Rewrote `GraphEditorView` to a full-bleed Nodify-style canvas (`20×20`/`160×160` grid, thread-safe `ImmutableSolidColorBrush` 50-pair `GraphNodeStyling`, emoji icons, `Details`, floating `NodeIdText` + `Notable Point`/`Player Involved` pills, `PathType` wire thickness, comment groups with inline edit/resize/8 colors), ported floating searchable `GraphActionPalette` + `GraphNodeCreationCatalog`, `SectionTimelineView`, `NodePropertiesView`, `SceneGraphView`, `QuestPhaseGraphView` (with floating phase `Breadcrumb`), `BehaviorGraphView`, and `RDTGraphView2`.
+- **Batch 3C (2D Media Viewers & WScript Editor):** `ImageCanvas`, `RDTTextureView` (`.xbm`/LUT `.cube`), `RDTInkAtlasView` (clickable cyan sprite overlays, live `PartName` edit, Redscript snippet, PNG export), `RDTLayeredTextureView` (`.mlmask`/`CTextureArray`/`CReflectionProbeDataResource`), full 2D `RDTWidgetView` (`.inkwidget` renderer, pixel grid, Style/Theme, Animations, live `inkTextWidgets` edit, XML & PNG export), and `WScriptDocumentView` (`AvaloniaEdit` + bundled `JavaScript-DarkMode.xshd` + host-object autocomplete + `Run`/`Debug`/`Stop`/`Reload UI`).
+
 ## Next engineering priorities
 
-### 1. Avalonia UI 1:1 parity (Sprints 1–6)
-- Port the Avalonia UI shell (`src/WolvenKit.Desktop/`) toward an upstream-style dockable multi-pane layout (`Dock.Avalonia`), WolvenKit dark theme, pre-compiled vector file-type icons, virtualized trees/grids, AvaloniaEdit code editor, and UI surfaces on top of the completed Stage A+B ViewModels.
+### 1. UI Sprint 4 — Dialogs, Wizards, `Interactions.cs` & Audio Player
+- Port the 13 in-window overlay dialogs (`ActiveDialog`), 28 modal wizard windows, and wire all 30 `Interactions.cs` delegates in `MainView`, plus cross-platform `AudioPlayerView` for `Properties → Audio`.
 
-### 3. Phase 4 — Cross-platform 3D rendering architecture
-- Shared REDengine scene preparation layer (geometry, materials, textures, skeletons, shaders) feeding platform backends (Windows x64: `HelixToolkit.SharpDX`/DX11, macOS ARM64: native Metal/MetalKit, Linux: `HelixToolkit.Nex`/Vulkan candidate).
+### 2. UI Sprint 5 — Final 1:1 Polish & Legacy Cleanup
+- Retire legacy prototype `MainWindow.axaml` / `TexturePreviewView.cs`, verify all `MenuBar`/`Ribbon` actions end-to-end, Growl/Toast notifications, and UI scale parity.
+
+### 3. Phase 4 — Cross-platform 3D rendering architecture (`RDTMeshView`)
+- Shared REDengine scene preparation layer (geometry, materials, textures, skeletons, shaders) feeding a unified cross-platform Vulkan backend (+ bundled MoltenVK on macOS ARM64).
 
 ### 4. Cross-platform physical runtime & CI
-- Physically verify the newest Modkit/Tools/Texture Preview/Graph Editor/WScript features on **Windows x64**, **Linux ARM64**, and **Linux x64** (`libkraken.so`).
+- Physically verify the new 1:1 Avalonia UI, Modkit, Graph Editor, and WScript features on **Windows x64**, **Linux ARM64**, and **Linux x64** (`libkraken.so`).
 - Expand automated cross-platform CI across macOS ARM64, Windows x64, and Linux.
 
 ## Historical records

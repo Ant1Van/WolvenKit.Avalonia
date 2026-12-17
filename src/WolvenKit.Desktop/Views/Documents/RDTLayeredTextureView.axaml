@@ -1,0 +1,42 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Documents.RDTLayeredTextureView"
+    Background="{StaticResource ContentBackground}"
+    BorderBrush="{StaticResource BorderAlt}"
+    BorderThickness="1">
+
+    <Grid ColumnDefinitions="*,Auto">
+        <!-- Left: Zoomable ImageCanvas with Reset Zoom/Pan -->
+        <Border
+            Grid.Column="0"
+            Padding="0"
+            Background="{StaticResource ContentBackground}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,1,0"
+            ClipToBounds="True">
+            <Border.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Reset Zoom/Pan" Click="OnResetZoomPanClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Magnify" Size="14" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </ContextMenu>
+            </Border.ContextMenu>
+
+            <controls:ImageCanvas x:Name="ImageCanvasItem" />
+        </Border>
+
+        <!-- Right: Vertical list of layer thumbnails matching upstream RDTLayeredTextureView.xaml -->
+        <ListBox
+            x:Name="LayerListBox"
+            Grid.Column="1"
+            Width="240"
+            Background="{StaticResource ContentBackgroundAlt}"
+            BorderThickness="0"
+            SelectionChanged="OnLayerSelectionChanged" />
+    </Grid>
+</UserControl>

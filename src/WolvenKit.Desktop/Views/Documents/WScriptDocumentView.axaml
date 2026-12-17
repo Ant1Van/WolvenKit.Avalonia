@@ -1,0 +1,113 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:avaloniaEdit="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Documents.WScriptDocumentView"
+    Background="{StaticResource ContentBackground}">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Row 0: Exact upstream WScriptDocumentView.xaml toolbar (Run/Debug/Stop or Reload UI) -->
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource ContentBackgroundAlt4}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1"
+            Padding="4,2">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button
+                    x:Name="RunButton"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="8,4"
+                    Click="OnRunClick">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <templates:IconBox IconPack="Material" Kind="Play" Size="14" Foreground="{StaticResource WolvenKitGreen}" />
+                        <TextBlock Text="Run" VerticalAlignment="Center" Foreground="White" FontSize="12" />
+                    </StackPanel>
+                </Button>
+
+                <Button
+                    x:Name="DebugButton"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="8,4"
+                    ToolTip.Tip="Waits for debugger on port 9222"
+                    Click="OnDebugClick">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <templates:IconBox IconPack="Material" Kind="BugPlay" Size="14" Foreground="{StaticResource WolvenKitGreen}" />
+                        <TextBlock Text="Debug" VerticalAlignment="Center" Foreground="White" FontSize="12" />
+                    </StackPanel>
+                </Button>
+
+                <Button
+                    x:Name="StopButton"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="8,4"
+                    Click="OnStopClick">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <templates:IconBox IconPack="Material" Kind="Stop" Size="14" Foreground="{StaticResource WolvenKitRed}" />
+                        <TextBlock Text="Stop" VerticalAlignment="Center" Foreground="White" FontSize="12" />
+                    </StackPanel>
+                </Button>
+
+                <Button
+                    x:Name="ReloadUIButton"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="8,4"
+                    IsVisible="False"
+                    Click="OnReloadUIClick">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <templates:IconBox IconPack="Material" Kind="Refresh" Size="14" Foreground="{StaticResource WolvenKitPurple}" />
+                        <TextBlock Text="Reload UI" VerticalAlignment="Center" Foreground="White" FontSize="12" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Row 1: AvaloniaEdit with bundled JavaScript-DarkMode.xshd, line numbers, autocomplete -->
+        <avaloniaEdit:TextEditor
+            x:Name="ScriptTextEditor"
+            Grid.Row="1"
+            Background="{StaticResource ContentBackground}"
+            Foreground="{StaticResource ContentForeground}"
+            FontFamily="Consolas, Menlo, Monaco, monospace"
+            FontSize="12"
+            ShowLineNumbers="True"
+            HorizontalScrollBarVisibility="Auto"
+            VerticalScrollBarVisibility="Auto">
+            <avaloniaEdit:TextEditor.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Undo" Click="OnUndoClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Undo" Size="14" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Redo" Click="OnRedoClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Redo" Size="14" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="Cut" Click="OnCutClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ContentCut" Size="14" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Copy" Click="OnCopyClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ContentCopy" Size="14" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Paste" Click="OnPasteClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ContentPaste" Size="14" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </ContextMenu>
+            </avaloniaEdit:TextEditor.ContextMenu>
+        </avaloniaEdit:TextEditor>
+    </Grid>
+</UserControl>
