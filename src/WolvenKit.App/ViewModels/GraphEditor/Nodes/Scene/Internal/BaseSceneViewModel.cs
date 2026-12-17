@@ -23,8 +23,8 @@ public abstract class BaseSceneViewModel : NodeViewModel, IRefreshableDetails
     public Dictionary<ushort, string> InputSocketNames = new();
     public Dictionary<ushort, string> OutputSocketNames = new();
 
-    public Brush Background { get; protected set; }
-    public Brush ContentBackground { get; protected set; }
+    public IBrush Background { get; protected set; }
+    public IBrush ContentBackground { get; protected set; }
 
     /// <summary>
     /// The notable point associated with this node, if any

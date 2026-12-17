@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using WolvenKit.App.Services;
 using WolvenKit.App.ViewModels.GraphEditor.Nodes;
 using WolvenKit.RED4.Types;
@@ -12,9 +13,9 @@ public class BehaviorNodeViewModel : NodeViewModel, IRefreshableDetails
 {
     public override uint UniqueId { get; }
 
-    public Brush Background { get; }
+    public IBrush Background { get; }
 
-    public Brush ContentBackground { get; }
+    public IBrush ContentBackground { get; }
 
     public string NodePath { get; }
 
@@ -312,7 +313,7 @@ public class BehaviorNodeViewModel : NodeViewModel, IRefreshableDetails
         };
     }
 
-    private static Brush GetBackgroundForNode(AIbehaviorTreeNodeDefinition node)
+    private static IBrush GetBackgroundForNode(AIbehaviorTreeNodeDefinition node)
     {
         var color = node switch
         {
@@ -330,10 +331,10 @@ public class BehaviorNodeViewModel : NodeViewModel, IRefreshableDetails
             _ => "#664A4A4A"
         };
 
-        return new SolidColorBrush(Color.Parse(color));
+        return new ImmutableSolidColorBrush(Color.Parse(color));
     }
 
-    private static Brush GetContentBackgroundForNode(AIbehaviorTreeNodeDefinition node)
+    private static IBrush GetContentBackgroundForNode(AIbehaviorTreeNodeDefinition node)
     {
         var color = node switch
         {
@@ -351,6 +352,6 @@ public class BehaviorNodeViewModel : NodeViewModel, IRefreshableDetails
             _ => "#334A4A4A"
         };
 
-        return new SolidColorBrush(Color.Parse(color));
+        return new ImmutableSolidColorBrush(Color.Parse(color));
     }
 }

@@ -1,0 +1,111 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:desktop="clr-namespace:WolvenKit.Desktop"
+    xmlns:docV="clr-namespace:WolvenKit.Desktop.Views.Documents"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    x:Class="WolvenKit.Desktop.Views.Documents.QuestPhaseGraphView"
+    Background="{StaticResource ContentBackground}">
+
+    <UserControl.Styles>
+        <Style Selector="Button.graph-tab-btn">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+            <Setter Property="Foreground" Value="#D4D4D4" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Button.graph-tab-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.graph-tab-btn.active">
+            <Setter Property="Background" Value="{StaticResource WolvenKitRedShadow}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Top Info Bar -->
+        <Border
+            Grid.Row="0"
+            Padding="6,4"
+            Background="{StaticResource ContentBackground}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <templates:IconBox IconPack="Material" Kind="InformationOutline" Size="12" Foreground="White" />
+                <TextBlock x:Name="FileNameText" FontSize="12" FontWeight="Medium" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Total Nodes:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalNodesText" FontSize="12" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Phase Nodes:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalPhaseNodesText" FontSize="12" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Phase Prefabs:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalPhasePrefabsText" FontSize="12" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Inplace Phases:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalInplacePhasesText" FontSize="12" Foreground="White" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Main 2* : 3* Split -->
+        <Grid Grid.Row="1" ColumnDefinitions="2*,4,3*">
+            <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                <Border Grid.Row="0" Background="{StaticResource ContentBackground}" BorderBrush="{StaticResource BorderAlt}" BorderThickness="0,0,0,1">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="TabButtonsPanel" Orientation="Horizontal" Margin="2,2,2,0" />
+                    </ScrollViewer>
+                </Border>
+
+                <Grid x:Name="TraditionalTabGrid" Grid.Row="1" ColumnDefinitions="3*,4,2*">
+                    <tools:RedTreeView x:Name="CuratedTree" Grid.Column="0" />
+                    <GridSplitter Grid.Column="1" Width="4" Background="#404040" ResizeDirection="Columns" />
+                    <templates:RedTypeView x:Name="CuratedInspector" Grid.Column="2" />
+                </Grid>
+
+                <docV:NodePropertiesView
+                    x:Name="NodePropsView"
+                    Grid.Row="1"
+                    IsVisible="False" />
+            </Grid>
+
+            <GridSplitter Grid.Column="1" Width="4" Background="#404040" ResizeDirection="Columns" />
+
+            <!-- Right Graph Editor + Floating Phase Breadcrumb + Loading Overlay -->
+            <Grid Grid.Column="2">
+                <desktop:GraphEditorView x:Name="QuestPhaseGraphEditor" />
+
+                <Border
+                    x:Name="BreadcrumbBorder"
+                    Margin="12,12,0,0"
+                    Padding="8,4"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Background="#DD2A2A2A"
+                    BorderBrush="#404040"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    IsVisible="False">
+                    <StackPanel x:Name="BreadcrumbPanel" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" />
+                </Border>
+
+                <Border
+                    x:Name="LoadingOverlay"
+                    IsVisible="False"
+                    Background="#AA000000">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                        <templates:IconBox IconPack="Material" Kind="GraphOutline" Size="36" Foreground="{StaticResource WolvenKitYellow}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Loading quest phase graph..." FontSize="15" FontWeight="Medium" Foreground="White" HorizontalAlignment="Center" />
+                        <TextBlock Text="Building nodes and connections" FontSize="12" Foreground="Gray" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

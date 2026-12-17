@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
+using Avalonia.Threading;
 using WolvenKit.Interfaces.Extensions;
 using WolvenKit.RED4.Types;
 
@@ -14,10 +17,10 @@ namespace WolvenKit.App.ViewModels.GraphEditor.Nodes;
 /// </summary>
 public static class GraphNodeStyling
 {
-    private static ConcurrentDictionary<string, Brush> BrushCache = [];
+    private static ConcurrentDictionary<string, IBrush> BrushCache = [];
     private static ConcurrentDictionary<string, string> TitleCache = [];
 
-    public static Brush GetBackgroundForSceneNodeType(scnSceneGraphNode node)
+    public static IBrush GetBackgroundForSceneNodeType(scnSceneGraphNode node)
     {
         var resourceKey = node switch
         {
@@ -36,7 +39,7 @@ public static class GraphNodeStyling
         return GetResourceWithFallback(resourceKey, "SceneDefaultNodeHeader", "#33444444");
     }
 
-    public static Brush GetContentBackgroundForSceneNodeType(scnSceneGraphNode node)
+    public static IBrush GetContentBackgroundForSceneNodeType(scnSceneGraphNode node)
     {
         var resourceKey = node switch
         {
@@ -55,7 +58,7 @@ public static class GraphNodeStyling
         return GetResourceWithFallback(resourceKey, "SceneDefaultNodeContent", "#11444444");
     }
 
-    public static Brush GetBackgroundForQuestNodeType(questNodeDefinition node)
+    public static IBrush GetBackgroundForQuestNodeType(questNodeDefinition node)
     {
         var nodeTypeName = node.GetType().Name;
         var resourceKey = $"{nodeTypeName.Replace("Definition", "Header").FirstCharToUpper()}";
@@ -63,7 +66,7 @@ public static class GraphNodeStyling
         return GetResourceWithFallback(resourceKey, "QuestDefaultNodeHeader", "#33666666");
     }
 
-    public static Brush GetContentBackgroundForQuestNodeType(questNodeDefinition node)
+    public static IBrush GetContentBackgroundForQuestNodeType(questNodeDefinition node)
     {
         var nodeTypeName = node.GetType().Name;
         var resourceKey = $"{nodeTypeName.Replace("Definition", "Content").FirstCharToUpper()}";
@@ -175,35 +178,165 @@ public static class GraphNodeStyling
     }
 
     /// <summary>
-    /// Helper method to get XAML resource with cascading fallbacks
+    /// Exact upstream WolvenKit Quest (40 pairs) & Scene (10 pairs) node color table from App.Colors.axaml.
+    /// Allows background worker threads to resolve immutable brushes with zero UI-thread blocking or deadlock.
     /// </summary>
-    private static Brush GetResourceWithFallback(string resourceKey, string defaultResourceKey, string hardcodedFallback)
+    private static readonly Dictionary<string, string> s_upstreamColors = new(StringComparer.Ordinal)
+    {
+        // Quest headers
+        ["QuestStartNodeHeader"] = "#33228B22",
+        ["QuestEndNodeHeader"] = "#33B22222",
+        ["QuestInputNodeHeader"] = "#332288B2",
+        ["QuestOutputNodeHeader"] = "#33B28822",
+        ["QuestConditionNodeHeader"] = "#33B2B222",
+        ["QuestPhaseNodeHeader"] = "#33B222B2",
+        ["QuestSceneNodeHeader"] = "#3322B2B2",
+        ["QuestRandomizerNodeHeader"] = "#33B2AA22",
+        ["QuestFlowControlNodeHeader"] = "#3355AA22",
+        ["QuestSwitchNodeHeader"] = "#33AA2255",
+        ["QuestLogicalAndNodeHeader"] = "#332255AA",
+        ["QuestLogicalXorNodeHeader"] = "#33AA5522",
+        ["QuestLogicalHubNodeHeader"] = "#3355AA55",
+        ["QuestFactsDBManagerNodeHeader"] = "#33D2443A",
+        ["QuestItemManagerNodeHeader"] = "#3377AA22",
+        ["QuestCharacterManagerNodeHeader"] = "#33AA7722",
+        ["QuestUIManagerNodeHeader"] = "#332277AA",
+        ["QuestAudioNodeHeader"] = "#33AA2277",
+        ["QuestJournalNodeHeader"] = "#3377AA77",
+        ["QuestPauseConditionNodeHeader"] = "#55FF6600",
+        ["QuestSceneManagerNodeHeader"] = "#3322B2B2",
+        ["QuestRenderFxManagerNodeHeader"] = "#33B2AA22",
+        ["QuestSpawnManagerNodeHeader"] = "#33AA22B2",
+        ["QuestTriggerManagerNodeHeader"] = "#33B222AA",
+        ["QuestEntityManagerNodeHeader"] = "#3322AAB2",
+        ["QuestEnvironmentManagerNodeHeader"] = "#33AAB222",
+        ["QuestEventManagerNodeHeader"] = "#33B2B2AA",
+        ["QuestMappinManagerNodeHeader"] = "#33AA77B2",
+        ["QuestRewardManagerNodeHeader"] = "#33B277AA",
+        ["QuestTimeManagerNodeHeader"] = "#3377B2AA",
+        ["QuestVisionModesManagerNodeHeader"] = "#33AA77AA",
+        ["QuestVoicesetManagerNodeHeader"] = "#3377AAAA",
+        ["QuestFXManagerNodeHeader"] = "#33B2AA22",
+        ["QuestPuppetAIManagerNodeHeader"] = "#33AA2255",
+        ["QuestCrowdManagerNodeHeader"] = "#335522AA",
+        ["QuestInteractiveObjectManagerNodeHeader"] = "#3355AAB2",
+        ["QuestPhoneManagerNodeHeader"] = "#33B25522",
+        ["QuestUseWorkspotNodeHeader"] = "#334CAF50",
+        ["QuestWorldDataManagerNodeHeader"] = "#33A0522D",
+        ["QuestDefaultNodeHeader"] = "#33666666",
+
+        // Quest content backgrounds
+        ["QuestStartNodeContent"] = "#11228B22",
+        ["QuestEndNodeContent"] = "#11B22222",
+        ["QuestInputNodeContent"] = "#112288B2",
+        ["QuestOutputNodeContent"] = "#11B28822",
+        ["QuestConditionNodeContent"] = "#11B2B222",
+        ["QuestPhaseNodeContent"] = "#11B222B2",
+        ["QuestSceneNodeContent"] = "#1122B2B2",
+        ["QuestRandomizerNodeContent"] = "#11B2AA22",
+        ["QuestFlowControlNodeContent"] = "#1155AA22",
+        ["QuestSwitchNodeContent"] = "#11AA2255",
+        ["QuestLogicalAndNodeContent"] = "#112255AA",
+        ["QuestLogicalXorNodeContent"] = "#11AA5522",
+        ["QuestLogicalHubNodeContent"] = "#1155AA55",
+        ["QuestFactsDBManagerNodeContent"] = "#11D2443A",
+        ["QuestItemManagerNodeContent"] = "#1177AA22",
+        ["QuestCharacterManagerNodeContent"] = "#11AA7722",
+        ["QuestUIManagerNodeContent"] = "#112277AA",
+        ["QuestAudioNodeContent"] = "#11AA2277",
+        ["QuestJournalNodeContent"] = "#1177AA77",
+        ["QuestPauseConditionNodeContent"] = "#22FF6600",
+        ["QuestSceneManagerNodeContent"] = "#1122B2B2",
+        ["QuestRenderFxManagerNodeContent"] = "#11B2AA22",
+        ["QuestSpawnManagerNodeContent"] = "#11AA22B2",
+        ["QuestTriggerManagerNodeContent"] = "#11B222AA",
+        ["QuestEntityManagerNodeContent"] = "#1122AAB2",
+        ["QuestEnvironmentManagerNodeContent"] = "#11AAB222",
+        ["QuestEventManagerNodeContent"] = "#11B2B2AA",
+        ["QuestMappinManagerNodeContent"] = "#11AA77B2",
+        ["QuestRewardManagerNodeContent"] = "#11B277AA",
+        ["QuestTimeManagerNodeContent"] = "#1177B2AA",
+        ["QuestVisionModesManagerNodeContent"] = "#11AA77AA",
+        ["QuestVoicesetManagerNodeContent"] = "#1177AAAA",
+        ["QuestFXManagerNodeContent"] = "#11B2AA22",
+        ["QuestPuppetAIManagerNodeContent"] = "#11AA2255",
+        ["QuestCrowdManagerNodeContent"] = "#115522AA",
+        ["QuestInteractiveObjectManagerNodeContent"] = "#1155AAB2",
+        ["QuestPhoneManagerNodeContent"] = "#11B25522",
+        ["QuestUseWorkspotNodeContent"] = "#114CAF50",
+        ["QuestWorldDataManagerNodeContent"] = "#11A0522D",
+        ["QuestDefaultNodeContent"] = "#11666666",
+
+        // Scene headers & content backgrounds
+        ["SceneStartNodeHeader"] = "#33228B22",
+        ["SceneEndNodeHeader"] = "#33B22222",
+        ["SceneChoiceNodeHeader"] = "#332288B2",
+        ["SceneQuestNodeHeader"] = "#33B2B222",
+        ["SceneSectionNodeHeader"] = "#33B222B2",
+        ["SceneRandomizerNodeHeader"] = "#3322B2B2",
+        ["SceneHubNodeHeader"] = "#33B2AA22",
+        ["SceneAndNodeHeader"] = "#3355AA22",
+        ["SceneXorNodeHeader"] = "#33AA2255",
+        ["SceneDefaultNodeHeader"] = "#33444444",
+
+        ["SceneStartNodeContent"] = "#11228B22",
+        ["SceneEndNodeContent"] = "#11B22222",
+        ["SceneChoiceNodeContent"] = "#112288B2",
+        ["SceneQuestNodeContent"] = "#11B2B222",
+        ["SceneSectionNodeContent"] = "#11B222B2",
+        ["SceneRandomizerNodeContent"] = "#1122B2B2",
+        ["SceneHubNodeContent"] = "#11B2AA22",
+        ["SceneAndNodeContent"] = "#1155AA22",
+        ["SceneXorNodeContent"] = "#11AA2255",
+        ["SceneDefaultNodeContent"] = "#11444444",
+    };
+
+    /// <summary>
+    /// Helper method to get XAML resource with cascading fallbacks.
+    /// Always caches and returns a free-threaded <see cref="ImmutableSolidColorBrush"/> without ever
+    /// blocking on the UI dispatcher thread (preventing deadlocks when graphs load in background tasks).
+    /// </summary>
+    private static IBrush GetResourceWithFallback(string resourceKey, string defaultResourceKey, string hardcodedFallback)
     {
         if (BrushCache.TryGetValue(resourceKey, out var cachedBrush))
         {
             return cachedBrush;
         }
 
-        Brush brushToCache;
-
-        // Try to get the specific resource
-        if (Application.Current?.TryFindResource(resourceKey, out var res) == true && res is Brush brush)
-        {
-            brushToCache = brush;
-        }
-        else if (Application.Current?.TryFindResource(defaultResourceKey, out var defRes) == true && defRes is Brush defaultBrush)
-        {
-            // Fall back to default resource
-            brushToCache = defaultBrush;
-        }
-        else
-        {
-            // Final fallback - hard-coded color for design-time safety
-            brushToCache = new SolidColorBrush(Color.Parse(hardcodedFallback));
-        }
+        Color? resolvedColor = ResolveColorNonBlocking(resourceKey, defaultResourceKey);
+        var brushToCache = new ImmutableSolidColorBrush(resolvedColor ?? Color.Parse(hardcodedFallback));
 
         _ = BrushCache.TryAdd(resourceKey, brushToCache);
         return brushToCache;
+    }
+
+    private static Color? ResolveColorNonBlocking(string resourceKey, string defaultResourceKey)
+    {
+        // Only query Application.Current resources if already on the UI thread (never Dispatcher.Invoke!).
+        if (Application.Current is { } app && Dispatcher.UIThread.CheckAccess())
+        {
+            try
+            {
+                if (app.TryFindResource(resourceKey + "Color", out var c1) && c1 is Color color1)
+                    return color1;
+                if (app.TryFindResource(resourceKey, out var b1) && b1 is ISolidColorBrush sb1)
+                    return sb1.Color;
+                if (app.TryFindResource(defaultResourceKey + "Color", out var c2) && c2 is Color color2)
+                    return color2;
+                if (app.TryFindResource(defaultResourceKey, out var b2) && b2 is ISolidColorBrush sb2)
+                    return sb2.Color;
+            }
+            catch
+            {
+                // Fall through to thread-safe built-in palette
+            }
+        }
+
+        if (s_upstreamColors.TryGetValue(resourceKey, out var hex))
+            return Color.Parse(hex);
+        if (s_upstreamColors.TryGetValue(defaultResourceKey, out var defHex))
+            return Color.Parse(defHex);
+        return null;
     }
 
     /// <summary>

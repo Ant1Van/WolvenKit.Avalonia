@@ -1,0 +1,76 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:tools="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    x:Class="WolvenKit.Desktop.Views.Documents.NodePropertiesView"
+    Background="{StaticResource ContentBackground}">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Header -->
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource ContentBackgroundAlt}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1"
+            Padding="12,6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <templates:IconBox
+                    IconPack="Material"
+                    Kind="CubeOutline"
+                    Size="{DynamicResource WolvenKitIconTiny}"
+                    Foreground="{StaticResource ForegroundColor}" />
+                <TextBlock
+                    x:Name="HeaderTitleText"
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    FontWeight="Bold"
+                    Foreground="White"
+                    Text="Node Properties" />
+            </StackPanel>
+        </Border>
+
+        <!-- Content Split (3* RedTreeView | 4px Splitter | 2* RedTypeView) -->
+        <Grid
+            x:Name="ContentGrid"
+            Grid.Row="1"
+            IsVisible="False"
+            ColumnDefinitions="3*,4,2*">
+            <tools:RedTreeView
+                x:Name="PropertyTree"
+                Grid.Column="0" />
+
+            <GridSplitter
+                Grid.Column="1"
+                Width="4"
+                HorizontalAlignment="Stretch"
+                Background="#404040"
+                ResizeDirection="Columns" />
+
+            <templates:RedTypeView
+                x:Name="PropertyEditor"
+                Grid.Column="2" />
+        </Grid>
+
+        <!-- Empty Selection State -->
+        <StackPanel
+            x:Name="EmptyStatePanel"
+            Grid.Row="1"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Opacity="0.6"
+            Spacing="12">
+            <templates:IconBox
+                IconPack="Material"
+                Kind="SelectionEllipseArrowInside"
+                Size="48"
+                HorizontalAlignment="Center"
+                Foreground="{StaticResource ForegroundColor_Grey1}" />
+            <TextBlock
+                HorizontalAlignment="Center"
+                FontSize="14"
+                Foreground="Gray"
+                Text="Select a node to edit its properties" />
+        </StackPanel>
+    </Grid>
+</UserControl>

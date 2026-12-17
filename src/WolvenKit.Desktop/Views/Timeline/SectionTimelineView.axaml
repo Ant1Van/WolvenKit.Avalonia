@@ -1,0 +1,157 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Timeline.SectionTimelineView"
+    Background="{StaticResource ContentBackgroundAlt}"
+    Focusable="True">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- Row 0: Section Timeline Header -->
+        <Border
+            Grid.Row="0"
+            Padding="8,5"
+            Background="{StaticResource ContentBackground}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="TimelineClockOutline"
+                        Size="16"
+                        Foreground="{StaticResource WolvenKitYellow}" />
+                    <TextBlock
+                        Text="Section Timeline"
+                        FontSize="13"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        x:Name="SectionNameText"
+                        FontSize="13"
+                        Foreground="Gray"
+                        VerticalAlignment="Center"
+                        IsVisible="False" />
+                </StackPanel>
+
+                <StackPanel
+                    x:Name="DurationPanel"
+                    Grid.Column="2"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center"
+                    IsVisible="False">
+                    <TextBlock Text="Duration:" FontSize="12" Foreground="Gray" VerticalAlignment="Center" />
+                    <TextBlock x:Name="DurationText" FontSize="12" Foreground="White" VerticalAlignment="Center" />
+                    <Button
+                        x:Name="ExtendDurationBtn"
+                        IsVisible="False"
+                        Padding="8,3"
+                        Background="{StaticResource WolvenKitRed}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        ToolTip.Tip="Extend section duration to the end of the last event"
+                        Click="OnExtendDurationClick">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <templates:IconBox IconPack="Material" Kind="ArrowExpandHorizontal" Size="13" Foreground="White" />
+                            <TextBlock Text="Extend to event end" FontSize="11" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 1: Time Ruler -->
+        <Border
+            x:Name="RulerBorder"
+            Grid.Row="1"
+            Height="24"
+            Background="#2D2D30"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1"
+            IsVisible="False">
+            <Grid ColumnDefinitions="150,*">
+                <Border Grid.Column="0" Background="#252526" BorderBrush="{StaticResource BorderAlt}" BorderThickness="0,0,1,0" />
+                <Panel x:Name="RulerHost" Grid.Column="1" ClipToBounds="True" />
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Track Labels + Interactive Event Canvas -->
+        <ScrollViewer
+            x:Name="TrackScrollViewer"
+            Grid.Row="2"
+            IsVisible="False"
+            HorizontalScrollBarVisibility="Auto"
+            VerticalScrollBarVisibility="Auto"
+            ScrollChanged="OnTrackScrollChanged">
+            <Grid ColumnDefinitions="150,*">
+                <StackPanel x:Name="TrackLabelsPanel" Grid.Column="0" Background="#252526" />
+                <Panel x:Name="TimelineCanvasHost" Grid.Column="1" Background="#1E1E1E" />
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Empty State -->
+        <StackPanel
+            x:Name="NoSelectionPanel"
+            Grid.Row="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8">
+            <templates:IconBox
+                IconPack="Material"
+                Kind="TimelineClockOutline"
+                Size="28"
+                Opacity="0.4"
+                HorizontalAlignment="Center"
+                Foreground="Gray" />
+            <TextBlock
+                HorizontalAlignment="Center"
+                Foreground="Gray"
+                FontSize="12"
+                Text="Select a Section Node to edit its timeline" />
+        </StackPanel>
+
+        <!-- Row 3: Snap & Zoom Footer Toolbar -->
+        <Border
+            x:Name="FooterBorder"
+            Grid.Row="3"
+            Padding="8,4"
+            Background="{StaticResource ContentBackground}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0"
+            IsVisible="False">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <CheckBox x:Name="SnapCheckBox" Content="Snap" FontSize="12" IsCheckedChanged="OnSnapChanged" />
+                    <TextBox
+                        x:Name="SnapIntervalBox"
+                        Width="54"
+                        MinHeight="22"
+                        Height="22"
+                        FontSize="11"
+                        Padding="4,1"
+                        TextChanged="OnSnapIntervalChanged" />
+                    <TextBlock Text="ms" FontSize="11" Foreground="Gray" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <Button Padding="4" Background="Transparent" BorderThickness="0" ToolTip.Tip="Zoom Out" Click="OnZoomOutClick">
+                        <templates:IconBox IconPack="Material" Kind="MagnifyMinusOutline" Size="14" Foreground="White" />
+                    </Button>
+                    <Slider
+                        x:Name="ZoomSlider"
+                        Width="110"
+                        VerticalAlignment="Center"
+                        ValueChanged="OnZoomSliderChanged" />
+                    <Button Padding="4" Background="Transparent" BorderThickness="0" ToolTip.Tip="Zoom In" Click="OnZoomInClick">
+                        <templates:IconBox IconPack="Material" Kind="MagnifyPlusOutline" Size="14" Foreground="White" />
+                    </Button>
+                    <Button Padding="4" Margin="6,0,0,0" Background="Transparent" BorderThickness="0" ToolTip.Tip="Zoom to Fit" Click="OnZoomFitClick">
+                        <templates:IconBox IconPack="Material" Kind="FitToScreenOutline" Size="14" Foreground="White" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

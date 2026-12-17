@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace WolvenKit.App.ViewModels.GraphEditor;
@@ -56,11 +57,11 @@ public partial class GraphCommentViewModel : ObservableObject
         set { }
     }
 
-    public Brush BorderBrush => CreateBrush(AccentColor, 0xFF);
+    public IBrush BorderBrush => CreateBrush(AccentColor, 0xFF);
 
-    public Brush HeaderBrush => CreateBrush(AccentColor, 0xDD);
+    public IBrush HeaderBrush => CreateBrush(AccentColor, 0xDD);
 
-    public Brush BackgroundBrush => CreateBrush(AccentColor, 0x22);
+    public IBrush BackgroundBrush => CreateBrush(AccentColor, 0x22);
 
     public void ResetSize()
     {
@@ -90,11 +91,11 @@ public partial class GraphCommentViewModel : ObservableObject
         OnPropertyChanged(nameof(BackgroundBrush));
     }
 
-    private static Brush CreateBrush(string colorValue, byte alpha)
+    private static IBrush CreateBrush(string colorValue, byte alpha)
     {
         var parsed = ParseColor(colorValue);
         var color = Color.FromArgb(alpha, parsed.R, parsed.G, parsed.B);
-        return new SolidColorBrush(color);
+        return new ImmutableSolidColorBrush(color);
     }
 
     private static Color ParseColor(string colorValue)

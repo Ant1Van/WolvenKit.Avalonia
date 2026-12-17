@@ -1,0 +1,28 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:desktop="clr-namespace:WolvenKit.Desktop"
+    x:Class="WolvenKit.Desktop.Views.Documents.RDTGraphView2"
+    Background="{StaticResource ContentBackground}"
+    BorderBrush="{StaticResource BorderAlt}"
+    BorderThickness="1,0,1,1">
+
+    <Grid RowDefinitions="30,*">
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource ContentBackgroundAlt}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1"
+            Padding="8,0">
+            <StackPanel
+                x:Name="BreadcrumbPanel"
+                Orientation="Horizontal"
+                Spacing="4"
+                VerticalAlignment="Center" />
+        </Border>
+
+        <desktop:GraphEditorView
+            x:Name="Editor"
+            Grid.Row="1" />
+    </Grid>
+</UserControl>

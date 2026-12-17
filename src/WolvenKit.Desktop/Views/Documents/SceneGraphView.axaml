@@ -1,0 +1,158 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:desktop="clr-namespace:WolvenKit.Desktop"
+    xmlns:docV="clr-namespace:WolvenKit.Desktop.Views.Documents"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    xmlns:timeline="clr-namespace:WolvenKit.Desktop.Views.Timeline"
+    xmlns:tools="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    x:Class="WolvenKit.Desktop.Views.Documents.SceneGraphView"
+    Background="{StaticResource ContentBackground}">
+
+    <UserControl.Styles>
+        <Style Selector="Button.graph-tab-btn">
+            <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+            <Setter Property="Foreground" Value="#D4D4D4" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Button.graph-tab-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.graph-tab-btn.active">
+            <Setter Property="Background" Value="{StaticResource WolvenKitRedShadow}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.scene-action-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource WolvenKitRedShadow}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource WolvenKitRed}" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="Button.scene-action-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Top Info Bar -->
+        <Border
+            Grid.Row="0"
+            Padding="6,4"
+            Background="{StaticResource ContentBackground}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <templates:IconBox IconPack="Material" Kind="InformationOutline" Size="12" Foreground="White" />
+                <TextBlock x:Name="SceneTitleText" FontSize="12" FontWeight="Medium" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Total Nodes:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalNodesText" FontSize="12" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Actors:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalActorsText" FontSize="12" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Props:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalPropsText" FontSize="12" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Choices:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalChoicesText" FontSize="12" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                <TextBlock Text="Dialogues:" FontSize="10" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock x:Name="TotalDialoguesText" FontSize="12" Foreground="White" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Main Split: Top (Left Curated Tabs | Right Graph Canvas) + Bottom Collapsible SectionTimeline -->
+        <Grid x:Name="MainContentGrid" Grid.Row="1" RowDefinitions="*,0,0">
+            <Grid Grid.Row="0" ColumnDefinitions="2*,4,3*">
+                <!-- Left Curated Tabs -->
+                <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Background="{StaticResource ContentBackground}" BorderBrush="{StaticResource BorderAlt}" BorderThickness="0,0,0,1">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="TabButtonsPanel" Orientation="Horizontal" Margin="2,2,2,0" />
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- Traditional Tab Body (Action Bar + RedTreeView | RedTypeView) -->
+                    <Grid x:Name="TraditionalTabGrid" Grid.Row="1" RowDefinitions="Auto,*">
+                        <Border
+                            x:Name="ActionButtonBar"
+                            Grid.Row="0"
+                            IsVisible="False"
+                            Padding="6,4"
+                            Background="{StaticResource ContentBackgroundAlt}"
+                            BorderBrush="{StaticResource BorderAlt}"
+                            BorderThickness="0,0,0,1">
+                            <WrapPanel Orientation="Horizontal">
+                                <Button x:Name="AddActorBtn" Classes="scene-action-btn" Margin="0,0,6,2" Content="+ Add Actor" Click="OnAddActorClick" />
+                                <Button x:Name="AddPropBtn" Classes="scene-action-btn" Margin="0,0,6,2" Content="+ Add Prop" Click="OnAddPropClick" />
+                                <Button x:Name="AddDialogueBtn" Classes="scene-action-btn" Margin="0,0,6,2" Content="+ Add Dialogue" Click="OnAddDialogueClick" />
+                                <Button x:Name="AddOptionBtn" Classes="scene-action-btn" Margin="0,0,6,2" Content="+ Add Option" Click="OnAddOptionClick" />
+                                <Button x:Name="ImportDialogueBtn" Classes="scene-action-btn" Margin="0,0,6,2" Content="Import Dialogue" Click="OnImportDialogueClick" />
+                                <Button x:Name="AddAnimationBtn" Classes="scene-action-btn" Margin="0,0,6,2" Content="+ Add Animation" Click="OnAddAnimationClick" />
+                                <Button x:Name="AddWorkspotBtn" Classes="scene-action-btn" Margin="0,0,6,2" Content="+ Add Workspot" Click="OnAddWorkspotClick" />
+                                <Button x:Name="AddEffectBtn" Classes="scene-action-btn" Margin="0,0,6,2" Content="+ Add Effect" Click="OnAddEffectClick" />
+                            </WrapPanel>
+                        </Border>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="3*,4,2*">
+                            <tools:RedTreeView x:Name="CuratedTree" Grid.Column="0" />
+                            <GridSplitter Grid.Column="1" Width="4" Background="#404040" ResizeDirection="Columns" />
+                            <templates:RedTypeView x:Name="CuratedInspector" Grid.Column="2" />
+                        </Grid>
+                    </Grid>
+
+                    <!-- Node Properties Tab Body -->
+                    <docV:NodePropertiesView
+                        x:Name="NodePropsView"
+                        Grid.Row="1"
+                        IsVisible="False" />
+                </Grid>
+
+                <GridSplitter Grid.Column="1" Width="4" Background="#404040" ResizeDirection="Columns" />
+
+                <!-- Right Graph Canvas + Loading Overlay -->
+                <Grid Grid.Column="2">
+                    <desktop:GraphEditorView x:Name="SceneGraphEditor" />
+
+                    <Border
+                        x:Name="LoadingOverlay"
+                        IsVisible="False"
+                        Background="#AA000000">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                            <templates:IconBox IconPack="Material" Kind="GraphOutline" Size="36" Foreground="{StaticResource WolvenKitYellow}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Loading scene graph..." FontSize="15" FontWeight="Medium" Foreground="White" HorizontalAlignment="Center" />
+                            <TextBlock Text="Building nodes and connections" FontSize="12" Foreground="Gray" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- Collapsible Timeline Splitter & Panel -->
+            <GridSplitter
+                x:Name="TimelineSplitter"
+                Grid.Row="1"
+                Height="4"
+                HorizontalAlignment="Stretch"
+                Background="#404040"
+                ResizeDirection="Rows"
+                IsVisible="False" />
+
+            <timeline:SectionTimelineView
+                x:Name="TimelinePanel"
+                Grid.Row="2"
+                MinHeight="120"
+                IsVisible="False" />
+        </Grid>
+    </Grid>
+</UserControl>

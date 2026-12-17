@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using WolvenKit.App.Services;
 using WolvenKit.App.ViewModels.GraphEditor.Nodes;
 using WolvenKit.App.ViewModels.GraphEditor.Nodes.Quest.Internal;
@@ -15,8 +16,8 @@ public abstract class BaseQuestViewModel : GraphEditor.NodeViewModel, IRefreshab
 {
     public override uint UniqueId { get; }
 
-    public Brush Background { get; protected set; }
-    public Brush ContentBackground { get; protected set; }
+    public IBrush Background { get; protected set; }
+    public IBrush ContentBackground { get; protected set; }
 
     /// <summary>
     /// Whether this node is a player node (has refLocalPlayer set to true)
@@ -251,34 +252,24 @@ public abstract class BaseQuestViewModel : GraphEditor.NodeViewModel, IRefreshab
         return typeName;
     }
 
-    private static Brush GetBackgroundForNodeType(graphGraphNodeDefinition node)
+    private static IBrush GetBackgroundForNodeType(graphGraphNodeDefinition node)
     {
         if (node is questNodeDefinition questNode)
         {
-            if (Application.Current?.Resources != null)
-            {
-                return GraphNodeStyling.GetBackgroundForQuestNodeType(questNode);
-            }
-            
-            return new SolidColorBrush(Color.Parse("#33666666"));
+            return GraphNodeStyling.GetBackgroundForQuestNodeType(questNode);
         }
         
-        return new SolidColorBrush(Color.Parse("#33666666")); // Default darker gray tint
+        return new ImmutableSolidColorBrush(Color.Parse("#33666666")); // Default darker gray tint
     }
 
-    private static Brush GetContentBackgroundForNodeType(graphGraphNodeDefinition node)
+    private static IBrush GetContentBackgroundForNodeType(graphGraphNodeDefinition node)
     {
         if (node is questNodeDefinition questNode)
         {
-            if (Application.Current?.Resources != null)
-            {
-                return GraphNodeStyling.GetContentBackgroundForQuestNodeType(questNode);
-            }
-            
-            return new SolidColorBrush(Color.Parse("#11666666"));
+            return GraphNodeStyling.GetContentBackgroundForQuestNodeType(questNode);
         }
         
-        return new SolidColorBrush(Color.Parse("#11666666")); // Very subtle default gray tint
+        return new ImmutableSolidColorBrush(Color.Parse("#11666666")); // Very subtle default gray tint
     }
 
     internal virtual void CreateDefaultSockets()
