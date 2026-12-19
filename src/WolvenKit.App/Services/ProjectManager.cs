@@ -75,32 +75,30 @@ public partial class ProjectManager : ObservableObject, IProjectManager
 
     public async Task<Cp77Project?> LoadAsync(string location)
     {
-        await ReadFromLocationAsync(location).ContinueWith(x =>
+        var loaded = await ReadFromLocationAsync(location);
+        if (loaded is null)
         {
-            if (x is not { IsCompletedSuccessfully: true, Result: not null })
-            {
-                return;
-            }
+            return ActiveProject;
+        }
 
-            ActiveProject = x.Result;
-            _archiveManager.ProjectArchive = x.Result.AsArchive();
-            IsProjectLoaded = true;
+        ActiveProject = loaded;
+        _archiveManager.ProjectArchive = loaded.AsArchive();
+        IsProjectLoaded = true;
 
-            var recentItem = _recentlyUsedItemsService.Items.Items.FirstOrDefault(item => item.Name == location);
-            if (recentItem == null)
-            {
-                recentItem = new RecentlyUsedItemModel(location, DateTime.Now, DateTime.Now);
-                _recentlyUsedItemsService.AddItem(recentItem);
-            }
-            else
-            {
-                recentItem.LastOpened = DateTime.Now;
-            }
+        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        var recentItem = _recentlyUsedItemsService.Items.Items.FirstOrDefault(item =>
+            string.Equals(item.Name, location, comparison));
+        if (recentItem == null)
+        {
+            recentItem = new RecentlyUsedItemModel(location, DateTime.Now, DateTime.Now);
+            _recentlyUsedItemsService.AddItem(recentItem);
+        }
+        else
+        {
+            recentItem.LastOpened = DateTime.Now;
+        }
 
-            _settingsManager.LastUsedProjectPath = x.Result.Location;
-
-        });
-
+        _settingsManager.LastUsedProjectPath = loaded.Location;
 
         return ActiveProject;
     }
@@ -155,8 +153,11 @@ public partial class ProjectManager : ObservableObject, IProjectManager
 
                 obj.ModName ??= obj.Name;
 
-                var openProjectFiles =
-                    (obj.OpenProjectFiles ?? []).Distinct().ToDictionary(_ => DateTime.Now, x => x);
+                var baseTimestamp = DateTime.Now;
+                var openProjectFiles = (obj.OpenProjectFiles ?? [])
+                    .Distinct()
+                    .Select((file, idx) => (Timestamp: baseTimestamp.AddTicks(idx), File: file))
+                    .ToDictionary(pair => pair.Timestamp, pair => pair.File);
                 Cp77Project project = new(path, obj.Name, obj.ModName, openProjectFiles)
                 {
                     Author = obj.Author,

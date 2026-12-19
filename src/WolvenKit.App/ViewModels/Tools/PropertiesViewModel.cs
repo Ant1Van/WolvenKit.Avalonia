@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,6 +27,7 @@ public partial class PropertiesViewModel : ToolViewModel
     private readonly ISettingsManager _settingsManager;
     private readonly IArchiveManager _archiveManager;
     private readonly Red4ParserService _parser;
+    private int _selectionGeneration;
 
     public const string ToolContentId = "Properties_Tool";
     public const string ToolTitle = "File Information";
@@ -79,6 +82,8 @@ public partial class PropertiesViewModel : ToolViewModel
             return;
         }
 
+        var generation = Interlocked.Increment(ref _selectionGeneration);
+
         AB_SelectedItem = model;
         AB_FileInfoVisible = true;
         PE_FileInfoVisible = false;
@@ -97,21 +102,68 @@ public partial class PropertiesViewModel : ToolViewModel
             return;
         }
 
-        CR2WFile? cr2W;
-        using (var stream = new MemoryStream())
+        _ = Task.Run(() =>
         {
-            var selectedGameFile = selectedItem.GetGameFile();
-            selectedGameFile.Extract(stream);
-            if (!_parser.TryReadRed4File(stream, out cr2W))
+            try
             {
-                PreviewAudioStream(stream, model.FullName);
-            }
-        }
+                if (Volatile.Read(ref _selectionGeneration) != generation)
+                {
+                    return;
+                }
 
-        if (cr2W != null)
-        {
-            PreviewCr2wFile(cr2W);
-        }
+                CR2WFile? cr2W;
+                byte[]? audioBytes = null;
+                using (var stream = new MemoryStream())
+                {
+                    var selectedGameFile = selectedItem.GetGameFile();
+                    selectedGameFile.Extract(stream);
+                    if (!_parser.TryReadRed4File(stream, out cr2W))
+                    {
+                        if (Enum.TryParse<AudioPreviewExtensions>(extension, true, out _))
+                        {
+                            stream.Seek(0, SeekOrigin.Begin);
+                            audioBytes = stream.ToByteArray();
+                        }
+                    }
+                    else if (extension.Equals("inkatlas", StringComparison.OrdinalIgnoreCase) &&
+                             cr2W.RootChunk is inkTextureAtlas atlas &&
+                             atlas.Slots.FirstOrDefault() is inkTextureSlot slot &&
+                             slot.Texture.DepotPath != ResourcePath.Empty &&
+                             _archiveManager.GetGameFile(slot.Texture.DepotPath) is { } gameFile)
+                    {
+                        using var stream2 = new MemoryStream();
+                        gameFile.Extract(stream2);
+                        _parser.TryReadRed4File(stream2, out cr2W);
+                    }
+                }
+
+                if (Volatile.Read(ref _selectionGeneration) != generation)
+                {
+                    return;
+                }
+
+                if (audioBytes is not null)
+                {
+                    var audioObj = new AudioObject(Path.GetFileNameWithoutExtension(model.FullName), audioBytes);
+                    ApplyOnMainThread(generation, () =>
+                    {
+                        AudioObject = audioObj;
+                        IsAudioPreviewVisible = true;
+                        SelectedIndex = 2;
+                    });
+                    return;
+                }
+
+                if (cr2W is not null)
+                {
+                    PreviewCr2wFileAsync(cr2W, generation);
+                }
+            }
+            catch (Exception ex)
+            {
+                _loggerService.Error($"Failed to generate file preview: {ex.Message}");
+            }
+        });
     }
 
     public void ExecuteSelectFile(FileSystemModel model)
@@ -120,6 +172,8 @@ public partial class PropertiesViewModel : ToolViewModel
         {
             return;
         }
+
+        var generation = Interlocked.Increment(ref _selectionGeneration);
 
         PE_SelectedItem = model;
         PE_FileInfoVisible = true;
@@ -131,7 +185,8 @@ public partial class PropertiesViewModel : ToolViewModel
         IsImagePreviewVisible = false;
         IsVideoPreviewVisible = false;
 
-        var extension = Path.GetExtension(model.FullName).TrimStart('.');
+        var fullName = model.FullName;
+        var extension = Path.GetExtension(fullName).TrimStart('.');
         if (!Enum.TryParse<TexturePreviewExtensions>(extension, true, out _) &&
             !Enum.TryParse<MeshPreviewExtensions>(extension, true, out _) &&
             !Enum.TryParse<AudioPreviewExtensions>(extension, true, out _) &&
@@ -140,93 +195,120 @@ public partial class PropertiesViewModel : ToolViewModel
             return;
         }
 
-        CR2WFile? cr2WFile;
-        using (var stream = new FileStream(model.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096,
-                   FileOptions.SequentialScan))
+        _ = Task.Run(() =>
         {
-            if (!_parser.TryReadRed4File(stream, out cr2WFile))
+            try
             {
-                PreviewPhysicalFile(model.FullName);
-            }
-            else if (extension == "inkatlas" && cr2WFile.RootChunk is inkTextureAtlas atlas &&
-                     atlas.Slots.FirstOrDefault() is inkTextureSlot slot && slot.Texture.DepotPath != ResourcePath.Empty &&
-                     _archiveManager.GetGameFile(slot.Texture.DepotPath) is { } gameFile)
-            {
-                using var stream2 = new MemoryStream();
-                gameFile.Extract(stream2);
-                _parser.TryReadRed4File(stream2, out cr2WFile);
-            }
-        }
+                if (Volatile.Read(ref _selectionGeneration) != generation || !File.Exists(fullName))
+                {
+                    return;
+                }
 
-        if (cr2WFile != null)
-        {
-            PreviewCr2wFile(cr2WFile);
-        }
+                CR2WFile? cr2WFile;
+                using (var stream = new FileStream(fullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096,
+                           FileOptions.SequentialScan))
+                {
+                    if (!_parser.TryReadRed4File(stream, out cr2WFile))
+                    {
+                        PreviewPhysicalFileAsync(fullName, extension, generation);
+                        return;
+                    }
+
+                    if (extension.Equals("inkatlas", StringComparison.OrdinalIgnoreCase) &&
+                        cr2WFile.RootChunk is inkTextureAtlas atlas &&
+                        atlas.Slots.FirstOrDefault() is inkTextureSlot slot &&
+                        slot.Texture.DepotPath != ResourcePath.Empty &&
+                        _archiveManager.GetGameFile(slot.Texture.DepotPath) is { } gameFile)
+                    {
+                        using var stream2 = new MemoryStream();
+                        gameFile.Extract(stream2);
+                        _parser.TryReadRed4File(stream2, out cr2WFile);
+                    }
+                }
+
+                if (Volatile.Read(ref _selectionGeneration) != generation || cr2WFile is null)
+                {
+                    return;
+                }
+
+                PreviewCr2wFileAsync(cr2WFile, generation);
+            }
+            catch (Exception ex)
+            {
+                _loggerService.Error($"Failed to generate file preview: {ex.Message}");
+            }
+        });
     }
 
-    private void PreviewAudioStream(Stream stream, string filename)
+    private void PreviewPhysicalFileAsync(string filename, string extension, int generation)
     {
-        var extension = Path.GetExtension(filename).TrimStart('.');
-        stream.Seek(0, SeekOrigin.Begin);
-
         if (Enum.TryParse<AudioPreviewExtensions>(extension, true, out _))
         {
-            IsAudioPreviewVisible = true;
-            SelectedIndex = 2;
-            AudioObject = new AudioObject(Path.GetFileNameWithoutExtension(filename), stream.ToByteArray());
-        }
-    }
-
-    private void PreviewPhysicalFile(string filename)
-    {
-        var extension = Path.GetExtension(filename).TrimStart('.');
-        if (Enum.TryParse<AudioPreviewExtensions>(extension, true, out _))
-        {
-            IsAudioPreviewVisible = true;
-            SelectedIndex = 2;
-            AudioObject = new AudioObject(Path.GetFileNameWithoutExtension(filename), File.ReadAllBytes(filename));
+            var audioObj = new AudioObject(Path.GetFileNameWithoutExtension(filename), File.ReadAllBytes(filename));
+            ApplyOnMainThread(generation, () =>
+            {
+                AudioObject = audioObj;
+                IsAudioPreviewVisible = true;
+                SelectedIndex = 2;
+            });
         }
         else if (Enum.TryParse<EUncookExtension>(extension, true, out var ext))
         {
-            SetupRawImage(filename, ext);
+            var bmp = DecodeRawImage(filename, ext);
+            if (bmp is not null)
+            {
+                ApplyOnMainThread(generation, () =>
+                {
+                    LoadedBitmapFrame = bmp;
+                    IsImagePreviewVisible = true;
+                    SelectedIndex = 3;
+                });
+            }
         }
     }
 
-    private void PreviewCr2wFile(CR2WFile cr2w)
+    private void PreviewCr2wFileAsync(CR2WFile cr2w, int generation)
     {
-        switch (cr2w.RootChunk)
+        RedBaseClass? texClass = cr2w.RootChunk switch
         {
-            case CBitmapTexture cbt when cbt.RenderTextureResource.RenderResourceBlobPC?.GetValue() is rendRenderTextureBlobPC:
-                SetupImage(cbt);
-                break;
-            case CCubeTexture cct when cct.RenderTextureResource.RenderResourceBlobPC?.GetValue() is rendRenderTextureBlobPC:
-                SetupImage(cct);
-                break;
-            case CTextureArray cta when cta.RenderTextureResource.RenderResourceBlobPC?.GetValue() is rendRenderTextureBlobPC:
-                SetupImage(cta);
-                break;
-            case CReflectionProbeDataResource crpdr when crpdr.TextureData.RenderResourceBlobPC.GetValue() is rendRenderTextureBlobPC:
-                SetupImage(crpdr);
-                break;
-            case CMesh or MorphTargetMesh:
-                // Phase 4: 3D preview deferred until cross-platform rendering backends are implemented.
-                IsMeshPreviewVisible = false;
-                break;
+            CBitmapTexture cbt when cbt.RenderTextureResource.RenderResourceBlobPC?.GetValue() is rendRenderTextureBlobPC => cbt,
+            CCubeTexture cct when cct.RenderTextureResource.RenderResourceBlobPC?.GetValue() is rendRenderTextureBlobPC => cct,
+            CTextureArray cta when cta.RenderTextureResource.RenderResourceBlobPC?.GetValue() is rendRenderTextureBlobPC => cta,
+            CReflectionProbeDataResource crpdr when crpdr.TextureData.RenderResourceBlobPC.GetValue() is rendRenderTextureBlobPC => crpdr,
+            _ => null,
+        };
+
+        if (texClass is null)
+        {
+            return;
         }
+
+        Bitmap? bmp = null;
+        try
+        {
+            using var image = RedImage.FromRedClass(texClass);
+            bmp = ImageDecoder.CreateBitmapImage(image, true);
+        }
+        catch (NotImplementedException)
+        {
+            bmp = ImageDecoder.LoadBitmapFromResource("Resources/Media/Images/Placeholders/Error_ImageFormat.png");
+            _loggerService.Error("Format of the image is invalid or unsupported.");
+        }
+
+        ApplyOnMainThread(generation, () =>
+        {
+            LoadedBitmapFrame = bmp;
+            IsImagePreviewVisible = true;
+            SelectedIndex = 3;
+        });
     }
 
     public void SetupImage(RedBaseClass cls)
     {
         try
         {
-            var image = RedImage.FromRedClass(cls);
-            var preview = image.GetPreview(true);
-            if (preview.Length > 0)
-            {
-                using var ms = new MemoryStream(preview);
-                LoadedBitmapFrame = new Bitmap(ms);
-            }
-
+            using var image = RedImage.FromRedClass(cls);
+            LoadedBitmapFrame = ImageDecoder.CreateBitmapImage(image, true);
             IsImagePreviewVisible = true;
             SelectedIndex = 3;
         }
@@ -241,26 +323,46 @@ public partial class PropertiesViewModel : ToolViewModel
 
     public void SetupRawImage(string fileName, EUncookExtension ext)
     {
-        var image = RedImage.LoadFromFile(fileName);
-        if (image == null)
+        var bmp = DecodeRawImage(fileName, ext);
+        if (bmp is null)
         {
-            _loggerService.Error($"\"{fileName}\" could not be loaded!");
             return;
         }
 
-        var preview = image.GetPreview(false);
-        if (preview.Length > 0)
-        {
-            using var ms = new MemoryStream(preview);
-            LoadedBitmapFrame = new Bitmap(ms);
-        }
-
+        LoadedBitmapFrame = bmp;
         IsImagePreviewVisible = true;
         SelectedIndex = 3;
     }
 
+    private Bitmap? DecodeRawImage(string fileName, EUncookExtension ext)
+    {
+        _ = ext;
+        using var image = RedImage.LoadFromFile(fileName);
+        if (image == null)
+        {
+            _loggerService.Error($"\"{fileName}\" could not be loaded!");
+            return null;
+        }
+
+        return ImageDecoder.CreateBitmapImage(image, false);
+    }
+
+    private void ApplyOnMainThread(int generation, Action action)
+    {
+        DispatcherHelper.PostOnMainThread(() =>
+        {
+            if (Volatile.Read(ref _selectionGeneration) != generation)
+            {
+                return;
+            }
+
+            action();
+        });
+    }
+
     public void SetToNullAndResetVisibility()
     {
+        Interlocked.Increment(ref _selectionGeneration);
         AB_SelectedItem = null;
         PE_SelectedItem = null;
         AB_FileInfoVisible = false;

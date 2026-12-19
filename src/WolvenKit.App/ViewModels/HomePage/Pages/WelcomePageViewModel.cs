@@ -30,6 +30,7 @@ public partial class WelcomePageViewModel : PageViewModel
 
 
     private readonly ReadOnlyObservableCollection<RecentlyUsedItemModel> _recentlyUsedItems;
+    private IDisposable? _itemPropertyChangesSubscription;
 
     private Dictionary<string, int> _sortMode = new()
     {
@@ -65,10 +66,11 @@ public partial class WelcomePageViewModel : PageViewModel
     {
         ConvertRecentProjects();
 
+        _itemPropertyChangesSubscription?.Dispose();
         var changeSet = _recentlyUsedItems
             .ToObservableChangeSet();
 
-        changeSet
+        _itemPropertyChangesSubscription = changeSet
             .WhenAnyPropertyChanged()
             .Subscribe(_ => ConvertRecentProjects());
     }

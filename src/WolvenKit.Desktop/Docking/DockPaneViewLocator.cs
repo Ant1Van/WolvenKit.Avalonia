@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using WolvenKit.App.Models.Docking;
 using WolvenKit.App.ViewModels.Documents;
 using WolvenKit.App.ViewModels.Exporters;
@@ -31,6 +33,16 @@ public sealed class DockPaneViewLocator : IDataTemplate
     public bool Match(object? data) =>
         data is WolvenToolDockable or WolvenDocumentDockable or IDockElement;
 
+    public void ClearCache()
+    {
+        foreach (var control in _cachedViews.Values)
+        {
+            TryDetachFromParent(control);
+        }
+
+        _cachedViews.Clear();
+    }
+
     public Control Build(object? param)
     {
         var model = param switch
@@ -47,7 +59,19 @@ public sealed class DockPaneViewLocator : IDataTemplate
 
         if (_cachedViews.TryGetValue(model, out var cached))
         {
-            return cached;
+            if (cached.Parent is null && cached.GetVisualParent() is null)
+            {
+                return cached;
+            }
+
+            // Detach before reusing, or drop from cache if still anchored to an active parent
+            TryDetachFromParent(cached);
+            if (cached.Parent is null && cached.GetVisualParent() is null)
+            {
+                return cached;
+            }
+
+            _cachedViews.Remove(model);
         }
 
         Control view = model switch
@@ -69,6 +93,25 @@ public sealed class DockPaneViewLocator : IDataTemplate
 
         _cachedViews[model] = view;
         return view;
+    }
+
+    private static void TryDetachFromParent(Control control)
+    {
+        switch (control.Parent)
+        {
+            case ContentPresenter presenter when ReferenceEquals(presenter.Content, control):
+                presenter.Content = null;
+                break;
+            case ContentControl contentControl when ReferenceEquals(contentControl.Content, control):
+                contentControl.Content = null;
+                break;
+            case Decorator decorator when ReferenceEquals(decorator.Child, control):
+                decorator.Child = null;
+                break;
+            case Panel panel:
+                panel.Children.Remove(control);
+                break;
+        }
     }
 
     private static Control BuildGenericToolPlaceholder(IDockElement element) =>

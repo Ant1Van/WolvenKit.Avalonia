@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using Avalonia.Media.Imaging;
+using WolvenKit.App.Helpers;
 using WolvenKit.Modkit.RED4;
 using WolvenKit.RED4.CR2W;
 using WolvenKit.RED4.Types;
@@ -26,19 +27,14 @@ public class RDTLayeredPreviewViewModel : RedDocumentTabViewModel
             var buffer = new byte[streams[i].Length];
             streams[i].ReadExactly(buffer, 0, buffer.Length);
 
-            if (RedImage.LoadFromDDSMemory(buffer) is not { } redImage)
-            {
-                throw new InvalidDataException($"Failed to decode multilayer mask layer {i}.");
-            }
+            using var redImage = RedImage.LoadFromDDSMemory(buffer)
+                ?? throw new InvalidDataException($"Failed to decode multilayer mask layer {i}.");
 
-            var previewBytes = redImage.GetPreview(true);
-            if (previewBytes.Length == 0)
+            var bmp = ImageDecoder.CreateBitmapImage(redImage, true);
+            if (bmp is not null)
             {
-                continue;
+                Images.Add(new ImageEntry($"Layer {i:D3}", bmp));
             }
-
-            using var ms = new MemoryStream(previewBytes);
-            Images.Add(new ImageEntry($"Layer {i:D3}", new Bitmap(ms)));
         }
     }
 
@@ -49,41 +45,37 @@ public class RDTLayeredPreviewViewModel : RedDocumentTabViewModel
             return;
         }
 
-        if (RedImage.FromTexArray(textureArray) is not { } redImage)
+        using var redImage = RedImage.FromTexArray(textureArray);
+        if (redImage is null)
         {
             return;
         }
 
-        for (var i = 0; i < redImage.Metadata.ArraySize; i++)
+        var bmp = ImageDecoder.CreateBitmapImage(redImage, true);
+        if (bmp is not null)
         {
-            var previewBytes = redImage.GetPreview(true, i);
-            if (previewBytes.Length == 0)
+            for (var i = 0; i < redImage.Metadata.ArraySize; i++)
             {
-                continue;
+                Images.Add(new ImageEntry($"Index {i:D3}", bmp));
             }
-
-            using var ms = new MemoryStream(previewBytes);
-            Images.Add(new ImageEntry($"Index {i:D3}", new Bitmap(ms)));
         }
     }
 
     public RDTLayeredPreviewViewModel(CReflectionProbeDataResource reflectionProbe, RedDocumentViewModel parent) : base(parent, "Texture Preview")
     {
-        if (RedImage.FromEnvProbe(reflectionProbe) is not { } redImage)
+        using var redImage = RedImage.FromEnvProbe(reflectionProbe);
+        if (redImage is null)
         {
             return;
         }
 
-        for (var i = 0; i < redImage.Metadata.ArraySize; i++)
+        var bmp = ImageDecoder.CreateBitmapImage(redImage, true);
+        if (bmp is not null)
         {
-            var previewBytes = redImage.GetPreview(true, i);
-            if (previewBytes.Length == 0)
+            for (var i = 0; i < redImage.Metadata.ArraySize; i++)
             {
-                continue;
+                Images.Add(new ImageEntry($"Index {i:D3}", bmp));
             }
-
-            using var ms = new MemoryStream(previewBytes);
-            Images.Add(new ImageEntry($"Index {i:D3}", new Bitmap(ms)));
         }
     }
 

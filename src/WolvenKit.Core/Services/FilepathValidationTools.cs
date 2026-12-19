@@ -30,7 +30,31 @@ public static class FilepathValidationTools
     /// <remarks>Considers a filepath where the last segment consists of a path traversal as invalid even if it is valid from the operating systems' perspective.</remarks>
     public static bool IsOsFilePathValid(string filepath)
     {
-        var normalizedFilepathParts = NormalizeFilePath(filepath).Split(Path.DirectorySeparatorChar);
+        if (string.IsNullOrEmpty(filepath))
+        {
+            return false;
+        }
+
+        var normalized = NormalizeFilePath(filepath);
+        var sep = Path.DirectorySeparatorChar;
+
+        // Allow leading root separator(s) on Unix (/Users/...) and Windows UNC paths (\\server\share)
+        var trimmedForSplit = normalized;
+        if (sep == '/' && trimmedForSplit.StartsWith('/'))
+        {
+            trimmedForSplit = trimmedForSplit[1..];
+        }
+        else if (sep == '\\' && trimmedForSplit.StartsWith(@"\\", System.StringComparison.Ordinal))
+        {
+            trimmedForSplit = trimmedForSplit[2..];
+        }
+
+        if (string.IsNullOrEmpty(trimmedForSplit))
+        {
+            return false;
+        }
+
+        var normalizedFilepathParts = trimmedForSplit.Split(sep);
         return normalizedFilepathParts.All(part => !string.IsNullOrEmpty(part) &&
                                                    part.All(c => !InvalidOsCharacters.Contains(c)) &&
                                                    !InvalidPathTraversal.IsMatch(part) &&

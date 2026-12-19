@@ -13,33 +13,86 @@
             FontWeight="SemiBold"
             Foreground="White" />
 
-        <Grid ColumnDefinitions="130,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+        <Grid ColumnDefinitions="130,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Project Name:" VerticalAlignment="Center" />
-            <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding ProjectName, Mode=TwoWay}" PlaceholderText="e.g. my_cyberpunk_mod" />
+            <TextBox
+                x:Name="ProjectNameTextBox"
+                Grid.Row="0"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Text="{Binding ProjectName, Mode=TwoWay}"
+                PlaceholderText="e.g. my_cyberpunk_mod"
+                TextChanged="ProjectNameTextBox_OnTextChanged" />
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Mod Name:" VerticalAlignment="Center" />
-            <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding ModName, Mode=TwoWay}" PlaceholderText="Display name for your mod" />
+            <TextBox
+                x:Name="ModNameTextBox"
+                Grid.Row="1"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Text="{Binding ModName, Mode=TwoWay}"
+                PlaceholderText="Display name for your mod"
+                TextChanged="ModNameTextBox_OnTextChanged" />
 
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Project Folder:" VerticalAlignment="Center" />
-            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ProjectPath, Mode=TwoWay}" PlaceholderText="Parent directory" />
-            <Button Grid.Row="2" Grid.Column="2" Content="Browse..." Classes="wk-surface" Padding="10,6" Command="{Binding OpenProjectPathCommand}" />
+            <TextBox
+                x:Name="ProjectPathTextBox"
+                Grid.Row="2"
+                Grid.Column="1"
+                Text="{Binding ProjectPath, Mode=TwoWay}"
+                PlaceholderText="Parent directory" />
+            <Button
+                Grid.Row="2"
+                Grid.Column="2"
+                Content="Browse..."
+                Classes="wk-surface"
+                Padding="10,6"
+                Command="{Binding OpenProjectPathCommand}" />
 
             <TextBlock Grid.Row="3" Grid.Column="0" Text="Author:" VerticalAlignment="Center" />
-            <TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Author, Mode=TwoWay}" PlaceholderText="Optional" />
+            <TextBox
+                x:Name="AuthorTextBox"
+                Grid.Row="3"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Text="{Binding Author, Mode=TwoWay}"
+                PlaceholderText="Optional"
+                LostFocus="AuthorTextBox_OnLostFocus" />
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="Version:" VerticalAlignment="Center" />
-            <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Version, Mode=TwoWay}" PlaceholderText="1.0.0" />
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Email:" VerticalAlignment="Center" />
+            <TextBox
+                x:Name="EmailTextBox"
+                Grid.Row="4"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Text="{Binding Email, Mode=TwoWay}"
+                PlaceholderText="Optional" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Version:" VerticalAlignment="Center" />
+            <TextBox
+                x:Name="VersionTextBox"
+                Grid.Row="5"
+                Grid.Column="1"
+                Grid.ColumnSpan="2"
+                Text="{Binding Version, Mode=TwoWay}"
+                PlaceholderText="1.0.0" />
         </Grid>
 
-        <TextBlock
-            Text="{Binding WhyNotCreate}"
-            Foreground="{StaticResource WolvenKitOrange}"
-            FontSize="12"
-            TextWrapping="Wrap" />
-
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
-            <Button Content="Cancel" MinWidth="88" Classes="wk-surface" Command="{Binding CancelCommand}" />
-            <Button Content="Create" MinWidth="96" Classes="wk-accent" Command="{Binding OkCommand}" />
+            <Button
+                Content="Cancel"
+                MinWidth="92"
+                Padding="16,6"
+                HorizontalContentAlignment="Center"
+                Command="{Binding CancelCommand}" />
+            <Button
+                Content="Create"
+                MinWidth="96"
+                Padding="16,6"
+                HorizontalContentAlignment="Center"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Command="{Binding OkCommand}" />
         </StackPanel>
     </StackPanel>
 </UserControl>

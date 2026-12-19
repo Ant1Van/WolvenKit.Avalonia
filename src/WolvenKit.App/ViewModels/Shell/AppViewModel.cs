@@ -754,7 +754,8 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
             location = result;
         }
 
-        if (_projectManager.ActiveProject?.Location == location)
+        if (_projectManager.ActiveProject is { } currentProject
+            && ProjectLocationsMatch(currentProject.Location, location))
         {
             projectExplorer.CancelProjectLoad();
             CloseModal();
@@ -908,7 +909,9 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
         try
         {
             var newProjectName = project.ProjectName.NotNull().Trim();
-            var newModName = project.ModName.NotNull().Trim();
+            var newModName = string.IsNullOrWhiteSpace(project.ModName)
+                ? newProjectName
+                : project.ModName.Trim();
             var projectLocation = Path.Combine(project.ProjectPath.NotNull(), newProjectName,
                 $"{newProjectName}{Cp77Project.ProjectFileExtension}"
             );
@@ -1780,10 +1783,18 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
         {
             await using MemoryStream stream = new();
             await file.ExtractAsync(stream);
-            if (OpenStream(stream, file.FileName, out var redfile))
+            var fileViewModel = await Task.Run(() =>
             {
-                var fileViewModel =
-                    _documentViewmodelFactory.RedDocumentViewModel(redfile, file.FileName, this, file.Archive is not FileSystemArchive);
+                if (!OpenStream(stream, file.FileName, out var redfile))
+                {
+                    return null;
+                }
+
+                return _documentViewmodelFactory.RedDocumentViewModel(redfile, file.FileName, this, file.Archive is not FileSystemArchive);
+            });
+
+            if (fileViewModel is not null)
+            {
                 if (!DockedViews.Contains(fileViewModel))
                 {
                     DockedViews.Add(fileViewModel);
@@ -2421,9 +2432,10 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
         switch (type)
         {
             case EWolvenKitFile.Cr2w:
-                if (OpenFile(fullPath, out var file))
+                var openedCr2w = await Task.Run(() => OpenFile(fullPath, out var f) ? f : null);
+                if (openedCr2w is not null)
                 {
-                    fileViewModel = _documentViewmodelFactory.RedDocumentViewModel(file, fullPath, this);
+                    fileViewModel = await Task.Run(() => _documentViewmodelFactory.RedDocumentViewModel(openedCr2w, fullPath, this));
                     result = fileViewModel.IsInitialized();
                 }
                 break;

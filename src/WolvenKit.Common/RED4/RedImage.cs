@@ -219,19 +219,13 @@ public partial class RedImage : IDisposable
         using var ms = new MemoryStream(buffer);
         var dds = DdsFile.Load(ms);
         var decoder = new BcDecoder();
+        decoder.Options.IsParallel = true;
         var pixels = decoder.Decode(dds);
         var width = (int)dds.header.dwWidth;
         var height = (int)dds.header.dwHeight;
 
         var rgba = new byte[width * height * 4];
-        for (var i = 0; i < pixels.Length; i++)
-        {
-            var dst = i * 4;
-            rgba[dst] = pixels[i].r;
-            rgba[dst + 1] = pixels[i].g;
-            rgba[dst + 2] = pixels[i].b;
-            rgba[dst + 3] = pixels[i].a;
-        }
+        MemoryMarshal.AsBytes(pixels.AsSpan()).CopyTo(rgba);
 
         var detectedFormat = format != DXGI_FORMAT.DXGI_FORMAT_UNKNOWN
             ? format
@@ -520,6 +514,23 @@ public partial class RedImage : IDisposable
     {
         _format = format;
         _rawDdsBytes = null;
+    }
+
+    public byte[] GetRgbaPixels(bool flip)
+    {
+        if (!flip)
+        {
+            return (byte[])_rgbaPixels.Clone();
+        }
+
+        var flipped = new byte[_rgbaPixels.Length];
+        var stride = _width * 4;
+        for (var y = 0; y < _height; y++)
+        {
+            Buffer.BlockCopy(_rgbaPixels, (_height - 1 - y) * stride, flipped, y * stride, stride);
+        }
+
+        return flipped;
     }
 
     public byte[] GetPreview(bool flip, int imageIndex = 0)

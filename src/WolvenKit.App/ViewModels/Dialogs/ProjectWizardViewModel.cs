@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -112,7 +113,11 @@ public partial class ProjectWizardViewModel : DialogViewModel, INotifyDataErrorI
         ProjectPath = result;
     }
 
-    private bool CanExecuteOk() => !HasErrors;
+    private bool CanExecuteOk() =>
+        !HasErrors
+        && !string.IsNullOrWhiteSpace(ProjectName)
+        && !string.IsNullOrWhiteSpace(ModName)
+        && !string.IsNullOrWhiteSpace(ProjectPath);
 
     [RelayCommand(CanExecute = nameof(CanExecuteOk))]
     private void Ok()
@@ -178,7 +183,10 @@ public partial class ProjectWizardViewModel : DialogViewModel, INotifyDataErrorI
             AddError(nameof(ProjectPath), "Please do not use special characters in your project path!");
         }
 
-        ValidateProjectName();
+        if (!string.IsNullOrEmpty(ProjectName))
+        {
+            ValidateProjectName();
+        }
     }
 
     public void ReadDefaultValuesFromSettings()
@@ -208,6 +216,7 @@ public partial class ProjectWizardViewModel : DialogViewModel, INotifyDataErrorI
         {
             errorList.Add(error);
             ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+            UpdateValidationSummary();
         }
     }
 
@@ -221,6 +230,15 @@ public partial class ProjectWizardViewModel : DialogViewModel, INotifyDataErrorI
 
         _errorsByPropertyName.Remove(propertyName);
         ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(propertyName));
+        UpdateValidationSummary();
+    }
+
+    private void UpdateValidationSummary()
+    {
+        WhyNotCreate = _errorsByPropertyName.Count == 0
+            ? string.Empty
+            : string.Join(Environment.NewLine, _errorsByPropertyName.Values.SelectMany(v => v).Distinct());
+        OkCommand.NotifyCanExecuteChanged();
     }
 
     public IEnumerable GetErrors(string? propertyName)

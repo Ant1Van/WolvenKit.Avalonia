@@ -1,7 +1,10 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using WolvenKit.Core.Extensions;
 using WolvenKit.RED4.CR2W;
 using WolvenKit.RED4.Types;
@@ -16,16 +19,51 @@ public static class ImageDecoder
         return File.Exists(fullPath) ? new Bitmap(fullPath) : null;
     }
 
-    public static Bitmap? CreateBitmapImage(RedImage img, bool flip)
+    /// <summary>
+    /// Creates an Avalonia <see cref="WriteableBitmap"/> directly from raw RGBA8888 pixels without
+    /// any intermediate PNG encode/decode overhead.
+    /// </summary>
+    public static Bitmap? CreateBitmapFromRgba(byte[] rgba, int width, int height)
     {
-        var bytes = img.GetPreview(flip);
-        if (bytes.Length == 0)
+        if (width <= 0 || height <= 0 || rgba.Length < width * height * 4)
         {
             return null;
         }
 
-        using var ms = new MemoryStream(bytes);
-        return new Bitmap(ms);
+        var bitmap = new WriteableBitmap(
+            new PixelSize(width, height),
+            new Vector(96, 96),
+            PixelFormats.Rgba8888,
+            AlphaFormat.Unpremul);
+
+        using var fb = bitmap.Lock();
+        var srcStride = width * 4;
+        if (fb.RowBytes == srcStride)
+        {
+            Marshal.Copy(rgba, 0, fb.Address, srcStride * height);
+        }
+        else
+        {
+            for (var y = 0; y < height; y++)
+            {
+                Marshal.Copy(rgba, y * srcStride, IntPtr.Add(fb.Address, y * fb.RowBytes), srcStride);
+            }
+        }
+
+        return bitmap;
+    }
+
+    public static Bitmap? CreateBitmapImage(RedImage img, bool flip)
+    {
+        var width = (int)img.Metadata.Width;
+        var height = (int)img.Metadata.Height;
+        if (width <= 0 || height <= 0)
+        {
+            return null;
+        }
+
+        var rgba = img.GetRgbaPixels(flip);
+        return CreateBitmapFromRgba(rgba, width, height);
     }
 
     public static Task<Bitmap?> RenderToBitmapImageDds(Stream stream, Common.DDS.DXGI_FORMAT format) =>

@@ -4,9 +4,11 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SkiaSharp;
+using WolvenKit.App.Helpers;
 using WolvenKit.Core.Extensions;
 using WolvenKit.RED4.CR2W;
 using WolvenKit.RED4.Types;
@@ -82,18 +84,18 @@ public partial class RDTInkTextureAtlasViewModel : RedDocumentTabViewModel
         }
 
         using var redImage = RedImage.FromXBM(xbm);
-        var pngBytes = redImage.GetPreview(true);
+        var atlasWidth = (int)redImage.Metadata.Width;
+        var atlasHeight = (int)redImage.Metadata.Height;
+        var atlasRgba = redImage.GetRgbaPixels(true);
         try
         {
-            using var ms = new MemoryStream(pngBytes);
-            Image = new Bitmap(ms);
+            Image = ImageDecoder.CreateBitmapFromRgba(atlasRgba, atlasWidth, atlasHeight);
         }
         catch
         {
             // Headless unit test without Avalonia render interface
         }
 
-        using var sourceSkBitmap = SKBitmap.Decode(pngBytes);
         var depotPathText = slot.Texture.DepotPath.GetResolvedText() ?? slot.Texture.DepotPath.ToString() ?? "";
 
         foreach (var part in slot.Parts)
@@ -103,7 +105,9 @@ public partial class RDTInkTextureAtlasViewModel : RedDocumentTabViewModel
                 xbm,
                 depotPathText,
                 Parent.RelativePath,
-                sourceSkBitmap);
+                atlasRgba,
+                atlasWidth,
+                atlasHeight);
             slotViewModel.PropertyChanged += OnSlotPropertyChanged;
             OverlayItems.Add(slotViewModel);
         }
@@ -163,7 +167,9 @@ public partial class RDTInkTextureAtlasViewModel : RedDocumentTabViewModel
         [Browsable(false)]
         [ObservableProperty] private string _name;
 
-        private readonly byte[]? _pngBytes;
+        private readonly byte[]? _partRgba;
+        private readonly int _partPixelWidth;
+        private readonly int _partPixelHeight;
 
         [Browsable(false)]
         public string RedscriptExample => $@"let image = new inkImage();
@@ -175,7 +181,9 @@ image.SetTexturePart(n""{PartName}"");";
             CBitmapTexture xbm,
             string path,
             string atlasPath,
-            SKBitmap? atlasBitmap)
+            byte[]? atlasRgba,
+            int atlasWidth,
+            int atlasHeight)
         {
             Itam = itam;
             _partName = itam.PartName.ToString().NotNull();
@@ -188,22 +196,34 @@ image.SetTexturePart(n""{PartName}"");";
             Height = Math.Round(itam.ClippingRectInUVCoords.Bottom * xbm.Height) - Top;
             _name = $"{itam.PartName} ({(uint)Math.Max(0, Width)}x{(uint)Math.Max(0, Height)})";
 
-            if (atlasBitmap is not null && Width > 0 && Height > 0)
+            if (atlasRgba is not null && atlasWidth > 0 && atlasHeight > 0 && Width > 0 && Height > 0)
             {
                 try
                 {
-                    var x = Math.Clamp((int)Left, 0, Math.Max(0, atlasBitmap.Width - 1));
-                    var y = Math.Clamp((int)Top, 0, Math.Max(0, atlasBitmap.Height - 1));
-                    var w = Math.Clamp((int)Width, 1, Math.Max(1, atlasBitmap.Width - x));
-                    var h = Math.Clamp((int)Height, 1, Math.Max(1, atlasBitmap.Height - y));
-                    using var subset = new SKBitmap(w, h, atlasBitmap.ColorType, atlasBitmap.AlphaType);
-                    if (atlasBitmap.ExtractSubset(subset, new SKRectI(x, y, x + w, y + h)))
+                    var x = Math.Clamp((int)Left, 0, Math.Max(0, atlasWidth - 1));
+                    var y = Math.Clamp((int)Top, 0, Math.Max(0, atlasHeight - 1));
+                    var w = Math.Clamp((int)Width, 1, Math.Max(1, atlasWidth - x));
+                    var h = Math.Clamp((int)Height, 1, Math.Max(1, atlasHeight - y));
+
+                    var partRgba = new byte[w * h * 4];
+                    var srcStride = atlasWidth * 4;
+                    var dstStride = w * 4;
+                    for (var row = 0; row < h; row++)
                     {
-                        using var skImg = SKImage.FromBitmap(subset);
-                        using var data = skImg.Encode(SKEncodedImageFormat.Png, 100);
-                        _pngBytes = data.ToArray();
-                        using var ms = new MemoryStream(_pngBytes);
-                        Image = new Bitmap(ms);
+                        Buffer.BlockCopy(atlasRgba, (y + row) * srcStride + x * 4, partRgba, row * dstStride, dstStride);
+                    }
+
+                    _partRgba = partRgba;
+                    _partPixelWidth = w;
+                    _partPixelHeight = h;
+
+                    try
+                    {
+                        Image = ImageDecoder.CreateBitmapFromRgba(partRgba, w, h);
+                    }
+                    catch
+                    {
+                        // Headless unit test without Avalonia render interface
                     }
                 }
                 catch
@@ -215,12 +235,17 @@ image.SetTexturePart(n""{PartName}"");";
 
         public bool SaveImageToFile(string filePath)
         {
-            if (_pngBytes is null || _pngBytes.Length == 0)
+            if (_partRgba is null || _partPixelWidth <= 0 || _partPixelHeight <= 0)
             {
                 return false;
             }
 
-            File.WriteAllBytes(filePath, _pngBytes);
+            var info = new SKImageInfo(_partPixelWidth, _partPixelHeight, SKColorType.Rgba8888, SKAlphaType.Unpremul);
+            using var bitmap = new SKBitmap(info);
+            Marshal.Copy(_partRgba, 0, bitmap.GetPixels(), _partRgba.Length);
+            using var skImg = SKImage.FromBitmap(bitmap);
+            using var data = skImg.Encode(SKEncodedImageFormat.Png, 100);
+            File.WriteAllBytes(filePath, data.ToArray());
             return true;
         }
     }

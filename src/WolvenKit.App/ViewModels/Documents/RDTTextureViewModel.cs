@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using WolvenKit.App.Helpers;
 using WolvenKit.App.Interaction;
 using WolvenKit.Common.Model.Arguments;
 using WolvenKit.Core.Interfaces;
@@ -92,11 +93,18 @@ public partial class RDTTextureViewModel : RedDocumentTabViewModel
 
         try
         {
-            var pngBytes = IsLut ? _redImage.GetHaldPreview() : _redImage.GetPreview(true);
-            if (pngBytes.Length > 0)
+            if (IsLut)
             {
-                using var ms = new MemoryStream(pngBytes);
-                Image = new Bitmap(ms);
+                var pngBytes = _redImage.GetHaldPreview();
+                if (pngBytes.Length > 0)
+                {
+                    using var ms = new MemoryStream(pngBytes);
+                    Image = new Bitmap(ms);
+                }
+            }
+            else
+            {
+                Image = ImageDecoder.CreateBitmapImage(_redImage, true);
             }
         }
         catch (Exception e)

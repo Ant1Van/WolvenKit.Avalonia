@@ -18,6 +18,7 @@ namespace WolvenKit.Desktop.Views.Shell;
 public partial class DockingAdapter : UserControl
 {
     private WolvenDockFactory? _factory;
+    private DockPaneViewLocator? _viewLocator;
     private AppViewModel? _appViewModel;
     private ILoggerService? _logger;
     private string? _loadedProjectDir;
@@ -45,8 +46,9 @@ public partial class DockingAdapter : UserControl
         _logger = logger;
         _factory = new WolvenDockFactory(appViewModel, logger);
 
+        _viewLocator = new DockPaneViewLocator(appViewModel, logger);
         DataTemplates.Clear();
-        DataTemplates.Add(new DockPaneViewLocator(appViewModel, logger));
+        DataTemplates.Add(_viewLocator);
 
         var snapshot = LoadBestLayoutSnapshot();
         var layout = _factory.BuildWorkspaceLayout(snapshot);
@@ -77,7 +79,8 @@ public partial class DockingAdapter : UserControl
             return;
         }
 
-        if (string.Equals(_loadedProjectDir, project.ProjectDirectory, StringComparison.Ordinal))
+        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        if (string.Equals(_loadedProjectDir, project.ProjectDirectory, comparison))
         {
             return;
         }
@@ -147,6 +150,10 @@ public partial class DockingAdapter : UserControl
         {
             return;
         }
+
+        // Detach the old visual tree and clear cached pane controls before binding a new layout
+        PART_DockControl.Layout = null;
+        _viewLocator?.ClearCache();
 
         var layout = _factory.BuildWorkspaceLayout(snapshot);
         PART_DockControl.Layout = layout;
