@@ -10,9 +10,6 @@
     <ProjectReference Include="../WolvenKit.Codec/WolvenKit.Codec.csproj" />
     <ProjectReference Include="../WolvenKit.RED4/WolvenKit.RED4.csproj" />
     <ProjectReference Include="../WolvenKit.Core/WolvenKit.Core.csproj" />
-    <ProjectReference Include="../WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
-    <ProjectReference Include="../WolvenKit.Application/WolvenKit.Application.csproj" />
-    <ProjectReference Include="../WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.2" />
     <PackageReference Include="Splat.Microsoft.Extensions.DependencyInjection" Version="15.3.1" />
     <PackageReference Include="Avalonia" Version="12.1.6" />

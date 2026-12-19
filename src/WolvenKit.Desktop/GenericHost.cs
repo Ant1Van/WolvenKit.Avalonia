@@ -29,7 +29,6 @@ using WolvenKit.Modkit.RED4;
 using WolvenKit.Modkit.RED4.Tools;
 using WolvenKit.Modkit.Scripting;
 using WolvenKit.RED4.CR2W;
-using WolvenKit.Projects;
 
 namespace WolvenKit.Desktop;
 
@@ -141,13 +140,6 @@ public static class GenericHost
             services.AddSingleton<ExportViewModel>();
             services.AddSingleton<ImportViewModel>();
             services.AddSingleton<ScriptManagerViewModel>();
-            services.AddSingleton(provider => ProjectStore.CreateDefault(AppContext.BaseDirectory,
-                provider.GetRequiredService<IProjectManager>(), provider.GetRequiredService<IArchiveManager>()));
             services.AddSingleton<Views.Shell.MainView>();
-            services.AddSingleton(provider => new MainWindow(args.FirstOrDefault(
-                argument => argument.EndsWith(".archive", StringComparison.OrdinalIgnoreCase)),
-                provider.GetRequiredService<ProjectStore>(), provider.GetRequiredService<AppViewModel>(),
-                provider.GetRequiredService<IArchiveManager>(), provider.GetRequiredService<IModifierViewStateService>(),
-                provider.GetRequiredService<ISettingsManager>(), provider.GetRequiredService<IArchiveManagerLoader>()));
         });
 }

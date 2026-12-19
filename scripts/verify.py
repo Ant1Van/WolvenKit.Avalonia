@@ -1,4 +1,4 @@
-"""Inspect the currently staged macOS app and worker."""
+"""Inspect the currently staged macOS app bundle and native libraries."""
 import hashlib
 import json
 from pathlib import Path
@@ -49,11 +49,6 @@ def verify(evidence):
     require(sha256(staged / "WolvenKit.Desktop") == sha256(app / "WolvenKit.Desktop"), "The staged apphost differs from the build.")
     require(sha256(staged / "WolvenKit.Desktop.dll") == sha256(app / "WolvenKit.Desktop.dll"),
             "The staged Desktop assembly differs from the build.")
-    for deployment in (app, staged):
-        require(not (deployment / "worker").exists()
-                and not (deployment / "wk-macos-supervisor").exists()
-                and not (deployment / "WolvenKit.Sandbox.dll").exists(),
-                "Reader Worker or sandbox components are present in the Desktop deployment.")
     require('exec "$here/WolvenKit.Desktop"' in (staged / "WolvenKit").read_text(), "The launcher does not invoke the staged apphost.")
     lines.append('PASS app bundle contains the tested host, Desktop, codec, and wwtools bytes')
     for command in [['file', str(binary)], ['lipo', '-archs', str(binary)], ['nm', '-gU', str(binary)], ['otool', '-L', str(binary)]]:

@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <InternalsVisibleTo Include="WolvenKit.Tests" />
-    <ProjectReference Include="../WolvenKit.App/WolvenKit.App.csproj" />
-    <Compile Remove="Upstream/Cp77ProjectState.g.cs" />
-    <ProjectReference Include="../WolvenKit.Core/WolvenKit.Core.csproj" />
-  </ItemGroup>
-</Project>

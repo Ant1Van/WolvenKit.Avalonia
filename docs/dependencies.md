@@ -11,6 +11,7 @@ This page identifies the internalized upstream revisions, vendored native source
 | Original WolvenKit (`Core`, `RED4`, `Common`, `Modkit`, `App`, lookup dictionaries, templates, icon) | [WolvenKit/WolvenKit](https://github.com/WolvenKit/WolvenKit) | `8597a211b1d19d25a667489185843fffccd26322` | `src/WolvenKit.{Core,RED4,Common,Modkit,App}/`, `src/WolvenKit.Desktop/Assets/WolvenKit.ico` |
 | Kraken decoder & compressor (19 C++/H files) | [WolvenKit/kraken](https://github.com/WolvenKit/kraken) | `f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1` | `native/third_party/kraken/` (SHA-256 verified via `SHA256SUMS.json`) |
 | SIMDe (x86/SSE/SSE2 compatibility headers for ARM64) | [simd-everywhere/simde](https://github.com/simd-everywhere/simde) | `e9cc73da14ab6bc2bf7c2bb4f1c2645415515d8b` | `native/third_party/simde/` (includes `COPYING`) |
+| Wwise Audio Tools (`ww2ogg` + `revorb` + static `libogg`/`libvorbis`) | [WolvenKit/wwise-audio-tools](https://github.com/WolvenKit/wwise-audio-tools) | `d02809ac264af49ff5ecf17d4beca278c2b16f71` (`libogg@06a5e026`, `libvorbis@84c02369`) | `native/third_party/wwtools/` (`LICENSE`, `LICENSE-ww2ogg`, `COPYING`) |
 
 ## How original WolvenKit code is integrated
 
@@ -49,10 +50,10 @@ Direct managed dependencies are declared in the `.csproj` files, not in this doc
 
 Start with:
 
-- [`WolvenKit.Desktop.csproj`](../src/WolvenKit.Desktop/WolvenKit.Desktop.csproj) — Avalonia UI and platform packages.
-- [`WolvenKit.Adapters.csproj`](../src/WolvenKit.Adapters/WolvenKit.Adapters.csproj) — archive/metadata integration.
-- [`WolvenKit.Presentation.csproj`](../src/WolvenKit.Presentation/WolvenKit.Presentation.csproj) — view-model dependencies.
-- [`WolvenKit.Tests.csproj`](../tests/WolvenKit.Tests/WolvenKit.Tests.csproj) — test frameworks and related libraries.
+- [`WolvenKit.Desktop.csproj`](../src/WolvenKit.Desktop/WolvenKit.Desktop.csproj) — Avalonia UI, docking, and platform packages.
+- [`WolvenKit.App.csproj`](../src/WolvenKit.App/WolvenKit.App.csproj) — application ViewModels, controllers, and services.
+- [`WolvenKit.Modkit.csproj`](../src/WolvenKit.Modkit/WolvenKit.Modkit.csproj) — Modkit pipelines, `NVorbis`, and ClearScript V8.
+- [`WolvenKit.Tests.csproj`](../tests/WolvenKit.Tests/WolvenKit.Tests.csproj) — xUnit test framework and test fixtures.
 
 The restore output (`project.assets.json`) shows the resolved transitive graph. The staged `.deps.json` files describe runtime dependencies for produced binaries. Neither should be added to Git as a substitute for declaring direct package versions.
 
@@ -64,28 +65,16 @@ The build may use configured NuGet sources, a fully populated local cache or a l
 
 ## Platform-specific runtime inputs
 
-| Target | Current native/runtime situation |
+| Target | Native library packaging |
 | --- | --- |
-| macOS ARM64 | Verified Desktop Reader with native decoder. Historical Worker fixtures use `sandbox-exec`. |
-| Ubuntu 26.04 ARM64 | Linux ARM64 Kraken ELF and the Bubblewrap worker have been exercised with the original managed reader. See the [worker guide](architecture/worker-architecture-history.md) for the tested system libraries |
-| Windows x64 | The Standard AppContainer prototype exercised pinned Core/RED4 with uncompressed synthetic data on physical Windows 10 x64. The production file source and bounded Windows native decoder remain unverified |
+| macOS ARM64 | Builds `libwkcodec.dylib` and `libwwtools.dylib` from `native/CMakeLists.txt` (verified ARM64-only via `scripts/verify.py`) |
+| Linux ARM64 | Builds `libwkcodec.so` and `libwwtools.so` from `native/CMakeLists.txt` |
+| Windows x64 | Uses `oo2ext_7_win64.dll` via `Oodle.Load` + packages upstream `kraken.dll` and `wwtools.dll` |
+| Linux x64 | Packages upstream `libkraken.so` and `libwwtools.so` |
 
-A successful managed cross-compile is **not** equivalent to a successful sandboxed native runtime. See [Roadmap](roadmap.md).
+## Licensing, copyright and redistribution
 
-## Licensing, copyright and redistribution review
-
-**No final redistribution grant for the assembled workbench is documented here.** There are distinct source/code/data components whose obligations must be assessed:
-
-1. **Original WolvenKit** — the upstream repository contains GPLv3 text; Core and RED4 package metadata have been observed declaring MIT. Those facts must be reconciled with actual file-level grants and any exceptions instead of assuming a single blanket license.
-2. **Linked/adapted upstream source** — selected Common/App files, metadata fragments, path behavior and embedded lookup dictionaries need an inventory of original copyright, modifications and applicable terms.
-3. **Kraken-derived decoder** — the inspected decoder carries a GPLv3-or-later notice. Generation changes the compilation unit; the exact source fragments, headers and helper implementations must be checked. Some nearby compressor-oriented source files have separately reported restrictions and must not be treated as automatically redistributable.
-4. **SIMDe** — applicable permissive notices and copyright text must be preserved for actually used headers.
-5. **NuGet and native runtime assets** — check direct/transitive dependencies and any bundled runtime binaries for their own terms.
-6. **Game data** — original Cyberpunk 2077 archives and resource examples stay local unless there is explicit permission for redistribution.
-
-A technical process boundary (IPC, worker or sandbox) does **not** itself determine license obligations. Before a public source or binary release, produce a verified inventory identifying source path, pinned revision, notice holder, relevant license and whether the item is embedded, linked, generated or shipped. Decide the project's own license only after that analysis.
-
-Do not publish an apparently convenient root `LICENSE` or `NOTICE` without checking what it accurately covers. A future third-party notice index can explain the actual scope once reviewed.
+See root [`LICENSE`](../LICENSE) (GPL-3.0) and [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) for the complete provenance table covering internalized WolvenKit sources, Kraken, SIMDe, `wwise-audio-tools`/`ww2ogg`/`revorb`, `libogg`, `libvorbis`, and managed NuGet dependencies. Original Cyberpunk 2077 game archives and assets stay strictly local and are never committed to this repository.
 
 ## Updating a dependency
 

@@ -1,11 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup><ItemGroup>
 <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" /><PackageReference Include="xunit" Version="2.9.3" /><PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
 <ProjectReference Include="../../src/WolvenKit.Desktop/WolvenKit.Desktop.csproj" />
-<ProjectReference Include="../../src/WolvenKit.Sandbox/WolvenKit.Sandbox.csproj" />
-<ProjectReference Include="../../src/WolvenKit.Adapters/WolvenKit.Adapters.csproj" /><ProjectReference Include="../../src/WolvenKit.Application/WolvenKit.Application.csproj" />
-<ProjectReference Include="../../src/WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
-<ProjectReference Include="../../src/WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
-<ProjectReference Include="../../src/WolvenKit.Projects/WolvenKit.Projects.csproj" />
 <ProjectReference Include="../../src/WolvenKit.Core/WolvenKit.Core.csproj" />
 <ProjectReference Include="../../src/WolvenKit.RED4/WolvenKit.RED4.csproj" />
 </ItemGroup>
@@ -31,7 +26,7 @@
   <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-arm64" Version="7.4.5" />
 </ItemGroup>
 <ItemGroup>
-  <None Include="../WindowsCoreRed4Smoke/Fixtures/windows-smoke.archive" Link="Fixtures/windows-smoke.archive" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="Fixtures/windows-smoke.archive" Link="Fixtures/windows-smoke.archive" CopyToOutputDirectory="PreserveNewest" />
   <None Include="Fixtures/test-tone.ogg" Link="Fixtures/test-tone.ogg" CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>
 </Project>

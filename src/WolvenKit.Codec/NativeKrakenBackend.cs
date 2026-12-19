@@ -69,7 +69,7 @@ internal sealed class NativeKrakenBackend(string runtimeId, string[] libraryName
         if (handle == IntPtr.Zero)
         {
             var error = new Win32Exception(Marshal.GetLastWin32Error());
-            throw new DllNotFoundException($"Could not load the worker's trusted Windows codec (Win32 {error.NativeErrorCode}).", error);
+            throw new DllNotFoundException($"Could not load the trusted Windows codec (Win32 {error.NativeErrorCode}).", error);
         }
         return handle;
     }

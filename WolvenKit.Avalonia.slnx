@@ -5,12 +5,7 @@
     <Project Path="src/WolvenKit.Common/WolvenKit.Common.csproj" />
     <Project Path="src/WolvenKit.Modkit/WolvenKit.Modkit.csproj" />
     <Project Path="src/WolvenKit.App/WolvenKit.App.csproj" />
-    <Project Path="src/WolvenKit.Contracts/WolvenKit.Contracts.csproj" />
-    <Project Path="src/WolvenKit.Projects/WolvenKit.Projects.csproj" />
-    <Project Path="src/WolvenKit.Application/WolvenKit.Application.csproj" />
-    <Project Path="src/WolvenKit.Relationships/WolvenKit.Relationships.csproj" />
     <Project Path="src/WolvenKit.Codec/WolvenKit.Codec.csproj" />
-    <Project Path="src/WolvenKit.Presentation/WolvenKit.Presentation.csproj" />
     <Project Path="src/WolvenKit.Desktop/WolvenKit.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">

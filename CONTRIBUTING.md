@@ -9,13 +9,11 @@ Thanks for your interest in the project. WolvenKit Avalonia is an experimental w
 Contributions are especially welcome in two clearly separable tracks:
 
 1. **Avalonia UI / Views / UX (`src/WolvenKit.Desktop/`):**
-   - Porting upstream WPF views (`upstream/WolvenKit/Views/`) to Avalonia while keeping domain logic inside `WolvenKit.App` / `WolvenKit.Presentation`.
-   - Dockable multi-pane layout, themes, file-type icons, keyboard shortcuts, and Linux/Windows/macOS UI polish.
-   - New UI panels backed by existing or newly ported upstream ViewModels (Tweak Browser, LocKey Browser, Import/Export Tool, Settings, Log/Console).
-2. **Upstream Backend & Platform Parity (`src/WolvenKit.Common/`, `src/WolvenKit.Modkit/`, `src/WolvenKit.App/`, `src/WolvenKit.Projects/`):**
-   - Porting `WolvenKit.Modkit` import/export pipelines (glTF, textures, animations, Uncook) without Windows-only dependencies.
-   - Porting upstream `WolvenKit.App` ViewModels and services cleanly without WPF coupling.
-   - Improving regression tests, Linux x64 physical runtime validation, and cross-platform CI.
+   - Maintaining Avalonia views, docking, themes, file-type icons, keyboard shortcuts, and Linux/Windows/macOS UI parity while keeping domain logic inside `WolvenKit.App`.
+   - Future 3D viewport (`RDTMeshView`) work on a cross-platform Vulkan (+ MoltenVK) backend.
+2. **Backend & Platform Parity (`src/WolvenKit.Core/`, `src/WolvenKit.RED4/`, `src/WolvenKit.Common/`, `src/WolvenKit.Modkit/`, `src/WolvenKit.App/`):**
+   - Keeping Modkit import/export pipelines, `RedImage`, WScript V8, and `WolvenKit.App` ViewModels/services cross-platform without WPF or Windows-only coupling.
+   - Expanding regression tests, Linux/Windows physical runtime verification, and cross-platform CI.
 
 Consult the [Roadmap](docs/roadmap.md) before starting large features. For changes to upstream pins or native codec code, propose the scope and testing strategy first.
 
@@ -23,7 +21,7 @@ Consult the [Roadmap](docs/roadmap.md) before starting large features. For chang
 
 ### Operating system and prerequisites
 
-macOS ARM64 is the reference development environment. Follow [Build on macOS ARM64](docs/building/macos-arm64.md) to install tools and supply sibling dependency checkouts. You need the pinned upstream WolvenKit, Kraken and SIMDe sources; a clone of this repository alone does not contain them.
+`WolvenKit.Avalonia` is standalone — `git clone && dotnet build` works without any external sibling repositories. On macOS/Linux ARM64, install CMake 3.20+, Ninja, Python 3.11+, and a C/C++ compiler to build `libwkcodec` and `libwwtools` from `native/`. Follow [Build on macOS ARM64](docs/building/macos-arm64.md) for macOS bundle setup.
 
 From the project root, the documented entry points are:
 
@@ -85,7 +83,7 @@ The root [`.editorconfig`](.editorconfig) defines basic whitespace rules. These 
 - Enable and respect nullability; treat null-forgiving operators as a last resort with an explanation.
 - Use asynchronous APIs without blocking on `.Result`/`.Wait()` in UI or orchestration paths.
 - Pass `CancellationToken` through long-running operations, and distinguish cancellation from timeout/failure in both behavior and diagnostics.
-- Use `using`/`await using` and `try/finally` to dispose owned streams, worker sessions and parsed resources on success **and exception**.
+- Use `using`/`await using` and `try/finally` to dispose owned streams and parsed resources on success **and exception**.
 - Preserve inner exceptions where a boundary translates error types. Avoid empty `catch` blocks.
 - Use consistent, English-language messages for **project-authored** errors; do not reinterpret arbitrary upstream, game or OS strings as owned copy.
 
@@ -115,7 +113,7 @@ The full suite requires two locally installed game archives and a matching nativ
 python3 scripts/wolvenkit.py test --game-root "/path/to/Cyberpunk 2077/archive/Mac"
 ```
 
-The suite covers managed integration tests, native boundary/ASan tests, the recorded compressed-segment corpus and sandbox behavior. It may take longer and depends on local game data. **No game files should be committed, attached to reports or modified by tests.**
+The suite covers managed integration tests, native boundary/ASan tests, and optional local Cyberpunk 2077 archive tests. **No game files should be committed, attached to reports or modified by tests.**
 
 If you cannot run the full suite, say **BLOCKED / NOT TESTED**, explain what input is missing and report exactly what you did run. Do not replace real-input tests with a passing synthetic suite while claiming equivalent coverage.
 
@@ -123,9 +121,7 @@ If you cannot run the full suite, say **BLOCKED / NOT TESTED**, explain what inp
 
 | Change area | Minimum review expectation |
 | --- | --- |
-| Worker/IPC | Framing, invalid input, cancellation, timeout, worker crash, restart and stdout/stderr separation |
-| Sandbox | Positive control for permitted access; negative controls for other files, writes and network; fail-closed startup and process-tree cleanup |
-| Native codec | Boundary size/overflow tests, guard regions, malformed input and actual platform native-corpus checks where available |
+| Native libraries (`wkcodec`, `wwtools`) | Boundary size/overflow tests, malformed input safety, and platform native checks where available |
 | Project files | Format compatibility, round-trip metadata, symlink/path traversal restrictions, protected roots and conflict handling |
 | Resource navigation | Hash and path identity, bounded snapshots, nested properties, reference metadata and realistic CR2W samples |
 | UI | Build and inspect the changed view; exercise keyboard, empty/error/cancel states and accessibility text |
