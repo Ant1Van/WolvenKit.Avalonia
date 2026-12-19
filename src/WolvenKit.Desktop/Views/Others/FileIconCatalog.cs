@@ -10,7 +10,7 @@ namespace WolvenKit.Desktop.Views.Others;
 
 public static class FileIconCatalog
 {
-    private const string AssetPrefix = "avares://WolvenKit.Desktop/Assets/Icons/Files/";
+    private const string AssetPrefix = "avares://WolvenKit/Assets/Icons/Files/";
     private static readonly Uri s_defaultIconUri = new(AssetPrefix + "default.png");
     private static readonly ConcurrentDictionary<string, Bitmap?> s_bitmapCache = new(StringComparer.OrdinalIgnoreCase);
 

@@ -40,7 +40,7 @@
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 Stretch="Uniform"
-                                Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Alpha_Mask.png" />
+                                Source="avares://WolvenKit/Assets/Application/Sammy_Alpha_Mask.png" />
                         </Border>
 
                         <!-- Project name, path, date -->
@@ -156,7 +156,7 @@
                     Margin="{DynamicResource WolvenKitMarginVertical}"
                     HorizontalAlignment="Center"
                     Stretch="Uniform"
-                    Source="avares://WolvenKit.Desktop/Assets/Application/wkit_logo_text_singlestack_white.png" />
+                    Source="avares://WolvenKit/Assets/Application/wkit_logo_text_singlestack_white.png" />
 
                 <!-- Left Column: Projects (own scroll) (lines 376-623) -->
                 <Grid

@@ -34,7 +34,7 @@ def verify(evidence):
 
     app = ROOT / 'artifacts/phase2/macos-arm64/app'
     require(not any(p.suffix == '.exe' or any(part.startswith(('win-', 'linux-')) for part in p.relative_to(app).parts) for p in app.rglob('*') if p.is_file()), "Unexpected foreign runtime files in the app.")
-    host_info = subprocess.check_output(['file', str(app / 'WolvenKit.Desktop')], text=True)
+    host_info = subprocess.check_output(['file', str(app / 'WolvenKit')], text=True)
     require("arm64" in host_info and "x86_64" not in host_info, "The apphost is not ARM64-only.")
     lines.append('PASS native application host ' + host_info.strip())
     lines.append('PASS final app contains no Windows/Linux runtime assets')
@@ -46,11 +46,11 @@ def verify(evidence):
         require(sha256(copy) == sha256(binary), 'Staged codec differs from the tested binary')
     for copy in [app / 'libwwtools.dylib', staged / 'libwwtools.dylib']:
         require(sha256(copy) == sha256(wwtools_binary), 'Staged wwtools differs from the tested binary')
-    require(sha256(staged / "WolvenKit.Desktop") == sha256(app / "WolvenKit.Desktop"), "The staged apphost differs from the build.")
-    require(sha256(staged / "WolvenKit.Desktop.dll") == sha256(app / "WolvenKit.Desktop.dll"),
-            "The staged Desktop assembly differs from the build.")
-    require('exec "$here/WolvenKit.Desktop"' in (staged / "WolvenKit").read_text(), "The launcher does not invoke the staged apphost.")
-    lines.append('PASS app bundle contains the tested host, Desktop, codec, and wwtools bytes')
+    require(sha256(staged / "WolvenKit") == sha256(app / "WolvenKit"), "The staged apphost differs from the build.")
+    require(sha256(staged / "WolvenKit.dll") == sha256(app / "WolvenKit.dll"),
+            "The staged WolvenKit assembly differs from the build.")
+    require('exec "$here/WolvenKit"' in (staged / "WolvenKit-launcher").read_text(), "The launcher does not invoke the staged apphost.")
+    lines.append('PASS app bundle contains the tested host, WolvenKit, codec, and wwtools bytes')
     for command in [['file', str(binary)], ['lipo', '-archs', str(binary)], ['nm', '-gU', str(binary)], ['otool', '-L', str(binary)]]:
         output = subprocess.check_output(command, text=True)
         if command[0] in ('file', 'lipo'):

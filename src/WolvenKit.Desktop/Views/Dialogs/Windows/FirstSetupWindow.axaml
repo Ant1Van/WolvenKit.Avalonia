@@ -19,7 +19,7 @@
         <StackPanel Spacing="16">
             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <Image
-                    Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Home.png"
+                    Source="avares://WolvenKit/Assets/Application/Sammy_Home.png"
                     Width="40"
                     Height="40" />
                 <StackPanel VerticalAlignment="Center">

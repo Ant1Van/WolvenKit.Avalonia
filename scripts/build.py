@@ -67,14 +67,14 @@ def build_bundle(stage, native):
     bundle = stage / "WolvenKit.app/Contents"
     mac = bundle / "MacOS"
     shutil.copytree(app, mac)
-    launcher = mac / "WolvenKit"
+    launcher = mac / "WolvenKit-launcher"
     launcher.write_text("""#!/bin/sh
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 if [ -x "$HOME/.dotnet/dotnet" ]; then
     export DOTNET_ROOT="$HOME/.dotnet"
 fi
-exec "$here/WolvenKit.Desktop" "$@"
+exec "$here/WolvenKit" "$@"
 """, encoding="utf-8")
     launcher.chmod(0o755)
     resources = bundle / "Resources"
@@ -84,16 +84,16 @@ exec "$here/WolvenKit.Desktop" "$@"
         run("macos-icon", "sips", "-s", "format", "icns", str(icon_source), "--out", str(resources / "AppIcon.icns"))
     with (bundle / "Info.plist").open("wb") as stream:
         plistlib.dump({
-            "CFBundleExecutable": "WolvenKit",
-            "CFBundleIdentifier": "local.wolvenkit.reader.phase2",
+            "CFBundleExecutable": "WolvenKit-launcher",
+            "CFBundleIdentifier": "org.redmodding.wolvenkit",
             "CFBundleName": "WolvenKit",
-            "CFBundleDisplayName": "WolvenKit Avalonia",
+            "CFBundleDisplayName": "WolvenKit",
             "CFBundleIconFile": "AppIcon",
             "CFBundlePackageType": "APPL",
-            "CFBundleVersion": "0.1.0",
-            "CFBundleShortVersionString": "0.1.0",
+            "CFBundleVersion": "10.0.0",
+            "CFBundleShortVersionString": "10.0.0",
             "NSHighResolutionCapable": True,
-            "LSMinimumSystemVersion": "27.0",
+            "LSMinimumSystemVersion": "13.0",
         }, stream)
 
 

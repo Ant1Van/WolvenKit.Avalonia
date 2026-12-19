@@ -52,7 +52,7 @@ public partial class WScriptDocumentView : UserControl
 
         try
         {
-            var uri = new Uri("avares://WolvenKit.Desktop/Assets/SyntaxHighlighting/JavaScript-DarkMode.xshd");
+            var uri = new Uri("avares://WolvenKit/Assets/SyntaxHighlighting/JavaScript-DarkMode.xshd");
             if (AssetLoader.Exists(uri))
             {
                 using var stream = AssetLoader.Open(uri);

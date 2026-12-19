@@ -16,6 +16,6 @@
         HorizontalAlignment="Center"
         VerticalAlignment="Center"
         RenderOptions.BitmapInterpolationMode="HighQuality"
-        Source="avares://WolvenKit.Desktop/Assets/SplashScreen1.png"
+        Source="avares://WolvenKit/Assets/SplashScreen1.png"
         Stretch="Uniform" />
 </Window>

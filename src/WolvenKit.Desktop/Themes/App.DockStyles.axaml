@@ -48,7 +48,7 @@
             <!-- Upstream DockingAdapter.xaml lines 92-117: tiled Sammy_Grayscale.png watermark on #161616 -->
             <ImageBrush
                 x:Key="WolvenKitSammyTiledBrush"
-                Source="avares://WolvenKit.Desktop/Assets/Application/Sammy_Grayscale.png"
+                Source="avares://WolvenKit/Assets/Application/Sammy_Grayscale.png"
                 TileMode="Tile"
                 Stretch="Uniform"
                 Opacity="0.025"
