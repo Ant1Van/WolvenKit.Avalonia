@@ -13,8 +13,10 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Splat;
 using WolvenKit.App.Helpers;
+using WolvenKit.App.Interaction;
 using WolvenKit.App.Services;
 using WolvenKit.App.ViewModels.Documents;
 using WolvenKit.App.ViewModels.Shell;
@@ -62,6 +64,20 @@ public partial class RedTreeView : UserControl
     private bool _rebuildQueued;
     private List<ChunkViewModel> _rootChunks = [];
 
+    // Drag & Drop state
+    private static readonly DataFormat<string> RedTreeNodesFormat =
+        DataFormat.CreateStringApplicationFormat("wolvenkit.redtree.chunks");
+    private const double DragStartThreshold = 6.0;
+
+    private Avalonia.Point _dragStartPoint;
+    private PointerPressedEventArgs? _dragStartEventArgs;
+    private ChunkViewModel? _dragCandidateChunk;
+    private bool _isDragging;
+    private IReadOnlyList<ChunkViewModel>? _activeDraggedChunks;
+    private ListBoxItem? _dropIndicatorItem;
+    private IBrush? _dropIndicatorSavedBorderBrush;
+    private Thickness _dropIndicatorSavedBorderThickness;
+
     static RedTreeView()
     {
         ItemsSourceProperty.Changed.AddClassHandler<RedTreeView>((x, e) =>
@@ -84,6 +100,8 @@ public partial class RedTreeView : UserControl
         VirtualTree.RowActivated += OnRowActivated;
         VirtualTree.RowsSelectionChanged += OnRowsSelectionChanged;
         VirtualTree.InnerListBox.ContextRequested += OnTreeContextRequested;
+
+        ConfigureDragAndDrop();
 
         AddHandler(KeyDownEvent, OnTreeKeyDown, RoutingStrategies.Tunnel);
         AttachedToVisualTree += OnAttached;
@@ -1190,4 +1208,336 @@ public partial class RedTreeView : UserControl
         SrStatusText.Text = $"Replaced {totalReplaced} occurrence(s).";
         _loggerService?.Info($"Search & Replace: replaced {totalReplaced} occurrence(s) of '{search}'.");
     }
+
+    #region Drag & Drop
+
+    private void ConfigureDragAndDrop()
+    {
+        var listBox = VirtualTree.InnerListBox;
+        DragDrop.SetAllowDrop(listBox, true);
+        listBox.AddHandler(PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
+        listBox.AddHandler(PointerMovedEvent, OnTreePointerMoved, RoutingStrategies.Tunnel);
+        listBox.AddHandler(PointerReleasedEvent, OnTreePointerReleased, RoutingStrategies.Tunnel);
+        listBox.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
+        listBox.AddHandler(DragDrop.DragLeaveEvent, OnTreeDragLeave);
+        listBox.AddHandler(DragDrop.DropEvent, OnTreeDrop);
+    }
+
+    /// <summary>
+    /// Determines whether <paramref name="source"/> can be dropped next to <paramref name="target"/>,
+    /// mirroring upstream RedTreeView.IsAllowDrop.
+    /// </summary>
+    public static bool CanDrop(ChunkViewModel? source, ChunkViewModel? target, bool isDuplicate)
+    {
+        if (source is null || target is null || ReferenceEquals(source, target) ||
+            target.Parent is null || target.Parent.IsReadOnly)
+        {
+            return false;
+        }
+
+        if (!isDuplicate)
+        {
+            return !target.IsInArray || target.Parent.Data is IRedArray or IRedBufferPointer;
+        }
+
+        if (target.Parent.Data is IRedBufferPointer)
+        {
+            return true;
+        }
+
+        if (target.Parent.Data is not IRedArray arr)
+        {
+            return false;
+        }
+
+        var dataType = target.Parent.Data.GetType();
+        if (!dataType.IsGenericType)
+        {
+            return false;
+        }
+
+        var arrayType = dataType.GetGenericTypeDefinition();
+        return arrayType == typeof(CArray<>) || (arrayType == typeof(CStatic<>) && arr.Count < arr.MaxSize);
+    }
+
+    /// <summary>
+    /// Executes a move or Ctrl-duplicate drop of <paramref name="sources"/> relative to <paramref name="target"/>.
+    /// Returns the number of applied chunk operations.
+    /// </summary>
+    public static int ExecuteDrop(
+        IReadOnlyList<ChunkViewModel> sources,
+        ChunkViewModel target,
+        bool dropBelow,
+        bool isDuplicate,
+        Func<string, bool>? confirmDuplicate = null)
+    {
+        if (sources.Count == 0 || target.Parent is null || target.Parent.IsReadOnly)
+        {
+            return 0;
+        }
+
+        var parent = target.Parent;
+        var baseIndex = parent.Properties.IndexOf(target);
+        if (baseIndex < 0)
+        {
+            return 0;
+        }
+
+        var targetIndex = baseIndex + (dropBelow ? 1 : 0);
+        var applied = 0;
+
+        foreach (var source in sources)
+        {
+            if (!CanDrop(source, target, isDuplicate))
+            {
+                continue;
+            }
+
+            if (isDuplicate)
+            {
+                IRedType? cloned = source.Data switch
+                {
+                    IRedCloneable irc => (IRedType)irc.DeepCopy(),
+                    IRedPrimitive primitive => primitive,
+                    _ => null
+                };
+                if (cloned is null)
+                {
+                    continue;
+                }
+
+                var typeName = source.Data.GetType().Name;
+                if (confirmDuplicate is null || confirmDuplicate(typeName))
+                {
+                    parent.InsertChild(targetIndex, cloned);
+                    targetIndex++;
+                    applied++;
+                }
+            }
+            else
+            {
+                parent.MoveChild(targetIndex, source);
+                applied++;
+            }
+        }
+
+        return applied;
+    }
+
+    private void OnTreePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _dragCandidateChunk = null;
+        _dragStartEventArgs = null;
+
+        if (_isDragging)
+        {
+            return;
+        }
+
+        var listBox = VirtualTree.InnerListBox;
+        if (!e.GetCurrentPoint(listBox).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        if (e.Source is Visual sourceVisual)
+        {
+            if (sourceVisual.FindAncestorOfType<Avalonia.Controls.Primitives.ToggleButton>() is not null ||
+                sourceVisual.FindAncestorOfType<Avalonia.Controls.Primitives.ScrollBar>() is not null ||
+                sourceVisual.FindAncestorOfType<TextBox>() is not null)
+            {
+                return;
+            }
+
+            var item = sourceVisual.FindAncestorOfType<ListBoxItem>();
+            if (item?.DataContext is FlatTreeRow { Item: ChunkViewModel chunk } &&
+                chunk.Parent is not null && !chunk.Parent.IsReadOnly)
+            {
+                _dragStartPoint = e.GetPosition(listBox);
+                _dragStartEventArgs = e;
+                _dragCandidateChunk = chunk;
+            }
+        }
+    }
+
+    private void OnTreePointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _dragCandidateChunk = null;
+        _dragStartEventArgs = null;
+    }
+
+    private async void OnTreePointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_isDragging || _dragCandidateChunk is null || _dragStartEventArgs is null)
+        {
+            return;
+        }
+
+        var listBox = VirtualTree.InnerListBox;
+        if (!e.GetCurrentPoint(listBox).Properties.IsLeftButtonPressed)
+        {
+            _dragCandidateChunk = null;
+            _dragStartEventArgs = null;
+            return;
+        }
+
+        var delta = e.GetPosition(listBox) - _dragStartPoint;
+        if (Math.Abs(delta.X) < DragStartThreshold && Math.Abs(delta.Y) < DragStartThreshold)
+        {
+            return;
+        }
+
+        var candidate = _dragCandidateChunk;
+        var triggerEvent = _dragStartEventArgs;
+        _dragCandidateChunk = null;
+        _dragStartEventArgs = null;
+
+        var selected = GetSelectedChunks();
+        var draggedChunks = selected.Contains(candidate)
+            ? selected.Where(static c => c.Parent is not null && !c.Parent.IsReadOnly).ToList()
+            : new List<ChunkViewModel> { candidate };
+
+        if (draggedChunks.Count == 0)
+        {
+            return;
+        }
+
+        _isDragging = true;
+        _activeDraggedChunks = draggedChunks;
+        try
+        {
+            var dataTransfer = new DataTransfer();
+            dataTransfer.Add(DataTransferItem.Create(RedTreeNodesFormat, draggedChunks.Count.ToString()));
+            await DragDrop.DoDragDropAsync(triggerEvent, dataTransfer, DragDropEffects.Move | DragDropEffects.Copy);
+        }
+        catch (Exception ex)
+        {
+            _loggerService?.Warning($"Tree drag & drop failed: {ex.Message}");
+        }
+        finally
+        {
+            ClearDropIndicator();
+            _activeDraggedChunks = null;
+            _isDragging = false;
+        }
+    }
+
+    private void OnTreeDragOver(object? sender, DragEventArgs e)
+    {
+        if (_activeDraggedChunks is not { Count: > 0 })
+        {
+            e.DragEffects = DragDropEffects.None;
+            ClearDropIndicator();
+            e.Handled = true;
+            return;
+        }
+
+        var item = (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>();
+        var target = (item?.DataContext as FlatTreeRow)?.Item as ChunkViewModel;
+        var isDuplicate = IsDuplicateGesture(e.KeyModifiers);
+        var primarySource = _activeDraggedChunks.FirstOrDefault(static c => c.IsSelected) ?? _activeDraggedChunks[0];
+
+        if (item is not null && CanDrop(primarySource, target, isDuplicate))
+        {
+            var pos = e.GetPosition(item);
+            var dropBelow = pos.Y >= item.Bounds.Height * 0.5;
+            SetDropIndicator(item, dropBelow);
+            e.DragEffects = isDuplicate ? DragDropEffects.Copy : DragDropEffects.Move;
+        }
+        else
+        {
+            ClearDropIndicator();
+            e.DragEffects = DragDropEffects.None;
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnTreeDragLeave(object? sender, DragEventArgs e)
+    {
+        ClearDropIndicator();
+    }
+
+    private void OnTreeDrop(object? sender, DragEventArgs e)
+    {
+        ClearDropIndicator();
+
+        if (_activeDraggedChunks is not { Count: > 0 })
+        {
+            e.DragEffects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        var item = (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>();
+        var target = (item?.DataContext as FlatTreeRow)?.Item as ChunkViewModel;
+        if (item is null || target is null)
+        {
+            e.DragEffects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        var isDuplicate = IsDuplicateGesture(e.KeyModifiers);
+        var dropBelow = e.GetPosition(item).Y >= item.Bounds.Height * 0.5;
+        var sources = _activeDraggedChunks.ToList();
+
+        var applied = ExecuteDrop(
+            sources,
+            target,
+            dropBelow,
+            isDuplicate,
+            typeName => Interactions.ShowMessageBox(
+                $"Duplicate {typeName} here?",
+                "Duplicate Confirmation",
+                WMessageBoxButtons.YesNo) == WMessageBoxResult.Yes);
+
+        if (applied > 0)
+        {
+            target.Tab?.Parent.SetIsDirty(true);
+            QueueRebuild();
+            e.DragEffects = isDuplicate ? DragDropEffects.Copy : DragDropEffects.Move;
+        }
+        else
+        {
+            e.DragEffects = DragDropEffects.None;
+        }
+
+        e.Handled = true;
+    }
+
+    private bool IsDuplicateGesture(KeyModifiers modifiers) =>
+        modifiers.HasFlag(KeyModifiers.Control)
+        || modifiers.HasFlag(KeyModifiers.Meta)
+        || (_modifierStateService?.IsCtrlKeyPressed ?? false);
+
+    private void SetDropIndicator(ListBoxItem item, bool dropBelow)
+    {
+        if (!ReferenceEquals(_dropIndicatorItem, item))
+        {
+            ClearDropIndicator();
+            _dropIndicatorItem = item;
+            _dropIndicatorSavedBorderBrush = item.BorderBrush;
+            _dropIndicatorSavedBorderThickness = item.BorderThickness;
+        }
+
+        item.BorderBrush = BrushCyan;
+        item.BorderThickness = dropBelow ? new Thickness(0, 0, 0, 2) : new Thickness(0, 2, 0, 0);
+    }
+
+    private void ClearDropIndicator()
+    {
+        if (_dropIndicatorItem is null)
+        {
+            return;
+        }
+
+        _dropIndicatorItem.BorderBrush = _dropIndicatorSavedBorderBrush;
+        _dropIndicatorItem.BorderThickness = _dropIndicatorSavedBorderThickness;
+        _dropIndicatorItem = null;
+        _dropIndicatorSavedBorderBrush = null;
+        _dropIndicatorSavedBorderThickness = default;
+    }
+
+    #endregion
 }

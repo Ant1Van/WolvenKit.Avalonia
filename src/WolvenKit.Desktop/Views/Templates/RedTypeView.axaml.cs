@@ -614,35 +614,22 @@ public partial class RedTypeView : UserControl
     private Control BuildCColorPickerEditor(ChunkViewModel prop, CColor color)
     {
         var panel = new Grid { ColumnDefinitions = new ColumnDefinitions("26,*"), ColumnSpacing = 6 };
-        var swatch = new Border
+        var picker = new Views.Tools.RedColorPicker
         {
             Width = 24,
             Height = 20,
-            CornerRadius = new CornerRadius(2),
-            BorderBrush = BrushBorderAlt,
-            BorderThickness = new Thickness(1),
-            Background = new SolidColorBrush(Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue)),
-            Cursor = new Cursor(StandardCursorType.Hand),
+            ShowAlpha = true,
         };
-
-        var picker = new ColorPicker
+        picker.SetCColor(color);
+        picker.CColorChanged += (_, updated) =>
         {
-            Color = Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue),
-        };
-        picker.ColorChanged += (_, args) =>
-        {
-            var nc = args.NewColor;
-            var updated = new CColor { Red = nc.R, Green = nc.G, Blue = nc.B, Alpha = nc.A };
             prop.Data = updated;
-            swatch.Background = new SolidColorBrush(nc);
+            prop.RecalculateProperties();
             prop.Tab?.Parent.SetIsDirty(true);
         };
 
-        var flyout = new Flyout { Content = picker };
-        swatch.PointerPressed += (_, _) => flyout.ShowAt(swatch);
-
-        Grid.SetColumn(swatch, 0);
-        panel.Children.Add(swatch);
+        Grid.SetColumn(picker, 0);
+        panel.Children.Add(picker);
 
         var fallbackEditor = new RedPropertyEditor { DataContext = prop };
         Grid.SetColumn(fallbackEditor, 1);
@@ -654,58 +641,53 @@ public partial class RedTypeView : UserControl
     private Control BuildHdrColorEditor(ChunkViewModel prop, HDRColor hdr)
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("26,*,*,*,*"), ColumnSpacing = 4 };
-        static byte ToByte(float v) => (byte)Math.Clamp(Math.Round(v * 255f), 0, 255);
 
-        var swatch = new Border
+        var picker = new Views.Tools.RedColorPicker
         {
             Width = 24,
             Height = 20,
-            CornerRadius = new CornerRadius(2),
-            BorderBrush = BrushBorderAlt,
-            BorderThickness = new Thickness(1),
-            Background = new SolidColorBrush(Color.FromArgb(255, ToByte(hdr.Red), ToByte(hdr.Green), ToByte(hdr.Blue))),
-            Cursor = new Cursor(StandardCursorType.Hand),
+            IsHdrMode = true,
+            ShowAlpha = true,
         };
+        picker.SetHdrColor(hdr);
 
-        var rBox = MakeHdrChannelBox("R", hdr.Red, v => { hdr.Red = v; UpdateHdr(); });
-        var gBox = MakeHdrChannelBox("G", hdr.Green, v => { hdr.Green = v; UpdateHdr(); });
-        var bBox = MakeHdrChannelBox("B", hdr.Blue, v => { hdr.Blue = v; UpdateHdr(); });
-        var aBox = MakeHdrChannelBox("A", hdr.Alpha, v => { hdr.Alpha = v; UpdateHdr(); });
+        TextBox rBox = null!;
+        TextBox gBox = null!;
+        TextBox bBox = null!;
+        TextBox aBox = null!;
 
-        void UpdateHdr()
+        void UpdateHdrFromBoxes()
         {
-            swatch.Background = new SolidColorBrush(Color.FromArgb(255, ToByte(hdr.Red), ToByte(hdr.Green), ToByte(hdr.Blue)));
+            picker.SetHdrValues(hdr.Red, hdr.Green, hdr.Blue, hdr.Alpha);
             prop.RecalculateProperties();
             prop.Tab?.Parent.SetIsDirty(true);
         }
 
-        var picker = new ColorPicker
+        rBox = MakeHdrChannelBox("R", hdr.Red, v => { hdr.Red = v; UpdateHdrFromBoxes(); });
+        gBox = MakeHdrChannelBox("G", hdr.Green, v => { hdr.Green = v; UpdateHdrFromBoxes(); });
+        bBox = MakeHdrChannelBox("B", hdr.Blue, v => { hdr.Blue = v; UpdateHdrFromBoxes(); });
+        aBox = MakeHdrChannelBox("A", hdr.Alpha, v => { hdr.Alpha = v; UpdateHdrFromBoxes(); });
+
+        picker.HdrColorChanged += (_, updated) =>
         {
-            Color = Color.FromArgb(ToByte(hdr.Alpha), ToByte(hdr.Red), ToByte(hdr.Green), ToByte(hdr.Blue)),
-        };
-        picker.ColorChanged += (_, args) =>
-        {
-            var nc = args.NewColor;
-            hdr.Red = nc.R / 255f;
-            hdr.Green = nc.G / 255f;
-            hdr.Blue = nc.B / 255f;
-            hdr.Alpha = nc.A / 255f;
+            hdr.Red = updated.Red;
+            hdr.Green = updated.Green;
+            hdr.Blue = updated.Blue;
+            hdr.Alpha = updated.Alpha;
             rBox.Text = ((float)hdr.Red).ToString("0.###", CultureInfo.InvariantCulture);
             gBox.Text = ((float)hdr.Green).ToString("0.###", CultureInfo.InvariantCulture);
             bBox.Text = ((float)hdr.Blue).ToString("0.###", CultureInfo.InvariantCulture);
             aBox.Text = ((float)hdr.Alpha).ToString("0.###", CultureInfo.InvariantCulture);
-            UpdateHdr();
+            prop.RecalculateProperties();
+            prop.Tab?.Parent.SetIsDirty(true);
         };
 
-        var flyout = new Flyout { Content = picker };
-        swatch.PointerPressed += (_, _) => flyout.ShowAt(swatch);
-
-        Grid.SetColumn(swatch, 0);
+        Grid.SetColumn(picker, 0);
         Grid.SetColumn(rBox, 1);
         Grid.SetColumn(gBox, 2);
         Grid.SetColumn(bBox, 3);
         Grid.SetColumn(aBox, 4);
-        grid.Children.Add(swatch);
+        grid.Children.Add(picker);
         grid.Children.Add(rBox);
         grid.Children.Add(gBox);
         grid.Children.Add(bBox);

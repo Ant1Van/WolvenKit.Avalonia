@@ -216,6 +216,128 @@ public class DesktopToolPanesTests
             Assert.Equal(ProjectExplorerSortOrder.Alphabetical, dto.ProjectExplorerSortOrder);
             var restored = dto.ToSettingsManager();
             Assert.Equal(ProjectExplorerSortOrder.Alphabetical, restored.ProjectExplorerSortOrder);
+
+            // System metadata files like macOS .DS_Store / AppleDouble must be filtered out
+            Assert.True(ProjectExplorerViewModel.IsIgnoredSystemFile(".DS_Store"));
+            Assert.True(ProjectExplorerViewModel.IsIgnoredSystemFile("/tmp/project/source/.ds_store"));
+            Assert.True(ProjectExplorerViewModel.IsIgnoredSystemFile("._AIbehaviorResource1.behavior"));
+            Assert.True(ProjectExplorerViewModel.IsIgnoredSystemFile("Thumbs.db"));
+            Assert.True(ProjectExplorerViewModel.IsIgnoredSystemFile("desktop.ini"));
+            Assert.False(ProjectExplorerViewModel.IsIgnoredSystemFile("AIbehaviorResource1.behavior"));
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+            {
+                Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void ProjectExplorerDropHelper_PlanDrop_HandlesMovesCopiesRefusalsAndExternalDrops()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"wk_pe_drop_{Guid.NewGuid():N}");
+        var archiveDir = Path.Combine(tempRoot, "archive");
+        var folderA = Path.Combine(archiveDir, "folderA");
+        var folderASub = Path.Combine(folderA, "sub");
+        var folderB = Path.Combine(archiveDir, "folderB");
+        var fileInA = Path.Combine(folderA, "item.mesh");
+        var fileInSub = Path.Combine(folderASub, "child.mesh");
+        var fileInB = Path.Combine(folderB, "target.mesh");
+        var externalFile = Path.Combine(tempRoot, "external.xbm");
+
+        Directory.CreateDirectory(folderASub);
+        Directory.CreateDirectory(folderB);
+        File.WriteAllBytes(fileInA, [1]);
+        File.WriteAllBytes(fileInSub, [2]);
+        File.WriteAllBytes(fileInB, [3]);
+        File.WriteAllBytes(externalFile, [4]);
+
+        try
+        {
+            var projectRoot = new FileSystemModel(null, FileSystemModel.ProjectDirName, tempRoot, isDirectory: true);
+            var archiveNode = new FileSystemModel(projectRoot, "archive", archiveDir, isDirectory: true);
+            var folderANode = new FileSystemModel(archiveNode, "folderA", folderA, isDirectory: true);
+            var folderASubNode = new FileSystemModel(folderANode, "sub", folderASub, isDirectory: true);
+            var folderBNode = new FileSystemModel(archiveNode, "folderB", folderB, isDirectory: true);
+            var fileInANode = new FileSystemModel(folderANode, "item.mesh", fileInA, isDirectory: false);
+            var fileInSubNode = new FileSystemModel(folderASubNode, "child.mesh", fileInSub, isDirectory: false);
+            var fileInBNode = new FileSystemModel(folderBNode, "target.mesh", fileInB, isDirectory: false);
+
+            // 1. Move file onto another file -> resolves to target's parent directory (folderB)
+            var movePlan = ProjectExplorerDropHelper.PlanDrop(
+                fileInBNode,
+                new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.TreeRows, [fileInA]),
+                [fileInANode],
+                isCopy: false);
+            Assert.True(movePlan.IsActionable);
+            Assert.Equal(folderB, movePlan.TargetDirectory);
+            Assert.Equal([fileInA], movePlan.Files);
+
+            // 2. Reject dropping onto project root
+            var rootPlan = ProjectExplorerDropHelper.PlanDrop(
+                projectRoot,
+                new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.TreeRows, [fileInA]),
+                [fileInANode],
+                isCopy: false);
+            Assert.False(rootPlan.IsActionable);
+            Assert.Equal(ProjectExplorerDropHelper.DropRejection.ProjectRoot, rootPlan.Rejection);
+
+            // 3. Reject moving directory into its own descendant
+            var selfDescPlan = ProjectExplorerDropHelper.PlanDrop(
+                folderASubNode,
+                new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.TreeRows, [folderA]),
+                [folderANode],
+                isCopy: false);
+            Assert.False(selfDescPlan.IsActionable);
+            Assert.Equal(ProjectExplorerDropHelper.DropRejection.DirectoryIntoOwnDescendant, selfDescPlan.Rejection);
+            Assert.Equal([folderA], selfDescPlan.RefusedDirectories);
+
+            // 4. Moving directory into own descendant alongside a valid sibling still moves the valid sibling
+            var mixedPlan = ProjectExplorerDropHelper.PlanDrop(
+                folderASubNode,
+                new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.TreeRows, [folderA, fileInB]),
+                [folderANode, fileInBNode],
+                isCopy: false);
+            Assert.True(mixedPlan.IsActionable);
+            Assert.Equal([fileInB], mixedPlan.Files);
+            Assert.Equal([folderA], mixedPlan.RefusedDirectories);
+
+            // 5. Dropping onto current parent directory: rejected on move, allowed on copy
+            var sameDirMove = ProjectExplorerDropHelper.PlanDrop(
+                folderANode,
+                new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.TreeRows, [fileInA]),
+                [fileInANode],
+                isCopy: false);
+            Assert.False(sameDirMove.IsActionable);
+            Assert.Equal(ProjectExplorerDropHelper.DropRejection.NothingToMove, sameDirMove.Rejection);
+
+            var sameDirCopy = ProjectExplorerDropHelper.PlanDrop(
+                folderANode,
+                new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.TreeRows, [fileInA]),
+                [fileInANode],
+                isCopy: true);
+            Assert.True(sameDirCopy.IsActionable);
+            Assert.Equal([fileInA], sameDirCopy.Files);
+
+            // 6. Redundant child stripped when ancestor folder is also dragged
+            var nestedPlan = ProjectExplorerDropHelper.PlanDrop(
+                folderBNode,
+                new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.TreeRows, [folderA, fileInSub]),
+                [folderANode, fileInSubNode],
+                isCopy: false);
+            Assert.True(nestedPlan.IsActionable);
+            Assert.Equal([folderA], nestedPlan.Files);
+
+            // 7. External file drop is NOT filtered by tree selection
+            var externalPlan = ProjectExplorerDropHelper.PlanDrop(
+                folderBNode,
+                new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.ExternalFiles, [externalFile]),
+                [fileInANode],
+                isCopy: false);
+            Assert.True(externalPlan.IsActionable);
+            Assert.Equal([externalFile], externalPlan.Files);
         }
         finally
         {

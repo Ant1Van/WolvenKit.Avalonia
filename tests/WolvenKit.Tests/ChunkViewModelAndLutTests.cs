@@ -325,4 +325,76 @@ public sealed class ChunkViewModelAndLutTests
             appScript.RemoveFromCache(scriptPath);
         }
     }
+
+    [Fact]
+    public void RedTreeView_DragAndDrop_MovesAndDuplicatesArrayElementsRespectingGuards()
+    {
+        using var host = GenericHost.CreateHostBuilder([]).Build();
+        var chunkFactory = host.Services.GetRequiredService<IChunkViewmodelFactory>();
+        var docFactory = host.Services.GetRequiredService<IDocumentViewmodelFactory>();
+        var appVm = host.Services.GetRequiredService<AppViewModel>();
+
+        var appearance = new meshMeshAppearance { Name = "default" };
+        appearance.ChunkMaterials.Add("alpha");
+        appearance.ChunkMaterials.Add("beta");
+        appearance.ChunkMaterials.Add("gamma");
+
+        using var doc = docFactory.RedDocumentViewModel(new CR2WFile { RootChunk = appearance }, "test.mesh", appVm, isReadOnly: false);
+        var tab = Assert.IsType<RDTDataViewModel>(doc.GetMainFile());
+        var rootChunk = Assert.Single(tab.Chunks);
+        rootChunk.CalculateProperties();
+        var arrayChunk = rootChunk.GetPropertyChild("chunkMaterials")!;
+        arrayChunk.CalculateProperties();
+        Assert.Equal(3, arrayChunk.Properties.Count);
+
+        var alpha = arrayChunk.Properties[0];
+        var gamma = arrayChunk.Properties[2];
+
+        // Self-drop is rejected
+        Assert.False(WolvenKit.Desktop.Views.Tools.RedTreeView.CanDrop(alpha, alpha, isDuplicate: false));
+        // Valid move & duplicate in CArray<>
+        Assert.True(WolvenKit.Desktop.Views.Tools.RedTreeView.CanDrop(alpha, gamma, isDuplicate: false));
+        Assert.True(WolvenKit.Desktop.Views.Tools.RedTreeView.CanDrop(alpha, gamma, isDuplicate: true));
+
+        // 1. Move "alpha" below "gamma" -> ["beta", "gamma", "alpha"]
+        var moved = WolvenKit.Desktop.Views.Tools.RedTreeView.ExecuteDrop(
+            [alpha],
+            gamma,
+            dropBelow: true,
+            isDuplicate: false);
+        Assert.Equal(1, moved);
+        Assert.Equal(["beta", "gamma", "alpha"], appearance.ChunkMaterials.Select(s => s.GetResolvedText() ?? "").ToArray());
+
+        // 2. Ctrl-duplicate "beta" when user cancels confirmation -> no-op
+        arrayChunk.RecalculateProperties();
+        var cancelled = WolvenKit.Desktop.Views.Tools.RedTreeView.ExecuteDrop(
+            [arrayChunk.Properties[0]],
+            arrayChunk.Properties[2],
+            dropBelow: false,
+            isDuplicate: true,
+            confirmDuplicate: _ => false);
+        Assert.Equal(0, cancelled);
+        Assert.Equal(3, appearance.ChunkMaterials.Count);
+
+        // 3. Ctrl-duplicate "beta" above "alpha" when confirmed -> ["beta", "gamma", "beta", "alpha"]
+        var duplicated = WolvenKit.Desktop.Views.Tools.RedTreeView.ExecuteDrop(
+            [arrayChunk.Properties[0]],
+            arrayChunk.Properties[2],
+            dropBelow: false,
+            isDuplicate: true,
+            confirmDuplicate: _ => true);
+        Assert.Equal(1, duplicated);
+        Assert.Equal(["beta", "gamma", "beta", "alpha"], appearance.ChunkMaterials.Select(s => s.GetResolvedText() ?? "").ToArray());
+
+        // 4. Read-only parent rejects both move and duplicate
+        arrayChunk.IsReadOnly = true;
+        Assert.False(WolvenKit.Desktop.Views.Tools.RedTreeView.CanDrop(arrayChunk.Properties[0], arrayChunk.Properties[1], isDuplicate: false));
+        Assert.False(WolvenKit.Desktop.Views.Tools.RedTreeView.CanDrop(arrayChunk.Properties[0], arrayChunk.Properties[1], isDuplicate: true));
+
+        // 5. Full CStatic<CString> rejects duplicate
+        var staticArr = new CStatic<CString>(2) { "one", "two" };
+        var staticChunk = chunkFactory.ChunkViewModel(staticArr, "fixed", appVm);
+        staticChunk.CalculateProperties();
+        Assert.False(WolvenKit.Desktop.Views.Tools.RedTreeView.CanDrop(staticChunk.Properties[0], staticChunk.Properties[1], isDuplicate: true));
+    }
 }

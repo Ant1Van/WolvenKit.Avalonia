@@ -6,6 +6,7 @@ using WolvenKit.Desktop;
 using WolvenKit.Desktop.Docking;
 using WolvenKit.Desktop.Views.Controls;
 using WolvenKit.Desktop.Views.Documents;
+using WolvenKit.Desktop.Views.Tools;
 using WolvenKit.Desktop.Views.GraphEditor;
 using WolvenKit.Desktop.Views.Templates;
 using WolvenKit.Desktop.Views.Timeline;
@@ -182,5 +183,55 @@ public class DocumentEditorsAndGraphsTests
         var doc = new XmlDocument();
         doc.Load(xshdPath);
         Assert.Equal("SyntaxDefinition", doc.DocumentElement?.LocalName);
+    }
+
+    [Fact]
+    public void RedColorPicker_HdrDecomposeAndCompose_RoundTripsSdrBrightHdrAndNegativeExposure()
+    {
+        // 1. SDR color stays at 0 EV
+        var (sdrBase, sdrEv) = RedColorPicker.DecomposeHdrColor(0.5f, 0.25f, 1.0f, 0.8f);
+        Assert.Equal(0f, sdrEv, precision: 3);
+        var (sr, sg, sb, sa) = RedColorPicker.ComposeHdrColor(sdrBase, sdrEv);
+        Assert.InRange(MathF.Abs(sr - 0.5f), 0f, 0.01f);
+        Assert.InRange(MathF.Abs(sg - 0.25f), 0f, 0.01f);
+        Assert.InRange(MathF.Abs(sb - 1.0f), 0f, 0.01f);
+        Assert.InRange(MathF.Abs(sa - 0.8f), 0f, 0.01f);
+
+        // 2. Bright emissive HDR color (R=8.0, G=2.0, B=0.5) -> EV = log2(8) = 3.0
+        var (hdrBase, hdrEv) = RedColorPicker.DecomposeHdrColor(8.0f, 2.0f, 0.5f, 1.0f);
+        Assert.InRange(MathF.Abs(hdrEv - 3.0f), 0f, 0.001f);
+        Assert.Equal(255, hdrBase.R);
+        var (hr, hg, hb, ha) = RedColorPicker.ComposeHdrColor(hdrBase, hdrEv);
+        Assert.InRange(MathF.Abs(hr - 8.0f), 0f, 0.05f);
+        Assert.InRange(MathF.Abs(hg - 2.0f), 0f, 0.05f);
+        Assert.InRange(MathF.Abs(hb - 0.5f), 0f, 0.05f);
+        Assert.InRange(MathF.Abs(ha - 1.0f), 0f, 0.01f);
+
+        // 3. Negative exposure scales down cleanly (white @ -2 EV -> 0.25)
+        var (nr, ng, nb, na) = RedColorPicker.ComposeHdrColor(Avalonia.Media.Colors.White, -2.0f);
+        Assert.Equal(0.25f, nr, precision: 3);
+        Assert.Equal(0.25f, ng, precision: 3);
+        Assert.Equal(0.25f, nb, precision: 3);
+        Assert.Equal(1.0f, na, precision: 3);
+
+        // 4. Black / zero stays at 0 EV
+        var (blackBase, blackEv) = RedColorPicker.DecomposeHdrColor(0f, 0f, 0f, 1f);
+        Assert.Equal(0f, blackEv, precision: 3);
+        Assert.Equal(0, blackBase.R);
+        Assert.Equal(0, blackBase.G);
+        Assert.Equal(0, blackBase.B);
+
+        // 5. CColor <-> Avalonia Color conversion
+        var ccolor = new WolvenKit.RED4.Types.CColor { Red = 12, Green = 34, Blue = 56, Alpha = 200 };
+        var avColor = RedColorPicker.ToAvaloniaColor(ccolor);
+        Assert.Equal(12, avColor.R);
+        Assert.Equal(34, avColor.G);
+        Assert.Equal(56, avColor.B);
+        Assert.Equal(200, avColor.A);
+        var roundTripped = RedColorPicker.ToCColor(avColor);
+        Assert.Equal((byte)12, (byte)roundTripped.Red);
+        Assert.Equal((byte)34, (byte)roundTripped.Green);
+        Assert.Equal((byte)56, (byte)roundTripped.Blue);
+        Assert.Equal((byte)200, (byte)roundTripped.Alpha);
     }
 }

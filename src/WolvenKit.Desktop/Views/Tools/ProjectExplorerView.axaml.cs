@@ -14,8 +14,11 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Messaging;
+using WolvenKit.Core.Interfaces;
 using WolvenKit.App.Extensions;
 using WolvenKit.App.Helpers;
 using WolvenKit.App.Models;
@@ -66,6 +69,24 @@ public partial class ProjectExplorerView : UserControl,
     private bool _syncingSelection;
     private ProjectExplorerViewModel.LoadingMode _loadingMode = ProjectExplorerViewModel.LoadingMode.Ready;
 
+    // Drag & Drop state
+    private static readonly DataFormat<string> ProjectExplorerNodesFormat =
+        DataFormat.CreateStringApplicationFormat(ProjectExplorerDropHelper.TreeNodeDataFormat);
+    private static readonly IBrush DropHighlightBackground = new SolidColorBrush(Color.FromArgb(48, 82, 241, 255));
+    private static readonly IBrush DropHighlightBorder = new SolidColorBrush(Color.Parse("#52F1FF"));
+    private const double DragStartThreshold = 6.0;
+
+    private Point _dragStartPoint;
+    private PointerPressedEventArgs? _dragStartEventArgs;
+    private FileSystemModel? _dragCandidateModel;
+    private Control? _dragSourceControl;
+    private bool _isDragging;
+    private IReadOnlyList<string>? _activeInternalDragPaths;
+    private Control? _dropHighlightItem;
+    private IBrush? _dropHighlightSavedBackground;
+    private IBrush? _dropHighlightSavedBorderBrush;
+    private Thickness _dropHighlightSavedBorderThickness;
+
     public ProjectExplorerView()
     {
         InitializeComponent();
@@ -91,6 +112,9 @@ public partial class ProjectExplorerView : UserControl,
         TreeGrid.RowToggleRequested += OnTreeRowToggleRequested;
         TreeGrid.RowActivated += OnTreeRowActivated;
         TreeGrid.RowsSelectionChanged += OnTreeRowsSelectionChanged;
+
+        ConfigureDragAndDrop(TreeGrid.InnerListBox);
+        ConfigureDragAndDrop(TreeGridFlat);
 
         WeakReferenceMessenger.Default.RegisterAll(this);
 
@@ -1002,4 +1026,329 @@ public partial class ProjectExplorerView : UserControl,
             e.Handled = true;
         }
     }
+
+    #region Drag & Drop
+
+    private void ConfigureDragAndDrop(Control target)
+    {
+        DragDrop.SetAllowDrop(target, true);
+        target.AddHandler(PointerPressedEvent, OnListBoxPointerPressed, RoutingStrategies.Tunnel);
+        target.AddHandler(PointerMovedEvent, OnListBoxPointerMoved, RoutingStrategies.Tunnel);
+        target.AddHandler(PointerReleasedEvent, OnListBoxPointerReleased, RoutingStrategies.Tunnel);
+        target.AddHandler(DragDrop.DragOverEvent, OnListBoxDragOver);
+        target.AddHandler(DragDrop.DragLeaveEvent, OnListBoxDragLeave);
+        target.AddHandler(DragDrop.DropEvent, OnListBoxDrop);
+    }
+
+    private void OnListBoxPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _dragCandidateModel = null;
+        _dragSourceControl = null;
+        _dragStartEventArgs = null;
+
+        if (_isDragging || _vm is null || sender is not Control control)
+        {
+            return;
+        }
+
+        var props = e.GetCurrentPoint(control).Properties;
+        if (!props.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        if (e.Source is Visual sourceVisual)
+        {
+            // Do not hijack clicks on expander buttons or scrollbar thumbs
+            if (sourceVisual.FindAncestorOfType<Avalonia.Controls.Primitives.ToggleButton>() is not null ||
+                sourceVisual.FindAncestorOfType<Avalonia.Controls.Primitives.ScrollBar>() is not null)
+            {
+                return;
+            }
+
+            var item = FindRowContainer(sourceVisual);
+            var model = ExtractFileSystemModel(item?.DataContext);
+            if (model is not null && model.Parent is not null)
+            {
+                _dragStartPoint = e.GetPosition(control);
+                _dragStartEventArgs = e;
+                _dragCandidateModel = model;
+                _dragSourceControl = control;
+            }
+        }
+    }
+
+    private void OnListBoxPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _dragCandidateModel = null;
+        _dragSourceControl = null;
+        _dragStartEventArgs = null;
+    }
+
+    private async void OnListBoxPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_isDragging || _dragCandidateModel is null || _dragSourceControl is null || _dragStartEventArgs is null || _vm is null)
+        {
+            return;
+        }
+
+        if (!e.GetCurrentPoint(_dragSourceControl).Properties.IsLeftButtonPressed)
+        {
+            _dragCandidateModel = null;
+            _dragSourceControl = null;
+            _dragStartEventArgs = null;
+            return;
+        }
+
+        var currentPos = e.GetPosition(_dragSourceControl);
+        var delta = currentPos - _dragStartPoint;
+        if (Math.Abs(delta.X) < DragStartThreshold && Math.Abs(delta.Y) < DragStartThreshold)
+        {
+            return;
+        }
+
+        var candidate = _dragCandidateModel;
+        var triggerEvent = _dragStartEventArgs;
+        _dragCandidateModel = null;
+        _dragSourceControl = null;
+        _dragStartEventArgs = null;
+
+        var selected = GetSelectedFileSystemModels();
+        var draggedModels = selected.Contains(candidate)
+            ? selected.Where(static m => m.Parent is not null).ToList()
+            : new List<FileSystemModel> { candidate };
+
+        if (draggedModels.Count == 0)
+        {
+            return;
+        }
+
+        var paths = draggedModels.Select(static m => m.FullName).ToList();
+
+        _isDragging = true;
+        _vm.IsDragging = true;
+        _activeInternalDragPaths = paths;
+        try
+        {
+            var dataTransfer = new DataTransfer();
+            dataTransfer.Add(DataTransferItem.Create(ProjectExplorerNodesFormat, string.Join('\n', paths)));
+            await DragDrop.DoDragDropAsync(triggerEvent, dataTransfer, DragDropEffects.Move | DragDropEffects.Copy);
+        }
+        catch (Exception ex)
+        {
+            (Splat.Locator.Current.GetService(typeof(ILoggerService)) as ILoggerService)?.Warning($"Drag & drop failed: {ex.Message}");
+        }
+        finally
+        {
+            ClearDropHighlight();
+            _activeInternalDragPaths = null;
+            _isDragging = false;
+            if (_vm is not null)
+            {
+                _vm.IsDragging = false;
+            }
+        }
+    }
+
+    private void OnListBoxDragOver(object? sender, DragEventArgs e)
+    {
+        if (_vm is null)
+        {
+            e.DragEffects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        var item = FindRowContainer(e.Source as Visual);
+        var targetModel = ExtractFileSystemModel(item?.DataContext);
+        var payload = ReadDropPayload(e);
+        var isCopy = IsCopyGesture(e.KeyModifiers);
+        var plan = ProjectExplorerDropHelper.PlanDrop(targetModel, payload, GetSelectedFileSystemModels(), isCopy);
+
+        if (plan.IsActionable)
+        {
+            e.DragEffects = isCopy ? DragDropEffects.Copy : DragDropEffects.Move;
+            SetDropHighlight(item);
+        }
+        else
+        {
+            e.DragEffects = DragDropEffects.None;
+            ClearDropHighlight();
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnListBoxDragLeave(object? sender, DragEventArgs e)
+    {
+        ClearDropHighlight();
+    }
+
+    private void OnListBoxDrop(object? sender, DragEventArgs e)
+    {
+        ClearDropHighlight();
+
+        if (_vm is null)
+        {
+            e.DragEffects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        var item = FindRowContainer(e.Source as Visual);
+        var targetModel = ExtractFileSystemModel(item?.DataContext);
+        var payload = ReadDropPayload(e);
+        var isCopy = IsCopyGesture(e.KeyModifiers);
+        var plan = ProjectExplorerDropHelper.PlanDrop(targetModel, payload, GetSelectedFileSystemModels(), isCopy);
+
+        ReportDropRefusals(plan);
+
+        if (!plan.IsActionable || plan.TargetDirectory is null)
+        {
+            e.DragEffects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        _vm.ProcessFileAction(plan.Files, plan.TargetDirectory, isCopyOverride: isCopy);
+        e.DragEffects = isCopy ? DragDropEffects.Copy : DragDropEffects.Move;
+        e.Handled = true;
+    }
+
+    private ProjectExplorerDropHelper.DropPayload ReadDropPayload(DragEventArgs e)
+    {
+        var internalData = e.DataTransfer.TryGetValue(ProjectExplorerNodesFormat);
+        if (!string.IsNullOrEmpty(internalData))
+        {
+            var paths = internalData.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.TreeRows, paths);
+        }
+
+        if (_activeInternalDragPaths is { Count: > 0 })
+        {
+            return new ProjectExplorerDropHelper.DropPayload(
+                ProjectExplorerDropHelper.DropSource.TreeRows,
+                _activeInternalDragPaths);
+        }
+
+        var storageItems = e.DataTransfer.TryGetFiles();
+        if (storageItems is { Length: > 0 })
+        {
+            var externalPaths = storageItems
+                .Select(static s => s.TryGetLocalPath())
+                .Where(static p => !string.IsNullOrWhiteSpace(p))
+                .Cast<string>()
+                .ToList();
+            if (externalPaths.Count > 0)
+            {
+                return new ProjectExplorerDropHelper.DropPayload(
+                    ProjectExplorerDropHelper.DropSource.ExternalFiles,
+                    externalPaths);
+            }
+        }
+
+        return new ProjectExplorerDropHelper.DropPayload(ProjectExplorerDropHelper.DropSource.None, []);
+    }
+
+    private void ReportDropRefusals(ProjectExplorerDropHelper.DropPlan plan)
+    {
+        var logger = Splat.Locator.Current.GetService(typeof(ILoggerService)) as ILoggerService;
+        if (logger is null)
+        {
+            return;
+        }
+
+        if (plan.Rejection == ProjectExplorerDropHelper.DropRejection.ProjectRoot)
+        {
+            logger.Warning("Cannot drop files into the project root. Drop them into archive, raw, or resources.");
+            return;
+        }
+
+        foreach (var dir in plan.RefusedDirectories)
+        {
+            logger.Warning($"Cannot move directory '{Path.GetFileName(dir)}' into one of its own subdirectories.");
+        }
+    }
+
+    private IReadOnlyList<FileSystemModel> GetSelectedFileSystemModels()
+    {
+        if (_vm is null)
+        {
+            return [];
+        }
+
+        var list = _vm.SelectedItems?.OfType<FileSystemModel>().ToList() ?? [];
+        if (list.Count == 0 && _vm.SelectedItem is not null)
+        {
+            list.Add(_vm.SelectedItem);
+        }
+
+        return list;
+    }
+
+    private static Control? FindRowContainer(Visual? visual)
+    {
+        if (visual is null)
+        {
+            return null;
+        }
+
+        return (Control?)visual.FindAncestorOfType<ListBoxItem>()
+            ?? visual.FindAncestorOfType<DataGridRow>();
+    }
+
+    private static FileSystemModel? ExtractFileSystemModel(object? dataContext) =>
+        dataContext switch
+        {
+            FlatTreeRow { Item: FileSystemModel m } => m,
+            FileSystemModel m => m,
+            _ => null
+        };
+
+    private static bool IsCopyGesture(KeyModifiers modifiers) =>
+        modifiers.HasFlag(KeyModifiers.Control)
+        || modifiers.HasFlag(KeyModifiers.Meta)
+        || modifiers.HasFlag(KeyModifiers.Alt);
+
+    private void SetDropHighlight(Control? item)
+    {
+        if (ReferenceEquals(_dropHighlightItem, item))
+        {
+            return;
+        }
+
+        ClearDropHighlight();
+        if (item is not Avalonia.Controls.Primitives.TemplatedControl templated)
+        {
+            return;
+        }
+
+        _dropHighlightItem = item;
+        _dropHighlightSavedBackground = templated.Background;
+        _dropHighlightSavedBorderBrush = templated.BorderBrush;
+        _dropHighlightSavedBorderThickness = templated.BorderThickness;
+
+        templated.Background = DropHighlightBackground;
+        templated.BorderBrush = DropHighlightBorder;
+        templated.BorderThickness = new Thickness(1);
+    }
+
+    private void ClearDropHighlight()
+    {
+        if (_dropHighlightItem is not Avalonia.Controls.Primitives.TemplatedControl templated)
+        {
+            _dropHighlightItem = null;
+            return;
+        }
+
+        templated.Background = _dropHighlightSavedBackground;
+        templated.BorderBrush = _dropHighlightSavedBorderBrush;
+        templated.BorderThickness = _dropHighlightSavedBorderThickness;
+        _dropHighlightItem = null;
+        _dropHighlightSavedBackground = null;
+        _dropHighlightSavedBorderBrush = null;
+        _dropHighlightSavedBorderThickness = default;
+    }
+
+    #endregion
 }
