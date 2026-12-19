@@ -123,12 +123,12 @@ def main():
         content = (KRAKEN / name).read_text(encoding="utf-8")
         if name == "kraken.h":
             if sys.platform.startswith("linux"):
-                apple_guard = '#ifdef __APPLE__\n#include <simde/x86/sse.h>'
+                apple_guard = '#ifdef __APPLE__\n#include <simde/x86/sse.h>\n#include <simde/x86/sse2.h>\n#endif'
                 if apple_guard not in content:
                     raise SystemExit("The pinned SIMDe include guard was not found.")
                 content = content.replace(
                     apple_guard,
-                    '#if defined(__APPLE__) || (defined(__linux__) && defined(__aarch64__))\n#include <simde/x86/sse.h>',
+                    '#if defined(__APPLE__) || (defined(__linux__) && defined(__aarch64__))\n#include <simde/x86/sse.h>\n#include <simde/x86/sse2.h>\n#elif defined(__linux__) && defined(__x86_64__)\n#include <emmintrin.h>\n#endif',
                     1,
                 )
             content = (
