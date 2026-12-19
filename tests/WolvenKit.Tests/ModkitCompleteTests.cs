@@ -231,7 +231,12 @@ public sealed class ModkitCompleteTests
             Assert.True(File.Exists(modToolsOpusFile), $"Expected ModTools exported .opus at {modToolsOpusFile}");
             Assert.True(new FileInfo(modToolsOpusFile).Length > 0);
 
-            // 2. When native wwtools is available (Windows x64 / Linux x64), also verify full .wem -> .Ogg and .Wav export
+            // 2. When native wwtools is available (macOS ARM64 / Linux ARM64 / Windows x64 / Linux x64), verify full .wem -> .Ogg and .Wav export
+            var nativeWwtoolsName = OperatingSystem.IsMacOS() ? "libwwtools.dylib"
+                : OperatingSystem.IsWindows() ? "wwtools.dll"
+                : "libwwtools.so";
+            var hasNativeWwtools = File.Exists(Path.Combine(AppContext.BaseDirectory, nativeWwtoolsName));
+
             FileEntry? convertibleWem = null;
             byte[]? wemBytes = null;
             foreach (var candidate in archiveManager.Archives.Items
@@ -249,6 +254,12 @@ public sealed class ModkitCompleteTests
                     wemBytes = data;
                     break;
                 }
+            }
+
+            if (hasNativeWwtools)
+            {
+                Assert.NotNull(convertibleWem);
+                Assert.NotNull(wemBytes);
             }
 
             if (convertibleWem is not null && wemBytes is not null)
@@ -275,6 +286,11 @@ public sealed class ModkitCompleteTests
                 var wavBytes = await File.ReadAllBytesAsync(exportedWav);
                 Assert.Equal("RIFF", Encoding.ASCII.GetString(wavBytes, 0, 4));
                 Assert.Equal("WAVE", Encoding.ASCII.GetString(wavBytes, 8, 4));
+
+                var waveform = WolvenKit.Desktop.Views.Tools.AudioWaveformAnalyzer.ExtractFromWavFile(exportedWav);
+                Assert.NotNull(waveform);
+                Assert.True(waveform!.Duration.TotalMilliseconds > 10);
+                Assert.True(waveform.SampleRate >= 8000);
             }
         }
         finally

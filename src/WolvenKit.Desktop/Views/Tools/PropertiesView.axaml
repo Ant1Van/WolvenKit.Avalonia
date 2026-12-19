@@ -129,86 +129,11 @@
             </Border>
         </TabItem>
 
-        <!-- Tab 2: Audio (upstream AudioPlayerView.xaml 1:1 layout) -->
+        <!-- Tab 2: Audio (1:1 upstream AudioPlayerView.xaml embedded) -->
         <TabItem
             Header="Audio"
             IsEnabled="{Binding IsAudioPreviewVisible}">
-            <Border
-                Background="{StaticResource ContentBackground}"
-                BorderBrush="{StaticResource ContentBackgroundAlt4}"
-                BorderThickness="0,1,0,0"
-                Padding="5">
-                <Grid RowDefinitions="Auto,*,Auto">
-                    <TextBlock
-                        x:Name="AudioTitleText"
-                        Grid.Row="0"
-                        Margin="{DynamicResource WolvenKitMargin}"
-                        HorizontalAlignment="Center"
-                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
-                        FontWeight="Bold"
-                        TextTrimming="CharacterEllipsis" />
-
-                    <Border
-                        Grid.Row="1"
-                        Margin="8,4"
-                        Background="#121212"
-                        BorderBrush="{StaticResource ContentBackgroundAlt3}"
-                        BorderThickness="1"
-                        CornerRadius="2">
-                        <StackPanel
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Spacing="4">
-                            <templates:IconBox
-                                HorizontalAlignment="Center"
-                                IconPack="Material"
-                                Kind="VolumeHigh"
-                                Foreground="{StaticResource WolvenKitCyan}"
-                                Size="24" />
-                            <TextBlock
-                                x:Name="AudioInfoText"
-                                HorizontalAlignment="Center"
-                                FontSize="{DynamicResource WolvenKitFontSubTitle}"
-                                Foreground="{StaticResource ForegroundColor_Grey1}"
-                                Text="Select a .wem audio file to preview" />
-                        </StackPanel>
-                    </Border>
-
-                    <StackPanel
-                        Grid.Row="2"
-                        Margin="{DynamicResource WolvenKitMarginVertical}"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Orientation="Horizontal"
-                        Spacing="12">
-                        <Button
-                            x:Name="AudioPlayButton"
-                            Classes="wk-custom"
-                            Padding="4"
-                            Click="OnAudioPlayClick"
-                            ToolTip.Tip="Play audio">
-                            <templates:IconBox
-                                IconPack="Material"
-                                Kind="Play"
-                                Foreground="{StaticResource WolvenKitGreen}"
-                                Size="{DynamicResource WolvenKitIconTiny}" />
-                        </Button>
-
-                        <Button
-                            x:Name="AudioStopButton"
-                            Classes="wk-custom"
-                            Padding="4"
-                            Click="OnAudioStopClick"
-                            ToolTip.Tip="Stop audio">
-                            <templates:IconBox
-                                IconPack="Material"
-                                Kind="Stop"
-                                Foreground="{StaticResource WolvenKitRed}"
-                                Size="{DynamicResource WolvenKitIconTiny}" />
-                        </Button>
-                    </StackPanel>
-                </Grid>
-            </Border>
+            <local:AudioPlayerView x:Name="AudioPlayer" />
         </TabItem>
 
         <!-- Tab 3: Image (2D zoom/pan preview matching upstream ImageCanvas) -->

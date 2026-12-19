@@ -100,18 +100,21 @@ This page describes the **technical direction** of WolvenKit Avalonia, not a rel
 - **Batch 3B (1:1 Graph Workspaces & Timeline):** Rewrote `GraphEditorView` to a full-bleed Nodify-style canvas (`20×20`/`160×160` grid, thread-safe `ImmutableSolidColorBrush` 50-pair `GraphNodeStyling`, emoji icons, `Details`, floating `NodeIdText` + `Notable Point`/`Player Involved` pills, `PathType` wire thickness, comment groups with inline edit/resize/8 colors), ported floating searchable `GraphActionPalette` + `GraphNodeCreationCatalog`, `SectionTimelineView`, `NodePropertiesView`, `SceneGraphView`, `QuestPhaseGraphView` (with floating phase `Breadcrumb`), `BehaviorGraphView`, and `RDTGraphView2`.
 - **Batch 3C (2D Media Viewers & WScript Editor):** `ImageCanvas`, `RDTTextureView` (`.xbm`/LUT `.cube`), `RDTInkAtlasView` (clickable cyan sprite overlays, live `PartName` edit, Redscript snippet, PNG export), `RDTLayeredTextureView` (`.mlmask`/`CTextureArray`/`CReflectionProbeDataResource`), full 2D `RDTWidgetView` (`.inkwidget` renderer, pixel grid, Style/Theme, Animations, live `inkTextWidgets` edit, XML & PNG export), and `WScriptDocumentView` (`AvaloniaEdit` + bundled `JavaScript-DarkMode.xshd` + host-object autocomplete + `Run`/`Debug`/`Stop`/`Reload UI`).
 
+### 14. UI Sprint 4 — 1:1 Dialogs, Modding Wizards, `Interactions` (30/30) & `AudioPlayerView`
+- **Status:** **Verified** on **macOS ARM64** (automated tests including `UiSprint4DialogTests`, `verify.py` `EXIT CODE 0`, and live macOS visual QA); **Cross-publish verified** on **Windows x64**, **Linux x64**, and **Linux ARM64**.
+- **Batch 4A (All 12 `ActiveDialog` Overlays + 11 Core Workflow Windows):** Ported `NewFileView`, `TypeSelectorDialog`, `CreateTemplateFromChunkDialog`, `RedTypeTemplateManagerView`, `ScriptManagerView`, `SoundModdingView`, `ExtractEmbeddedFileDialog`, `ImportArgsDialog`, `ExportArgsDialog` (12/12 non-MSIX overlays mapped in `MainView.axaml`), shared `RedTypeTemplateDropdown`, extended `ImportExportArgsEditor` (supporting `LaunchProfile`, `ScriptSettingsDictionary`, and collection pickers), plus `ChooseCollectionView`, `LaunchProfilesView`, `MaterialsRepositoryDialog` (Depot Generator), `DeleteOrMoveFilesListDialogView`, `RenameDialog`, `FolderPathInputDialogView`, `SceneInputDialogView`, `DialogueImportDialogView`, `ScriptSettingsWindow`, `SearchAndReplaceDialogView`, and `SaveGameSelectionDialog`.
+- **Batch 4B (15 Modding Generators & CR2W Wizards + 30/30 `Interactions`):** Ported shared `FilterableDropdownControl` and `FilterableChecklistControl`, plus `AddArchiveXlFilesDialog`, `CreatePhotoModeAppDialog`, `AddInkatlasDialog`, `AddPropFileDialog`, `AddQuestDialog`, `AddRadioExtFilesDialogView`, `ShowNewPlayerHeadDialog`, `AddItemsToStoreDialog`, `CopyMeshAppearancesDialog`, `DeleteOrDuplicateComponentDialog`, `ChangeComponentPropertiesDialog`, `CreateMaterialsDialog`, `ConvertHairToCCXLMaterialsDialog`, `SelectFacialAnimationPathDialog`, and `LocalizationStringPopup`. Removed all `NotifyNotYetPorted` stubs (**30/30** upstream `Interactions` delegates live) and wired all `File → Generate files`, `Project → Utilities`, and `RedDocumentViewMenuBar` actions.
+- **Batch 4C (`AudioPlayerView`, Native ARM64 `libwwtools`, Performance & Cross-Platform Fixes):** Ported 1:1 `AudioPlayerView` + `AudioWaveformControl` (`Spectrum Analyzer`, `Polygon WaveForm`, `Polyline WaveForm`, Play/Pause/Stop) embedded in `Properties → Audio`; vendored minimal `WolvenKit/wwise-audio-tools` (`ww2ogg` + `revorb` + static `libogg`/`libvorbis`) into `native/third_party/wwtools/` and built native ARM64 `libwwtools.dylib` (`_get_wem_to_ogg_size`, `_wem_to_ogg`) for live `.wem` → `.ogg`/`.wav` decoding and playback on macOS/Linux ARM64; eliminated `.xbm`/`.inkatlas` ~1s UI freeze via parallel BC decode, direct RGBA `WriteableBitmap`, and off-UI-thread loading; fixed Unix `/` path validation in `FilepathValidationTools`, project-switching dock detach in `DockPaneViewLocator`/`DockingAdapter`, `ProjectManager` UI-thread/duplicate-timestamp safety, and 1:1 `ProjectWizardView` `ProjectName → ModName` sync.
+
 ## Next engineering priorities
 
-### 1. UI Sprint 4 — Dialogs, Wizards, `Interactions.cs` & Audio Player
-- Port the 13 in-window overlay dialogs (`ActiveDialog`), 28 modal wizard windows, and wire all 30 `Interactions.cs` delegates in `MainView`, plus cross-platform `AudioPlayerView` for `Properties → Audio`.
+### 1. UI Sprint 5 — Final 1:1 Polish & Legacy Cleanup
+- Retire legacy prototype `MainWindow.axaml` / `TexturePreviewView.cs` / `NewFileDialog.cs` / `ProjectSettingsDialog.axaml`, polish Growl/Toast notifications, and run final UI scale audit.
 
-### 2. UI Sprint 5 — Final 1:1 Polish & Legacy Cleanup
-- Retire legacy prototype `MainWindow.axaml` / `TexturePreviewView.cs`, verify all `MenuBar`/`Ribbon` actions end-to-end, Growl/Toast notifications, and UI scale parity.
-
-### 3. Phase 4 — Cross-platform 3D rendering architecture (`RDTMeshView`)
+### 2. Phase 4 — Cross-platform 3D rendering architecture (`RDTMeshView`)
 - Shared REDengine scene preparation layer (geometry, materials, textures, skeletons, shaders) feeding a unified cross-platform Vulkan backend (+ bundled MoltenVK on macOS ARM64).
 
-### 4. Cross-platform physical runtime & CI
+### 3. Cross-platform physical runtime & CI
 - Physically verify the new 1:1 Avalonia UI, Modkit, Graph Editor, and WScript features on **Windows x64**, **Linux ARM64**, and **Linux x64** (`libkraken.so`).
 - Expand automated cross-platform CI across macOS ARM64, Windows x64, and Linux.
 

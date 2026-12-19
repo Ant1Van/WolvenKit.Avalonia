@@ -1,0 +1,121 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Tools"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Tools.AudioPlayerView"
+    Background="{StaticResource ContentBackground}">
+
+    <!-- 1:1 layout of upstream Views/Tools/AudioPlayerView.xaml -->
+    <Border
+        BorderBrush="{StaticResource ContentBackgroundAlt4}"
+        BorderThickness="1">
+        <Grid Margin="5" RowDefinitions="Auto,*,Auto">
+            <!-- Row 0: Title + Status -->
+            <StackPanel
+                Grid.Row="0"
+                Margin="{DynamicResource WolvenKitMargin}"
+                HorizontalAlignment="Center"
+                Spacing="2">
+                <TextBlock
+                    x:Name="FileNameText"
+                    HorizontalAlignment="Center"
+                    FontWeight="Bold"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    x:Name="StatusText"
+                    HorizontalAlignment="Center"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    Foreground="{StaticResource ForegroundColor_Grey1}"
+                    Text="Select a .wem audio file to preview" />
+            </StackPanel>
+
+            <!-- Row 1: Waveform / Spectrum Visualizer -->
+            <Border
+                Grid.Row="1"
+                Margin="4,2"
+                Background="#121212"
+                BorderBrush="{StaticResource ContentBackgroundAlt3}"
+                BorderThickness="1"
+                CornerRadius="2">
+                <Grid>
+                    <local:AudioWaveformControl x:Name="WaveformCanvas" />
+                    <StackPanel
+                        x:Name="EmptyStatePanel"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="4">
+                        <templates:IconBox
+                            HorizontalAlignment="Center"
+                            IconPack="Material"
+                            Kind="VolumeHigh"
+                            Foreground="{StaticResource WolvenKitCyan}"
+                            Size="24" />
+                        <TextBlock
+                            x:Name="EmptyStateText"
+                            HorizontalAlignment="Center"
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            Foreground="{StaticResource ForegroundColor_Grey1}"
+                            Text="No audio loaded" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Row 2: Transport Buttons + Visualization Selector (exact upstream order) -->
+            <StackPanel
+                Grid.Row="2"
+                Margin="{DynamicResource WolvenKitMarginVertical}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="8">
+
+                <Button
+                    x:Name="PlayButton"
+                    Classes="wk-custom"
+                    Padding="4"
+                    ToolTip.Tip="Play"
+                    Click="PlayButton_OnClick">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Play"
+                        Size="{DynamicResource WolvenKitIconTiny}"
+                        Foreground="{StaticResource WolvenKitGreen}" />
+                </Button>
+
+                <Button
+                    x:Name="PauseButton"
+                    Classes="wk-custom"
+                    Padding="4"
+                    ToolTip.Tip="Pause / Resume"
+                    Click="PauseButton_OnClick">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Pause"
+                        Size="{DynamicResource WolvenKitIconTiny}"
+                        Foreground="{StaticResource WolvenKitCyan}" />
+                </Button>
+
+                <Button
+                    x:Name="StopButton"
+                    Classes="wk-custom"
+                    Padding="4"
+                    ToolTip.Tip="Stop"
+                    Click="StopButton_OnClick">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Stop"
+                        Size="{DynamicResource WolvenKitIconTiny}"
+                        Foreground="{StaticResource WolvenKitRed}" />
+                </Button>
+
+                <ComboBox
+                    x:Name="VisualizationComboBox"
+                    Margin="4,0,0,0"
+                    MinWidth="148"
+                    SelectionChanged="VisualizationComboBox_OnSelectionChanged" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

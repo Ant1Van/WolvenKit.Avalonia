@@ -12,6 +12,12 @@
 <ItemGroup Condition="'$(WolvenKitReaderCodec)' != ''">
   <None Include="$(WolvenKitReaderCodec)" Link="native/osx-arm64/libwkcodec.dylib" CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>
+<ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX')) and Exists('../../artifacts/build/native/libwwtools.dylib')">
+  <None Include="../../artifacts/build/native/libwwtools.dylib" Link="libwwtools.dylib" CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
+<ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX')) and Exists('../../artifacts/build/native/libwkcodec.dylib') and '$(WolvenKitReaderCodec)' == ''">
+  <None Include="../../artifacts/build/native/libwkcodec.dylib" Link="native/osx-arm64/libwkcodec.dylib" CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
 <ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
   <PackageReference Include="Microsoft.ClearScript.V8.Native.osx-arm64" Version="7.4.5" />
 </ItemGroup>

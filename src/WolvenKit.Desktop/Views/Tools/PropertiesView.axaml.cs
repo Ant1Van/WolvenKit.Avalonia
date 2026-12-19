@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
@@ -13,10 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
-using WolvenKit.App.Models;
 using WolvenKit.App.ViewModels.Tools;
-using WolvenKit.Core.Wwise;
-using WolvenKit.Modkit.RED4;
 
 namespace WolvenKit.Desktop.Views.Tools;
 
@@ -33,8 +27,6 @@ public partial class PropertiesView : UserControl
     private Point _panStart;
     private double _panOriginX;
     private double _panOriginY;
-    private Process? _audioProcess;
-    private string? _tempWavPath;
 
     public PropertiesView()
     {
@@ -47,7 +39,7 @@ public partial class PropertiesView : UserControl
         };
 
         DataContextChanged += OnDataContextChanged;
-        DetachedFromVisualTree += (_, _) => StopAudioPlayback();
+        DetachedFromVisualTree += (_, _) => AudioPlayer.StopPlayback();
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -91,11 +83,7 @@ public partial class PropertiesView : UserControl
                 break;
 
             case nameof(PropertiesViewModel.AudioObject):
-                Dispatcher.UIThread.Post(() =>
-                {
-                    StopAudioPlayback();
-                    RefreshAudioDisplay();
-                });
+                Dispatcher.UIThread.Post(RefreshAudioDisplay);
                 break;
         }
     }
@@ -166,111 +154,7 @@ public partial class PropertiesView : UserControl
 
     private void RefreshAudioDisplay()
     {
-        var audio = _vm?.AudioObject;
-        if (audio is null)
-        {
-            AudioTitleText.Text = string.Empty;
-            AudioInfoText.Text = "Select a .wem audio file to preview";
-            return;
-        }
-
-        AudioTitleText.Text = audio.Title;
-        AudioInfoText.Text = $"{FileSystemModel.GetFileSizeStr(audio.Data.Length)} Wwise audio";
-    }
-
-    private void OnAudioPlayClick(object? sender, RoutedEventArgs e)
-    {
-        var audio = _vm?.AudioObject;
-        if (audio is null || audio.Data.Length == 0)
-        {
-            return;
-        }
-
-        StopAudioPlayback();
-
-        try
-        {
-            if (!Wem.TryConvert(audio.Data, out var oggBuffer) || oggBuffer.Length == 0)
-            {
-                AudioInfoText.Text = "Unable to decode WEM audio (native wwtools unavailable)";
-                return;
-            }
-
-            _tempWavPath = Path.Combine(Path.GetTempPath(), $"wk_preview_{Guid.NewGuid():N}.wav");
-            ModTools.WriteOggBufferToWav(oggBuffer, _tempWavPath);
-            var wavLength = new FileInfo(_tempWavPath).Length;
-
-            ProcessStartInfo? psi = null;
-            if (OperatingSystem.IsMacOS())
-            {
-                psi = new ProcessStartInfo("afplay", $"\"{_tempWavPath}\"") { UseShellExecute = false, CreateNoWindow = true };
-            }
-            else if (OperatingSystem.IsLinux())
-            {
-                psi = new ProcessStartInfo("aplay", $"\"{_tempWavPath}\"") { UseShellExecute = false, CreateNoWindow = true };
-            }
-            else if (OperatingSystem.IsWindows())
-            {
-                psi = new ProcessStartInfo("powershell", $"-NoProfile -Command \"(New-Object Media.SoundPlayer '{_tempWavPath}').PlaySync()\"")
-                {
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                };
-            }
-
-            if (psi is not null)
-            {
-                _audioProcess = Process.Start(psi);
-                AudioInfoText.Text = $"Playing ({FileSystemModel.GetFileSizeStr(wavLength)} WAV)";
-            }
-        }
-        catch (Exception ex)
-        {
-            AudioInfoText.Text = $"Playback failed: {ex.Message}";
-        }
-    }
-
-    private void OnAudioStopClick(object? sender, RoutedEventArgs e)
-    {
-        StopAudioPlayback();
-        RefreshAudioDisplay();
-    }
-
-    private void StopAudioPlayback()
-    {
-        try
-        {
-            if (_audioProcess is { HasExited: false })
-            {
-                _audioProcess.Kill(entireProcessTree: true);
-            }
-        }
-        catch
-        {
-            // Ignore shutdown errors
-        }
-        finally
-        {
-            _audioProcess?.Dispose();
-            _audioProcess = null;
-        }
-
-        if (_tempWavPath is not null)
-        {
-            try
-            {
-                if (File.Exists(_tempWavPath))
-                {
-                    File.Delete(_tempWavPath);
-                }
-            }
-            catch
-            {
-                // Ignore temp cleanup errors
-            }
-
-            _tempWavPath = null;
-        }
+        AudioPlayer.SetAudioObject(_vm?.AudioObject);
     }
 
     private void ResetImageTransform()
