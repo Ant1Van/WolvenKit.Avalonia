@@ -665,4 +665,26 @@
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="BoxShadow" Value="0 12 32 0 #AA000000" />
     </Style>
+
+    <!-- Growl toast notification cards (MaterialDark + WolvenKit accent palette) -->
+    <Style Selector="NotificationCard">
+        <Setter Property="Background" Value="{StaticResource ContentBackgroundAlt2}" />
+        <Setter Property="Foreground" Value="{StaticResource ForegroundColor}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderAlt}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontSize" Value="{DynamicResource WolvenKitFontSubTitle}" />
+    </Style>
+    <Style Selector="NotificationCard:information /template/ Border#PART_HeaderBar">
+        <Setter Property="Background" Value="{StaticResource WolvenKitCyan}" />
+    </Style>
+    <Style Selector="NotificationCard:success /template/ Border#PART_HeaderBar">
+        <Setter Property="Background" Value="{StaticResource WolvenKitGreen}" />
+    </Style>
+    <Style Selector="NotificationCard:warning /template/ Border#PART_HeaderBar">
+        <Setter Property="Background" Value="{StaticResource WolvenKitYellow}" />
+    </Style>
+    <Style Selector="NotificationCard:error /template/ Border#PART_HeaderBar">
+        <Setter Property="Background" Value="{StaticResource WolvenKitRed}" />
+    </Style>
 </Styles>

@@ -17,6 +17,12 @@ public partial class AddPropFileDialog : Window
 
     public AddPropFileDialogViewModel ViewModel { get; }
 
+    public AddPropFileDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public AddPropFileDialog(Cp77Project project)
     {
         ViewModel = new AddPropFileDialogViewModel(project);

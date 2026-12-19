@@ -2804,7 +2804,13 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
             return;
         }
 
-        // NOTE: keep in sync with App.Sizes.xaml
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Post(UpdateScalesResource);
+            return;
+        }
+
+        // NOTE: keep in sync with App.Sizes.axaml
         var resources = Application.Current.Resources;
 
         // Fonts

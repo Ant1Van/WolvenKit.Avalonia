@@ -12,6 +12,12 @@ public partial class AddRadioExtFilesDialogView : Window
 {
     public AddRadioExtFilesDialogViewModel ViewModel { get; }
 
+    public AddRadioExtFilesDialogView()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public AddRadioExtFilesDialogView(Cp77Project project, TemplateFileTools templateFileTools)
     {
         ViewModel = AddRadioExtFilesDialogViewModel.GetInstance(project, templateFileTools);

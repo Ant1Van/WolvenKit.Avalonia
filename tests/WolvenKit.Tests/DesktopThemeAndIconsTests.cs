@@ -11,7 +11,7 @@ using Xunit;
 
 namespace WolvenKit.Tests;
 
-public sealed class UiSprint0FoundationTests
+public sealed class DesktopThemeAndIconsTests
 {
     [Fact]
     public void FileIconCatalog_NormalizesAliasesAndVectorFolders()

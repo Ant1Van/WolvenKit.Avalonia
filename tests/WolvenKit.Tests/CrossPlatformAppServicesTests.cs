@@ -15,7 +15,7 @@ using Xunit;
 namespace WolvenKit.Tests;
 
 [Collection("GenericHost")]
-public sealed class PreUiCrossPlatformTests
+public sealed class CrossPlatformAppServicesTests
 {
     private sealed class TestImportExportItem(string baseFile, ImportExportArgs args)
         : ImportExportItemViewModel(baseFile, args);

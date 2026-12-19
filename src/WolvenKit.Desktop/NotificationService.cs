@@ -1,6 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Notifications;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using WolvenKit.Common.Services;
 
@@ -39,12 +42,17 @@ internal sealed class NotificationService : INotificationService
             if (MainWindow() is not { } window)
                 return;
 
-            if (!ReferenceEquals(ownerWindow, window))
+            if (!ReferenceEquals(ownerWindow, window) || notifications is null)
             {
                 ownerWindow = window;
-                notifications = new WindowNotificationManager(window);
+                notifications = new WindowNotificationManager(window)
+                {
+                    Position = NotificationPosition.BottomRight,
+                    MaxItems = 4,
+                    Margin = new Thickness(0, 0, 12, 32),
+                };
             }
-            notifications ??= new WindowNotificationManager(window);
+
             var appearance = type switch
             {
                 ENotificationType.Success => NotificationType.Success,
@@ -69,20 +77,42 @@ internal sealed class NotificationService : INotificationService
             if (MainWindow() is not { } owner)
                 return;
 
-            var dialog = new Window { Title = "WolvenKit", SizeToContent = SizeToContent.WidthAndHeight };
-            var confirm = new Button { Content = "OK", IsDefault = true };
-            var cancel = new Button { Content = "Cancel", IsCancel = true };
+            var dialog = new Window
+            {
+                Title = "WolvenKit",
+                SizeToContent = SizeToContent.WidthAndHeight,
+                CanResize = false,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Background = Brush.Parse("#252525"),
+                Foreground = Brush.Parse("#EBEBEB"),
+            };
+
+            var confirm = new Button { Content = "Yes", IsDefault = true, MinWidth = 76 };
+            confirm.Classes.Add("wk-accent");
+            var cancel = new Button { Content = "No", IsCancel = true, MinWidth = 76 };
             confirm.Click += (_, _) => dialog.Close(true);
             cancel.Click += (_, _) => dialog.Close(false);
+
             dialog.Content = new StackPanel
             {
-                Margin = new Avalonia.Thickness(16),
-                Spacing = 12,
+                Margin = new Thickness(18),
+                Spacing = 14,
                 Children =
                 {
-                    new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap, MaxWidth = 480 },
-                    new StackPanel { Spacing = 8, Orientation = Avalonia.Layout.Orientation.Horizontal,
-                        Children = { confirm, cancel } }
+                    new TextBlock
+                    {
+                        Text = message,
+                        TextWrapping = TextWrapping.Wrap,
+                        MaxWidth = 460,
+                        Foreground = Brush.Parse("#EBEBEB"),
+                    },
+                    new StackPanel
+                    {
+                        Spacing = 8,
+                        Orientation = Orientation.Horizontal,
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        Children = { cancel, confirm }
+                    }
                 }
             };
             _ = isConfirmedFunc(await dialog.ShowDialog<bool>(owner));

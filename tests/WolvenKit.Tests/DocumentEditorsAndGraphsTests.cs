@@ -16,10 +16,10 @@ using Xunit;
 
 namespace WolvenKit.Tests;
 
-public class UiSprint3DocumentTests
+public class DocumentEditorsAndGraphsTests
 {
     [Fact]
-    public void IconBox_ResolvesAllSprint3ChunkExtensionAndDocumentIcons()
+    public void IconBox_ResolvesAllChunkExtensionAndDocumentIcons()
     {
         string[] requiredKinds =
         [
@@ -138,7 +138,7 @@ public class UiSprint3DocumentTests
     }
 
     [Fact]
-    public void Sprint3Views_AllOneToOneDocumentEditorsAndGraphComponentsExist()
+    public void DocumentEditorsAndGraphViews_AllExpectedTypesExist()
     {
         Type[] requiredViews =
         [

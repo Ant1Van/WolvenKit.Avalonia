@@ -9,6 +9,12 @@ public partial class ConvertHairToCCXLMaterialsDialog : Window
 {
     public ConvertHairToCCXLMaterialsDialogViewModel ViewModel { get; }
 
+    public ConvertHairToCCXLMaterialsDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public ConvertHairToCCXLMaterialsDialog(Cp77Project activeProject)
     {
         ViewModel = new ConvertHairToCCXLMaterialsDialogViewModel(activeProject);

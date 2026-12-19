@@ -22,7 +22,7 @@ using static WolvenKit.RED4.Types.Enums;
 namespace WolvenKit.Tests;
 
 [Collection("GenericHost")]
-public sealed class StageACleanupTests
+public sealed class ChunkViewModelAndLutTests
 {
     [Fact]
     public async Task Interactions_All30UpstreamDelegatesAndDesktopHooks_HaveSafeDefaults()

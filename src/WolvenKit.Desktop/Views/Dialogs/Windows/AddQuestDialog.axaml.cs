@@ -9,6 +9,12 @@ public partial class AddQuestDialog : Window
 {
     public AddQuestDialogViewModel ViewModel { get; }
 
+    public AddQuestDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public AddQuestDialog(Cp77Project project)
     {
         ViewModel = new AddQuestDialogViewModel(project);

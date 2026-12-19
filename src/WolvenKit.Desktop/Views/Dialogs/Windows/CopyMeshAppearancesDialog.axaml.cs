@@ -12,6 +12,12 @@ public partial class CopyMeshAppearancesDialog : Window
 
     public CopyMeshAppearancesDialogViewModel ViewModel { get; }
 
+    public CopyMeshAppearancesDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public CopyMeshAppearancesDialog(List<string> options, string filterDefaultValue = "")
     {
         ViewModel = new CopyMeshAppearancesDialogViewModel(options, s_previousSelection, s_lastSelectedOption);

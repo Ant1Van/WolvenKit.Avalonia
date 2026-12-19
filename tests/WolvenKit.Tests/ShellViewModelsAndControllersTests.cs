@@ -20,10 +20,10 @@ using Xunit;
 namespace WolvenKit.Tests;
 
 [Collection("GenericHost")]
-public sealed class StageBViewModelsTests
+public sealed class ShellViewModelsAndControllersTests
 {
     [Fact]
-    public void GenericHost_ResolvesAllStageBControllersFactoriesAndViewModels()
+    public void GenericHost_ResolvesAllControllersFactoriesAndViewModels()
     {
         using var host = GenericHost.CreateHostBuilder([]).Build();
         var sp = host.Services;

@@ -405,7 +405,7 @@ public static class DesktopInteractionsRegistrar
                 return true;
             }, fallback: false, preferredOwner: ownerWindow);
 
-        // Batch 4B specialized modding wizards & generators (30/30 upstream Interactions live)
+        // Specialized modding wizards & generators (all 30 upstream Interactions delegates)
         Interactions.ShowArchiveXlFilesView = currentProject =>
             AvaloniaModalBridge.RunSync(async owner =>
             {

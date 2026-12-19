@@ -17,7 +17,7 @@ using Xunit;
 namespace WolvenKit.Tests;
 
 [Collection("GenericHost")]
-public sealed class UiSprint1ShellTests
+public sealed class DesktopShellAndDockingTests
 {
     [Fact]
     public void WolvenDockFactory_CreatesAll8DefaultPanes_AndSyncsVisibilityTwoWay()
@@ -117,7 +117,7 @@ public sealed class UiSprint1ShellTests
     }
 
     [Fact]
-    public void GenericHost_ResolvesAllSprint1ShellAndHomePageViewModels()
+    public void GenericHost_ResolvesAllShellAndHomePageViewModels()
     {
         using var host = GenericHost.CreateHostBuilder([]).Build();
         var sp = host.Services;

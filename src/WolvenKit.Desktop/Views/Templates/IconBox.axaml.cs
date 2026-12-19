@@ -177,7 +177,7 @@ public partial class IconBox : UserControl
         ["MagnifyExpand"] = MaterialIconKind.MagnifyExpand,
         ["RunAll"] = MaterialIconKind.FastForward,
         ["Upload"] = MaterialIconKind.Upload,
-        // ChunkViewModel.Extension Codicons & Sprint 3 Document icons
+        // ChunkViewModel.Extension Codicons & Document editor icons
         ["FileSymlinkFile"] = MaterialIconKind.FileLinkOutline,
         ["SymbolNumeric"] = MaterialIconKind.Numeric,
         ["SymbolString"] = MaterialIconKind.FormatText,

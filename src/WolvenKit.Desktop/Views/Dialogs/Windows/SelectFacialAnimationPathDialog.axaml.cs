@@ -10,6 +10,12 @@ public partial class SelectFacialAnimationPathDialog : Window
 {
     public SelectAnimationPathViewModel ViewModel { get; }
 
+    public SelectFacialAnimationPathDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public SelectFacialAnimationPathDialog(List<string> facialSetupPaths)
     {
         ViewModel = new SelectAnimationPathViewModel(facialSetupPaths);

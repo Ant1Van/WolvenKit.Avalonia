@@ -1,14 +1,21 @@
 using System.Collections.Generic;
 using System.IO;
+using WolvenKit.App.Helpers;
+using WolvenKit.App.Models;
 using WolvenKit.App.ViewModels.Tools;
 using WolvenKit.Common;
+using WolvenKit.Common.FNV1A;
+using WolvenKit.Core.CRC;
 using WolvenKit.Core.Interfaces;
+using WolvenKit.Core.Murmur3;
 using WolvenKit.Desktop.Views.Templates;
+using WolvenKit.Desktop.Views.Tools;
+using WolvenKit.RED4.Types;
 using Xunit;
 
 namespace WolvenKit.Tests;
 
-public class UiSprint2BatchATests
+public class DesktopToolPanesTests
 {
     private sealed class FakeGameArchive : IGameArchive
     {
@@ -63,7 +70,7 @@ public class UiSprint2BatchATests
     }
 
     [Fact]
-    public void IconBox_ResolvesAllBatch2AToolPanelIcons()
+    public void IconBox_ResolvesExplorerAndAssetBrowserIcons()
     {
         string[] requiredKinds =
         [
@@ -95,5 +102,75 @@ public class UiSprint2BatchATests
         {
             Assert.NotNull(IconBox.ResolveMaterialKind(IconPackType.Material, kind));
         }
+    }
+
+    [Fact]
+    public void LogCodeHelper_ResolvesKnownWikiUrls()
+    {
+        var generic = LogCodeHelper.GetUrl(0);
+        var resources = LogCodeHelper.GetUrl(0x3002);
+        var missing = LogCodeHelper.GetUrl(0x9999);
+
+        Assert.NotNull(generic);
+        Assert.Contains("wiki.redmodding.org", generic!.Host);
+        Assert.NotNull(resources);
+        Assert.Null(missing);
+    }
+
+    [Fact]
+    public void PropertiesView_InspectObjectProperties_RespectsBrowsableAndDisplayAttributes()
+    {
+        var dir = new FileSystemModel(null, "source", "/tmp/fake-project", isDirectory: true);
+        var entries = PropertiesView.InspectObjectProperties(dir);
+
+        Assert.Contains(entries, e => e.Name == "Name" && e.Value == "source");
+        Assert.Contains(entries, e => e.Name == "System Path");
+        Assert.Contains(entries, e => e.Name == "Relative Path");
+        Assert.DoesNotContain(entries, e => e.Name is "Parent" or "Children" or "IsDirectory" or "RawRelativePath");
+    }
+
+    [Fact]
+    public void IconBox_ResolvesLogAndPropertiesIcons()
+    {
+        string[] requiredKinds =
+        [
+            "AlphaEBox",
+            "AlphaWBox",
+            "AlphaSBox",
+            "AlphaIBox",
+            "AlphaDBox",
+            "ClipboardArrowRightOutline",
+            "Repeat",
+            "VerticalAlignBottom",
+            "Pause",
+            "MagnifyExpand",
+        ];
+
+        foreach (var kind in requiredKinds)
+        {
+            Assert.NotNull(IconBox.ResolveMaterialKind(IconPackType.Material, kind));
+        }
+    }
+
+    [Fact]
+    public void HashToolView_ComputeHashes_MatchesUpstreamAlgorithms()
+    {
+        const string input = @"base\characters\head\player\v_head.mesh";
+        var (cName, depot, nodeRef, tweakDbId, murmur3, cNameKey) = HashToolView.ComputeHashes(input);
+
+        Assert.Equal(FNV1A64HashAlgorithm.HashString(input), cName);
+        Assert.Equal(ResourcePath.CalculateHash(input), depot);
+        Assert.Equal(FNV1A64HashAlgorithm.HashStringWithoutAliases(input), nodeRef);
+        Assert.Equal(Crc32Algorithm.Compute(input) + ((ulong)input.Length << 32), tweakDbId);
+        Assert.Equal(Murmur32.Hash(input, 0x5EEDBA5E), murmur3);
+        Assert.Equal((uint)((cName >> 32) ^ (cName & 0xFFFFFFFF)), cNameKey);
+    }
+
+    [Fact]
+    public void IconBox_ResolvesImportExportIcons()
+    {
+        Assert.NotNull(IconBox.ResolveMaterialKind(IconPackType.Codicons, "RunAll"));
+        Assert.NotNull(IconBox.ResolveMaterialKind(IconPackType.ForkAwesome, "Upload"));
+        Assert.NotNull(IconBox.ResolveMaterialKind(IconPackType.ForkAwesome, "Recycle"));
     }
 }

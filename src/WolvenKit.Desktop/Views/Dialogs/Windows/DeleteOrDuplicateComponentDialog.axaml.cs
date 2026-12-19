@@ -13,6 +13,12 @@ public partial class DeleteOrDuplicateComponentDialog : Window
 
     public DeleteOrDuplicateComponentDialogViewModel ViewModel { get; }
 
+    public DeleteOrDuplicateComponentDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public DeleteOrDuplicateComponentDialog(List<string> componentNames, bool isDeleting)
     {
         ViewModel = new DeleteOrDuplicateComponentDialogViewModel(componentNames, isDeleting);

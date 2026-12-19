@@ -18,7 +18,7 @@ namespace WolvenKit.Desktop.Docking;
 /// <summary>
 /// Resolves Avalonia controls for every <see cref="WolvenToolDockable"/> and <see cref="WolvenDocumentDockable"/>
 /// inside <see cref="Views.Shell.DockingAdapter"/>.
-/// All Sprint 2 tool panes and Sprint 3 1:1 document editors resolve directly to their upstream-parity views.
+/// All tool panes and document editors resolve directly to their upstream-parity views.
 /// </summary>
 public sealed class DockPaneViewLocator : IDataTemplate
 {

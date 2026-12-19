@@ -25,6 +25,12 @@ public partial class ChangeComponentPropertiesDialog : Window
 
     public ChangeComponentPropertiesDialogViewModel ViewModel { get; }
 
+    public ChangeComponentPropertiesDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public ChangeComponentPropertiesDialog(List<string> componentNames)
     {
         ViewModel = new ChangeComponentPropertiesDialogViewModel(componentNames);

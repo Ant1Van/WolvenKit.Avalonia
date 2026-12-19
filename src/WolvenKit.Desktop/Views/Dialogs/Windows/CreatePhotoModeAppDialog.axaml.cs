@@ -23,6 +23,12 @@ public partial class CreatePhotoModeAppDialog : Window
 
     public CreatePhotoModeAppViewModel ViewModel { get; }
 
+    public CreatePhotoModeAppDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public CreatePhotoModeAppDialog(
         Cp77Project activeProject,
         ISettingsManager settingsManager,

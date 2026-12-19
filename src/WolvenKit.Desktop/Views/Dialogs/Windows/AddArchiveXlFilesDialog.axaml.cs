@@ -15,6 +15,12 @@ public partial class AddArchiveXlFilesDialog : Window
 {
     public AddArchiveXlFilesDialogViewModel ViewModel { get; }
 
+    public AddArchiveXlFilesDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public AddArchiveXlFilesDialog(Cp77Project currentProject)
     {
         ViewModel = new AddArchiveXlFilesDialogViewModel(currentProject);

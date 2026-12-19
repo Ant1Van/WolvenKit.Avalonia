@@ -18,6 +18,12 @@ public partial class AddItemsToStoreDialog : Window
 
     public AddItemsToStoreDialogViewModel ViewModel { get; }
 
+    public AddItemsToStoreDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public AddItemsToStoreDialog(Cp77Project project)
     {
         ViewModel = new AddItemsToStoreDialogViewModel(project, s_remember, s_prevYamlPath, s_prevRedsPath);

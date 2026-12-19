@@ -19,6 +19,12 @@ public partial class AddInkatlasDialog : Window
 
     public AddInkatlasDialogViewModel ViewModel { get; }
 
+    public AddInkatlasDialog()
+    {
+        ViewModel = null!;
+        InitializeComponent();
+    }
+
     public AddInkatlasDialog(Cp77Project project)
     {
         ViewModel = new AddInkatlasDialogViewModel(project);
