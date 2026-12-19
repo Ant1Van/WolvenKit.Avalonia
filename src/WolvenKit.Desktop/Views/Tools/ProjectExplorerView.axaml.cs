@@ -55,6 +55,8 @@ public partial class ProjectExplorerView : UserControl,
     private readonly Button[] _filterTabs;
 
     private ProjectExplorerViewModel? _vm;
+    private ISettingsManager? _settings;
+    private ProjectExplorerSortOrder _sortOrder = ProjectExplorerSortOrder.FoldersOnTop;
     private string _currentFolderQuery = string.Empty;
     private HashSet<string>? _searchVisiblePaths;
     private bool _isShowingLoadingIndicator;
@@ -94,12 +96,37 @@ public partial class ProjectExplorerView : UserControl,
 
         DataContextChanged += OnDataContextChanged;
         DetachedFromVisualTree += OnDetachedFromVisualTree;
+
+        if (Splat.Locator.Current.GetService(typeof(ISettingsManager)) is ISettingsManager settings)
+        {
+            _settings = settings;
+            _sortOrder = settings.ProjectExplorerSortOrder;
+            _settings.PropertyChanged += OnSettingsPropertyChanged;
+        }
+    }
+
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ISettingsManager.ProjectExplorerSortOrder) && _settings is not null)
+        {
+            var newOrder = _settings.ProjectExplorerSortOrder;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _sortOrder = newOrder;
+                RebuildViews();
+            });
+        }
     }
 
     private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
         _searchDebounceTimer.Stop();
         _rebuildDebounceTimer.Stop();
+        if (_settings is not null)
+        {
+            _settings.PropertyChanged -= OnSettingsPropertyChanged;
+            _settings = null;
+        }
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -485,10 +512,15 @@ public partial class ProjectExplorerView : UserControl,
     private static string NaturalSortKey(string text) =>
         Regex.Replace(text, @"\d+", m => m.Value.PadLeft(16, '0'));
 
-    private static IEnumerable<FileSystemModel> OrderNodes(IEnumerable<FileSystemModel> items) =>
-        items
-            .OrderByDescending(x => x.IsDirectory)
-            .ThenBy(x => NaturalSortKey(x.Name), StringComparer.OrdinalIgnoreCase);
+    public static IEnumerable<FileSystemModel> OrderNodes(
+        IEnumerable<FileSystemModel> items,
+        ProjectExplorerSortOrder sortOrder = ProjectExplorerSortOrder.FoldersOnTop) =>
+        sortOrder == ProjectExplorerSortOrder.FoldersOnTop
+            ? items
+                .OrderByDescending(x => x.IsDirectory)
+                .ThenBy(x => NaturalSortKey(x.Name), StringComparer.OrdinalIgnoreCase)
+            : items
+                .OrderBy(x => NaturalSortKey(x.Name), StringComparer.OrdinalIgnoreCase);
 
     private void EnsureSubscribed(FileSystemModel node)
     {
@@ -528,14 +560,14 @@ public partial class ProjectExplorerView : UserControl,
 
         // Rebuild flat file list
         _flatRows.Clear();
-        foreach (var file in OrderNodes(_vm.FileList.Where(f => !f.IsDirectory && IsFileInActiveTabAndSearch(f))))
+        foreach (var file in OrderNodes(_vm.FileList.Where(f => !f.IsDirectory && IsFileInActiveTabAndSearch(f)), _sortOrder))
         {
             _flatRows.Add(file);
         }
 
         // Rebuild hierarchical tree projection
         var projected = new List<FlatTreeRow>();
-        foreach (var root in OrderNodes(_vm.FileTree.Where(IsFileInActiveTabAndSearch)))
+        foreach (var root in OrderNodes(_vm.FileTree.Where(IsFileInActiveTabAndSearch), _sortOrder))
         {
             ProjectNode(root, 0, projected);
         }
@@ -569,7 +601,7 @@ public partial class ProjectExplorerView : UserControl,
         EnsureSubscribed(node);
 
         var visibleChildren = node.IsDirectory
-            ? OrderNodes(node.Children.Where(IsFileInActiveTabAndSearch)).ToList()
+            ? OrderNodes(node.Children.Where(IsFileInActiveTabAndSearch), _sortOrder).ToList()
             : [];
 
         var hasChildren = node.IsDirectory && visibleChildren.Count > 0;

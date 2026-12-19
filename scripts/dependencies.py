@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = ROOT.parent
 
 # Recorded origin revisions for internalized sources (see THIRD-PARTY-NOTICES.md).
-UPSTREAM_ORIGIN_REVISION = "8597a211b1d19d25a667489185843fffccd26322"
+UPSTREAM_ORIGIN_REVISION = "0ec593aa569ed90e91ea54e7abf353135740233b"
 KRAKEN_REVISION = "f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1"
 SIMDE_REVISION = "e9cc73da14ab6bc2bf7c2bb4f1c2645415515d8b"
 WWTOOLS_REVISION = "d02809ac264af49ff5ecf17d4beca278c2b16f71"

@@ -2,7 +2,7 @@
 
 **A cross-platform Avalonia port of the original WolvenKit desktop application for Cyberpunk 2077 modding (Windows, macOS, Linux).**
 
-WolvenKit Avalonia ports the pinned [WolvenKit](https://github.com/WolvenKit/WolvenKit) (`8597a211b1d19d25a667489185843fffccd26322`) in-process architecture to Avalonia (.NET 10, Avalonia 12.1.6), directly reusing original upstream `Core`, `RED4`, `Common`, `Modkit`, and `App` implementations wherever technically possible.
+WolvenKit Avalonia ports the pinned [WolvenKit](https://github.com/WolvenKit/WolvenKit) (`0ec593aa569ed90e91ea54e7abf353135740233b`, v10.0.0) in-process architecture to Avalonia (.NET 10, Avalonia 12.1.6), directly reusing original upstream `Core`, `RED4`, `Common`, `Modkit`, and `App` implementations wherever technically possible.
 
 The Desktop application runs original `GenericHost`, `AppArchiveManager`, `HashServiceExt`, `ProjectManager`, `Red4ParserService`, `CR2WReader`, `RedDocumentViewModel`, `Oodle`/`KrakenNative` compression, and WolvenKit Resources 2.3.0 dependency lookups directly in-process.
 

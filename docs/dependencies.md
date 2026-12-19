@@ -8,7 +8,7 @@ This page identifies the internalized upstream revisions, vendored native source
 
 | Input | Repository | Origin commit / revision | Location in this repository |
 | --- | --- | --- | --- |
-| Original WolvenKit (`Core`, `RED4`, `Common`, `Modkit`, `App`, lookup dictionaries, templates, icon) | [WolvenKit/WolvenKit](https://github.com/WolvenKit/WolvenKit) | `8597a211b1d19d25a667489185843fffccd26322` | `src/WolvenKit.{Core,RED4,Common,Modkit,App}/`, `src/WolvenKit.Desktop/Assets/WolvenKit.ico` |
+| Original WolvenKit (`Core`, `RED4`, `Common`, `Modkit`, `App`, lookup dictionaries, templates, icon) | [WolvenKit/WolvenKit](https://github.com/WolvenKit/WolvenKit) | `0ec593aa569ed90e91ea54e7abf353135740233b` (v10.0.0) | `src/WolvenKit.{Core,RED4,Common,Modkit,App}/`, `src/WolvenKit.Desktop/Assets/WolvenKit.ico` |
 | Kraken decoder & compressor (19 C++/H files) | [WolvenKit/kraken](https://github.com/WolvenKit/kraken) | `f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1` | `native/third_party/kraken/` (SHA-256 verified via `SHA256SUMS.json`) |
 | SIMDe (x86/SSE/SSE2 compatibility headers for ARM64) | [simd-everywhere/simde](https://github.com/simd-everywhere/simde) | `e9cc73da14ab6bc2bf7c2bb4f1c2645415515d8b` | `native/third_party/simde/` (includes `COPYING`) |
 | Wwise Audio Tools (`ww2ogg` + `revorb` + static `libogg`/`libvorbis`) | [WolvenKit/wwise-audio-tools](https://github.com/WolvenKit/wwise-audio-tools) | `d02809ac264af49ff5ecf17d4beca278c2b16f71` (`libogg@06a5e026`, `libvorbis@84c02369`) | `native/third_party/wwtools/` (`LICENSE`, `LICENSE-ww2ogg`, `COPYING`) |

@@ -1,6 +1,6 @@
 # Architecture overview
 
-WolvenKit Avalonia ports the pinned upstream [WolvenKit](https://github.com/WolvenKit/WolvenKit) (`8597a211b1d19d25a667489185843fffccd26322`) desktop application to Avalonia (.NET 10, Avalonia 12.1.6) using the original **in-process architecture**.
+WolvenKit Avalonia ports the pinned upstream [WolvenKit](https://github.com/WolvenKit/WolvenKit) (`0ec593aa569ed90e91ea54e7abf353135740233b`, v10.0.0) desktop application to Avalonia (.NET 10, Avalonia 12.1.6) using the original **in-process architecture**.
 
 ## In-process Desktop architecture
 

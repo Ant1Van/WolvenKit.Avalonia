@@ -173,4 +173,56 @@ public class DesktopToolPanesTests
         Assert.NotNull(IconBox.ResolveMaterialKind(IconPackType.ForkAwesome, "Upload"));
         Assert.NotNull(IconBox.ResolveMaterialKind(IconPackType.ForkAwesome, "Recycle"));
     }
+
+    [Fact]
+    public void ProjectExplorerSortOrder_OrdersFoldersOnTopOrAlphabetically_AndRoundTripsInSettingsDto()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"wk_pe_sort_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempRoot);
+        try
+        {
+            var aFile = Path.Combine(tempRoot, "a_file.mesh");
+            var mFile = Path.Combine(tempRoot, "m_file.xbm");
+            var zDir = Path.Combine(tempRoot, "z_folder");
+            var bDir = Path.Combine(tempRoot, "b_folder");
+            File.WriteAllBytes(aFile, [1, 2, 3]);
+            File.WriteAllBytes(mFile, [4, 5, 6]);
+            Directory.CreateDirectory(zDir);
+            Directory.CreateDirectory(bDir);
+
+            var items = new[]
+            {
+                new FileSystemModel(null, "a_file.mesh", aFile, isDirectory: false),
+                new FileSystemModel(null, "z_folder", zDir, isDirectory: true),
+                new FileSystemModel(null, "b_folder", bDir, isDirectory: true),
+                new FileSystemModel(null, "m_file.xbm", mFile, isDirectory: false),
+            };
+
+            var foldersOnTop = ProjectExplorerView.OrderNodes(items, ProjectExplorerSortOrder.FoldersOnTop)
+                .Select(x => x.Name)
+                .ToArray();
+            Assert.Equal(["b_folder", "z_folder", "a_file.mesh", "m_file.xbm"], foldersOnTop);
+
+            var alphabetical = ProjectExplorerView.OrderNodes(items, ProjectExplorerSortOrder.Alphabetical)
+                .Select(x => x.Name)
+                .ToArray();
+            Assert.Equal(["a_file.mesh", "b_folder", "m_file.xbm", "z_folder"], alphabetical);
+
+            var settings = new WolvenKit.App.Services.SettingsManager
+            {
+                ProjectExplorerSortOrder = ProjectExplorerSortOrder.Alphabetical,
+            };
+            var dto = new WolvenKit.App.Services.SettingsDto(settings);
+            Assert.Equal(ProjectExplorerSortOrder.Alphabetical, dto.ProjectExplorerSortOrder);
+            var restored = dto.ToSettingsManager();
+            Assert.Equal(ProjectExplorerSortOrder.Alphabetical, restored.ProjectExplorerSortOrder);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+            {
+                Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+    }
 }
