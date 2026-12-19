@@ -1,0 +1,116 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Dialogs.CreateTemplateFromChunkDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:DataType="dialogs:CreateTemplateFromChunkDialogViewModel"
+    MinWidth="{DynamicResource WolvenKitDialogWidthSmall}"
+    MaxWidth="{DynamicResource WolvenKitDialogWidth}"
+    Padding="{DynamicResource WolvenKitMargin}"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid
+        Margin="{DynamicResource WolvenKitMarginSmall}"
+        RowDefinitions="Auto,*,Auto">
+
+        <!-- Title -->
+        <TextBlock
+            Grid.Row="0"
+            Margin="{DynamicResource WolvenKitMarginSmall}"
+            FontSize="{DynamicResource WolvenKitFontHeader}"
+            FontWeight="Bold"
+            Text="Create New Template" />
+
+        <!-- Form -->
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="Auto,*"
+            RowDefinitions="Auto,Auto,Auto,Auto">
+
+            <TextBlock
+                Grid.Row="0"
+                Grid.Column="0"
+                Margin="{DynamicResource WolvenKitMarginSmall}"
+                VerticalAlignment="Top"
+                Text="Name" />
+            <StackPanel
+                Grid.Row="0"
+                Grid.Column="1"
+                Margin="{DynamicResource WolvenKitMarginSmall}"
+                Spacing="4">
+                <TextBox
+                    x:Name="TemplateNameTextBox"
+                    VerticalAlignment="Top"
+                    Text="{Binding TemplateName, Mode=TwoWay}"
+                    TextChanged="OnTemplateNameTextChanged" />
+                <TextBlock
+                    x:Name="TemplateNameErrorTextBlock"
+                    Foreground="{StaticResource WolvenKitRed}"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    IsVisible="False" />
+            </StackPanel>
+
+            <TextBlock
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="{DynamicResource WolvenKitMarginSmall}"
+                VerticalAlignment="Center"
+                Text="Version" />
+            <TextBox
+                Grid.Row="1"
+                Grid.Column="1"
+                Margin="{DynamicResource WolvenKitMarginSmall}"
+                VerticalAlignment="Top"
+                Text="{Binding Template.Version, Mode=TwoWay, TargetNullValue=''}" />
+
+            <TextBlock
+                Grid.Row="2"
+                Grid.Column="0"
+                Margin="{DynamicResource WolvenKitMarginSmall}"
+                VerticalAlignment="Center"
+                Text="Author" />
+            <TextBox
+                Grid.Row="2"
+                Grid.Column="1"
+                Margin="{DynamicResource WolvenKitMarginSmall}"
+                VerticalAlignment="Top"
+                Text="{Binding Template.Author, Mode=TwoWay, TargetNullValue=''}" />
+
+            <TextBlock
+                Grid.Row="3"
+                Grid.Column="0"
+                Margin="{DynamicResource WolvenKitMarginSmall}"
+                VerticalAlignment="Top"
+                Text="Description" />
+            <TextBox
+                Grid.Row="3"
+                Grid.Column="1"
+                Margin="{DynamicResource WolvenKitMarginSmall}"
+                MinHeight="80"
+                VerticalAlignment="Top"
+                AcceptsReturn="True"
+                TextWrapping="Wrap"
+                Text="{Binding Template.Description, Mode=TwoWay, TargetNullValue=''}" />
+        </Grid>
+
+        <!-- Footer -->
+        <StackPanel
+            Grid.Row="2"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="8">
+            <Button
+                MinWidth="84"
+                Classes="wk-surface"
+                Click="OnCancelClick"
+                Content="Cancel" />
+            <Button
+                MinWidth="84"
+                Classes="wk-accent"
+                Click="OnCreateClick"
+                Content="Create"
+                IsEnabled="{Binding IsTemplateNameValid}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

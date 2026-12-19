@@ -47,73 +47,11 @@ public partial class MainView : Window
         PART_Ribbon.DataContext = ribbonViewModel;
         PART_StatusBar.DataContext = statusBarViewModel;
 
-        RegisterAdditionalDialogTemplates();
         RegisterHotkeys();
         WireMenuAndOverlayEvents();
 
         Opened += OnMainViewOpened;
         Closing += OnMainViewClosing;
-    }
-
-    private void RegisterAdditionalDialogTemplates()
-    {
-        if (_services is null || _appViewModel is null || _logger is null)
-        {
-            return;
-        }
-
-        // Fallback & specialized in-window dialog templates (e.g. ScriptManagerView, Sprint 5 wizards)
-        PART_ActiveDialogContent.DataTemplates.Add(new FuncDataTemplate<ScriptManagerViewModel>((vm, _) =>
-        {
-            var view = new ScriptManagerView { Width = 780, Height = 520 };
-            view.Connect(
-                vm,
-                _services.GetRequiredService<AppScriptService>(),
-                s => _logger.Info(s),
-                e => _logger.Error(e),
-                () => _appViewModel.GetToolViewModel<ProjectExplorerViewModel>().RefreshCommand.Execute(null));
-            var wrapper = new DockPanel();
-            var closeBtn = new Button
-            {
-                Content = "Close",
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Margin = new Thickness(12, 8),
-                Command = _appViewModel.CloseModalCommand,
-            };
-            closeBtn.Classes.Add("wk-surface");
-            DockPanel.SetDock(closeBtn, Avalonia.Controls.Dock.Bottom);
-            wrapper.Children.Add(closeBtn);
-            wrapper.Children.Add(view);
-            return wrapper;
-        }));
-
-        PART_ActiveDialogContent.DataTemplates.Add(new FuncDataTemplate<DialogViewModel>((vm, _) =>
-        {
-            var stack = new StackPanel { Spacing = 14, Margin = new Thickness(24), Width = 460 };
-            stack.Children.Add(new TextBlock
-            {
-                Text = vm?.GetType().Name.Replace("ViewModel", string.Empty) ?? "Dialog",
-                FontSize = 18,
-                FontWeight = FontWeight.SemiBold,
-                Foreground = Brushes.White,
-            });
-            stack.Children.Add(new TextBlock
-            {
-                Text = "This specialized dialog view is scheduled for UI Sprint 5.",
-                Foreground = Brush.Parse("#A8A8A8"),
-                TextWrapping = TextWrapping.Wrap,
-            });
-            var closeBtn = new Button
-            {
-                Content = "Close",
-                MinWidth = 88,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Command = _appViewModel.CloseModalCommand,
-            };
-            closeBtn.Classes.Add("wk-accent");
-            stack.Children.Add(closeBtn);
-            return stack;
-        }));
     }
 
     private void RegisterHotkeys()

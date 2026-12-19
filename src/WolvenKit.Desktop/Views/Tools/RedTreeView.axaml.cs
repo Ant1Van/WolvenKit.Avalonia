@@ -1096,12 +1096,59 @@ public partial class RedTreeView : UserControl
         }
     }
 
-    public void OpenSearchAndReplace()
+    public async void OpenSearchAndReplace()
     {
-        SearchReplacePanel.IsVisible = true;
-        SrStatusText.Text = string.Empty;
-        SrSearchBox.Focus();
-        SrSearchBox.SelectAll();
+        if (Views.Dialogs.Windows.SearchAndReplaceDialogView.IsInstanceOpen)
+        {
+            return;
+        }
+
+        var owner = TopLevel.GetTopLevel(this) as Avalonia.Controls.Window;
+        if (owner is null)
+        {
+            SearchReplacePanel.IsVisible = true;
+            SrStatusText.Text = string.Empty;
+            SrSearchBox.Focus();
+            SrSearchBox.SelectAll();
+            return;
+        }
+
+        var dialog = new Views.Dialogs.Windows.SearchAndReplaceDialogView();
+        var confirmed = await dialog.ShowDialog<bool>(owner);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        var search = dialog.ViewModel.SearchText ?? string.Empty;
+        if (string.IsNullOrEmpty(search))
+        {
+            return;
+        }
+
+        var replace = dialog.ViewModel.ReplaceText ?? string.Empty;
+        var wholeWord = dialog.ViewModel.IsWholeWord;
+        var isRegex = dialog.ViewModel.IsRegex;
+        var targets = GetSelectedChunks();
+        if (targets.Count == 0 && _rootChunks.Count > 0)
+        {
+            targets = _rootChunks;
+        }
+
+        ChunkViewModel.SearchAndReplace_ResetCaches();
+        var totalReplaced = 0;
+        foreach (var target in targets)
+        {
+            totalReplaced += await target.SearchAndReplaceAsync(search, replace, wholeWord, isRegex);
+        }
+
+        if (totalReplaced > 0)
+        {
+            targets.FirstOrDefault()?.Tab?.Parent.SetIsDirty(true);
+            RebuildRows();
+        }
+
+        _loggerService?.Info($"Search & Replace: replaced {totalReplaced} occurrence(s) of '{search}'.");
     }
 
     private void OnCloseSearchReplaceClick(object? sender, RoutedEventArgs e)

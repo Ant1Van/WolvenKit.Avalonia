@@ -1,0 +1,143 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.LaunchProfilesView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:exporters="clr-namespace:WolvenKit.Desktop.Views.Exporters"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:DataType="dialogs:LaunchProfilesViewModel"
+    Title="Launch Profiles"
+    Width="{DynamicResource WolvenKitDialogWidthMedium}"
+    Height="{DynamicResource WolvenKitDialogHeightMedium}"
+    MinWidth="{DynamicResource WolvenKitDialogWidthMedium}"
+    MinHeight="{DynamicResource WolvenKitDialogHeightMedium}"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid Margin="{DynamicResource WolvenKitMarginSmall}" RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,5,*">
+            <!-- Left: Profile Toolbar + Editable Profiles List -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                <WrapPanel
+                    Grid.Row="0"
+                    Margin="{DynamicResource WolvenKitMarginTinyBottom}"
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal">
+                    <Button
+                        x:Name="ToolbarNewItem"
+                        Margin="0,0,4,4"
+                        Padding="8,4"
+                        Classes="wk-surface"
+                        Command="{Binding NewItemCommand}"
+                        ToolTip.Tip="Add new Launch Profile">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <templates:IconBox IconPack="Codicons" Kind="NewFile" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                            <TextBlock VerticalAlignment="Center" Text="New" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        x:Name="ToolbarDuplicateItem"
+                        Margin="0,0,4,4"
+                        Padding="8,4"
+                        Classes="wk-surface"
+                        Command="{Binding DuplicateItemCommand}"
+                        ToolTip.Tip="Duplicate Launch Profile">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <templates:IconBox IconPack="Material" Kind="ContentDuplicate" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                            <TextBlock VerticalAlignment="Center" Text="Duplicate" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        x:Name="ToolbarDeleteItem"
+                        Margin="0,0,4,4"
+                        Padding="8,4"
+                        Classes="wk-surface"
+                        Command="{Binding DeleteItemCommand}"
+                        ToolTip.Tip="Delete Launch Profile">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <templates:IconBox IconPack="Material" Kind="DeleteOutline" Size="14" Foreground="{StaticResource WolvenKitRed}" />
+                            <TextBlock VerticalAlignment="Center" Text="Delete" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        x:Name="ToolbarUpItem"
+                        Margin="0,0,4,4"
+                        Padding="8,4"
+                        Classes="wk-surface"
+                        Command="{Binding PositionUpCommand}"
+                        ToolTip.Tip="Move Up Launch Profile">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <templates:IconBox IconPack="Material" Kind="ChevronUp" Size="14" Foreground="{StaticResource WolvenKitTan}" />
+                            <TextBlock VerticalAlignment="Center" Text="Up" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        x:Name="ToolbarDownItem"
+                        Margin="0,0,0,4"
+                        Padding="8,4"
+                        Classes="wk-surface"
+                        Command="{Binding PositionDownCommand}"
+                        ToolTip.Tip="Move Down Launch Profile">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <templates:IconBox IconPack="Material" Kind="ChevronDown" Size="14" Foreground="{StaticResource WolvenKitTan}" />
+                            <TextBlock VerticalAlignment="Center" Text="Down" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+
+                <DataGrid
+                    x:Name="ProfilesListView"
+                    Grid.Row="1"
+                    Classes="wk-grid"
+                    RowHeight="{DynamicResource WolvenKitTreeRowHeight}"
+                    AutoGenerateColumns="False"
+                    SelectionMode="Single"
+                    ItemsSource="{Binding LaunchProfiles}"
+                    SelectedItem="{Binding SelectedLaunchProfile, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn
+                            Width="*"
+                            x:DataType="dialogs:LaunchProfileViewModel"
+                            Binding="{Binding Name, Mode=TwoWay}"
+                            Header="Name" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <!-- Right: Selected Launch Profile PropertyGrid -->
+            <Border
+                Grid.Column="2"
+                BorderBrush="{StaticResource BorderAlt}"
+                BorderThickness="1">
+                <exporters:ImportExportArgsEditor x:Name="ProfilePropertyGrid" />
+            </Border>
+        </Grid>
+
+        <!-- Wizard Footer -->
+        <Border
+            Grid.Row="1"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            Padding="0,8,0,0"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    MinWidth="84"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+                <Button
+                    MinWidth="84"
+                    Classes="wk-accent"
+                    IsDefault="True"
+                    Click="OnFinishClick"
+                    Content="Finish" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

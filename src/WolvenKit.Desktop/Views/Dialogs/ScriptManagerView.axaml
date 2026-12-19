@@ -1,0 +1,208 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Dialogs.ScriptManagerView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Dialogs"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:DataType="dialogs:ScriptManagerViewModel"
+    Width="{DynamicResource WolvenKitDialogWidthMedium}"
+    Height="600"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid
+        Margin="{DynamicResource WolvenKitMarginSmall}"
+        RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0">
+            <Button
+                x:Name="CloseButton"
+                DockPanel.Dock="Right"
+                Background="Transparent"
+                BorderThickness="0"
+                Command="{Binding CancelCommand}">
+                <templates:IconBox
+                    IconPack="Material"
+                    Kind="Close"
+                    Size="{DynamicResource WolvenKitIconMicro}" />
+            </Button>
+
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontHuge}"
+                Text="Script Manager" />
+        </DockPanel>
+
+        <!-- Separator -->
+        <Border
+            Grid.Row="1"
+            Height="1"
+            Margin="{DynamicResource WolvenKitMarginSmallVertical}"
+            Background="{StaticResource BorderAlt}" />
+
+        <!-- Script Type Tabs -->
+        <TabControl
+            x:Name="ScriptTypeTabControl"
+            Grid.Row="2"
+            SelectionChanged="OnScriptTypeTabChanged">
+            <TabItem Header="General" />
+            <TabItem Header="Hook" />
+            <TabItem Header="Lib" />
+            <TabItem Header="UI" />
+        </TabControl>
+
+        <!-- Main Split: Left Scripts Tree List | Right Script Metadata -->
+        <Grid
+            Grid.Row="3"
+            Margin="{DynamicResource WolvenKitMarginSmallBottom}"
+            ColumnDefinitions="*,5,*">
+
+            <DataGrid
+                x:Name="ScriptsGrid"
+                Grid.Column="0"
+                Classes="wk-grid"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                RowHeight="{DynamicResource WolvenKitTreeRowHeight}"
+                AutoGenerateColumns="False"
+                IsReadOnly="True"
+                SelectionMode="Single"
+                SelectionChanged="OnScriptSelectionChanged"
+                DoubleTapped="OnScriptDoubleTapped">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="*" Header="Name">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="local:ScriptManagerRow">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="{Binding IndentMargin}">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontWeight="{Binding NameWeight}"
+                                        Foreground="{Binding NameBrush}"
+                                        Text="{Binding Name}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn
+                        Width="64"
+                        x:DataType="local:ScriptManagerRow"
+                        Binding="{Binding Version}"
+                        Header="Version" />
+
+                    <DataGridTemplateColumn Width="96" Header="Action" CanUserSort="False">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="local:ScriptManagerRow">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="4" Margin="4,0">
+                                    <CheckBox
+                                        MinWidth="0"
+                                        MinHeight="0"
+                                        Padding="0"
+                                        VerticalAlignment="Center"
+                                        IsVisible="{Binding CanEnable}"
+                                        IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                        ToolTip.Tip="Enabled" />
+
+                                    <Button
+                                        Padding="4,2"
+                                        Classes="wk-surface"
+                                        IsVisible="{Binding CanExecute}"
+                                        Click="OnRunClick"
+                                        ToolTip.Tip="Run">
+                                        <templates:IconBox
+                                            IconPack="Material"
+                                            Kind="Play"
+                                            Size="{DynamicResource WolvenKitIconMicro}"
+                                            Foreground="{StaticResource WolvenKitGreen}" />
+                                    </Button>
+
+                                    <Button
+                                        Padding="4,2"
+                                        Classes="wk-surface"
+                                        IsVisible="{Binding CanDelete}"
+                                        Click="OnDeleteClick"
+                                        ToolTip.Tip="Delete">
+                                        <templates:IconBox
+                                            IconPack="Material"
+                                            Kind="Delete"
+                                            Size="{DynamicResource WolvenKitIconMicro}"
+                                            Foreground="{StaticResource WolvenKitRed}" />
+                                    </Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Right: Metadata Details -->
+            <Border
+                Grid.Column="2"
+                BorderBrush="#373737"
+                BorderThickness="1"
+                Background="{StaticResource ContentBackground}"
+                Padding="10">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Version:" />
+                        <TextBlock x:Name="VersionText" Grid.Row="0" Grid.Column="1" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Author:" />
+                        <TextBlock x:Name="AuthorText" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" HorizontalAlignment="Right" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Description:" />
+                        <TextBlock x:Name="DescriptionText" Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" HorizontalAlignment="Right" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Usage:" />
+                        <TextBlock x:Name="UsageText" Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" />
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Footer: New Script + Update Scripts -->
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,248,Auto,*,Auto">
+            <TextBlock
+                Grid.Column="0"
+                Margin="0,0,6,0"
+                VerticalAlignment="Center"
+                Text="Name:" />
+
+            <TextBox
+                x:Name="FileNameTextBox"
+                Grid.Column="1"
+                VerticalContentAlignment="Center"
+                PlaceholderText="my_script.wscript" />
+
+            <Button
+                Grid.Column="2"
+                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                Classes="wk-surface"
+                Click="OnAddClick">
+                <StackPanel Margin="{DynamicResource WolvenKitMarginSmallHorizontal}" Orientation="Horizontal" Spacing="6">
+                    <templates:IconBox
+                        IconPack="Codicons"
+                        Kind="NewFile"
+                        Size="{DynamicResource WolvenKitIconTiny}"
+                        Foreground="{StaticResource WolvenKitYellow}" />
+                    <TextBlock VerticalAlignment="Center" Text="Add" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                Grid.Column="4"
+                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                Classes="wk-surface"
+                Command="{Binding UpdateScriptsCommand}">
+                <StackPanel Margin="{DynamicResource WolvenKitMarginSmallHorizontal}" Orientation="Horizontal" Spacing="6">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="Refresh"
+                        Size="{DynamicResource WolvenKitIconTiny}"
+                        Foreground="{StaticResource WolvenKitPurple}" />
+                    <TextBlock VerticalAlignment="Center" Text="Update Scripts" />
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>

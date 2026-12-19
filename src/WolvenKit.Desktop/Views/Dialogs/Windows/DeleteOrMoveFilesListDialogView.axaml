@@ -1,0 +1,83 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.DeleteOrMoveFilesListDialogView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:DataType="dialogs:DeleteOrMoveFilesListDialogViewModel"
+    Title="{Binding Title}"
+    Width="580"
+    Height="440"
+    MinWidth="{DynamicResource WolvenKitDialogWidthSmall}"
+    MinHeight="{DynamicResource WolvenKitDialogHeight}"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid Margin="{DynamicResource WolvenKitMarginSmall}" RowDefinitions="Auto,Auto,*,Auto,Auto">
+        <TextBlock
+            Grid.Row="0"
+            Margin="{DynamicResource WolvenKitMarginSmallVertical}"
+            Foreground="{StaticResource WolvenKitYellow}"
+            FontSize="{DynamicResource WolvenKitFontMedium}"
+            FontWeight="Bold"
+            Text="This feature is experimental!"
+            TextWrapping="Wrap" />
+
+        <TextBlock
+            x:Name="FilesHeaderText"
+            Grid.Row="1"
+            Margin="{DynamicResource WolvenKitMarginSmallBottom}"
+            FontSize="{DynamicResource WolvenKitFontBody}" />
+
+        <TextBox
+            x:Name="ContentTextBox"
+            Grid.Row="2"
+            MinHeight="{DynamicResource WolvenKitFieldHeight}"
+            VerticalContentAlignment="Top"
+            Background="{StaticResource BackgroundColor_Frame_Background}"
+            FontSize="{DynamicResource WolvenKitFontBody}"
+            AcceptsReturn="True"
+            TextWrapping="Wrap"
+            TextChanged="OnContentTextChanged" />
+
+        <StackPanel Grid.Row="3" Margin="0,8,0,8" Spacing="4">
+            <TextBlock
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Text="The button &quot;Delete unused files&quot; will send all files that you leave in the list above to the recycle bin."
+                TextWrapping="Wrap" />
+            <TextBlock
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                Text="Usage detection might or might not be accurate."
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="4"
+            Padding="0,8,0,0"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    MinWidth="84"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCloseClick"
+                    Content="Close" />
+                <Button
+                    x:Name="MoveButton"
+                    MinWidth="112"
+                    Classes="wk-surface"
+                    IsEnabled="{Binding HasFiles}"
+                    Click="OnMoveToFolderClick"
+                    Content="Move to folder" />
+                <Button
+                    x:Name="DeleteButton"
+                    MinWidth="136"
+                    Classes="wk-accent"
+                    IsEnabled="{Binding HasFiles}"
+                    Click="OnDeleteClick"
+                    Content="Delete unused files" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

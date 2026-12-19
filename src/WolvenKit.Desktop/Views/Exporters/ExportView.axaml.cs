@@ -1,18 +1,29 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using WolvenKit.App.ViewModels.Exporters;
 using WolvenKit.App.ViewModels.Tools;
+using WolvenKit.Common.Model.Arguments;
 
 namespace WolvenKit.Desktop.Views.Exporters;
 
 public partial class ExportView : UserControl
 {
+    private static readonly HashSet<string> s_collectionProps =
+    [
+        nameof(MeshExportArgs.Rig),
+        nameof(MeshExportArgs.MultiMeshMeshes),
+        nameof(MeshExportArgs.MultiMeshRigs),
+        nameof(OpusExportArgs.SelectedForExport),
+    ];
+
     private readonly ObservableCollection<ImportExportItemViewModel> _filteredItems = [];
     private ExportViewModel? _vm;
 
@@ -41,8 +52,24 @@ public partial class ExportView : UserControl
         _vm.OnRefresh += OnVmRefreshed;
 
         RebuildFilteredItems();
-        OverlayPropertyGrid.SetSelectedObject(_vm.SelectedObject?.Properties);
+        BindPropertyGrid(_vm.SelectedObject?.Properties);
         NotifyCommands();
+    }
+
+    private void BindPropertyGrid(ImportExportArgs? args)
+    {
+        OverlayPropertyGrid.SetObject(
+            args,
+            collectionPropertyNames: s_collectionProps,
+            collectionEditorCallback: (targetObj, propName) =>
+            {
+                if (_vm is not null && targetObj is ExportArgs exportArgs)
+                {
+                    return _vm.InitCollectionEditor(new CallbackArguments(exportArgs, propName));
+                }
+
+                return Task.CompletedTask;
+            });
     }
 
     private void DetachViewModel()
@@ -67,7 +94,7 @@ public partial class ExportView : UserControl
 
         if (e.PropertyName == nameof(AbstractImportExportViewModel.SelectedObject))
         {
-            Dispatcher.UIThread.Post(() => OverlayPropertyGrid.SetSelectedObject(_vm?.SelectedObject?.Properties));
+            Dispatcher.UIThread.Post(() => BindPropertyGrid(_vm?.SelectedObject?.Properties));
         }
         else if (e.PropertyName == nameof(AbstractImportExportViewModel.Items))
         {
@@ -152,7 +179,7 @@ public partial class ExportView : UserControl
         }
 
         _vm.SelectedObject = ExportGrid.SelectedItem as ImportExportItemViewModel;
-        OverlayPropertyGrid.SetSelectedObject(_vm.SelectedObject?.Properties);
+        BindPropertyGrid(_vm.SelectedObject?.Properties);
         NotifyCommands();
     }
 

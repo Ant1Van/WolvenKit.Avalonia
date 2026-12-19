@@ -81,6 +81,33 @@
                         <DataTemplate DataType="{x:Type dialogVMs:MarkdownInfoViewModel}">
                             <dialogs:MarkdownInfoDialogView />
                         </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:NewFileViewModel}">
+                            <dialogs:NewFileView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:TypeSelectorDialogViewModel}">
+                            <dialogs:TypeSelectorDialog />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:CreateTemplateFromChunkDialogViewModel}">
+                            <dialogs:CreateTemplateFromChunkDialog />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:RedTypeTemplateManagerViewModel}">
+                            <dialogs:RedTypeTemplateManagerView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:ScriptManagerViewModel}">
+                            <dialogs:ScriptManagerView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:SoundModdingViewModel}">
+                            <dialogs:SoundModdingView />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:ExtractEmbeddedFileDialogViewModel}">
+                            <dialogs:ExtractEmbeddedFileDialog />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:ImportArgsDialogViewModel}">
+                            <dialogs:ImportArgsDialog />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type dialogVMs:ExportArgsDialogViewModel}">
+                            <dialogs:ExportArgsDialog />
+                        </DataTemplate>
                     </ContentControl.DataTemplates>
                 </ContentControl>
             </Border>

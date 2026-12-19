@@ -1,0 +1,50 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Controls.RedTypeTemplateDropdown"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="clr-namespace:WolvenKit.Common.Model;assembly=WolvenKit.Common"
+    xmlns:controls="clr-namespace:WolvenKit.App.ViewModels.Controls;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:DataType="controls:RedTypeTemplateDropdownViewModel">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <ComboBox
+            x:Name="RedTemplateComboBox"
+            Margin="{DynamicResource WolvenKitMarginSmallRight}"
+            MinWidth="160"
+            Height="{DynamicResource WolvenKitButtonHeight}"
+            Background="{StaticResource ContentBackground}"
+            ItemsSource="{Binding CurrentRedTypeTemplates}"
+            SelectedItem="{Binding SelectedRedTypeTemplate, Mode=TwoWay}"
+            ToolTip.Tip="Select Template">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="common:RedTypeTemplateSelectionOption">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Text="{Binding Name}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="{DynamicResource WolvenKitFontAltTitle}"
+                            Foreground="{StaticResource ForegroundColor_Grey1}"
+                            Text="{Binding Source, StringFormat='[{0}]'}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <Button
+            x:Name="RefreshButton"
+            Width="{DynamicResource WolvenKitButtonHeight}"
+            Height="{DynamicResource WolvenKitButtonHeight}"
+            Padding="0"
+            Classes="wk-surface"
+            Command="{Binding RefreshCommand}"
+            ToolTip.Tip="Refresh Templates">
+            <templates:IconBox
+                IconPack="Material"
+                Kind="Refresh"
+                Size="{DynamicResource WolvenKitIconTiny}"
+                Foreground="{StaticResource WolvenKitPurple}" />
+        </Button>
+    </StackPanel>
+</UserControl>

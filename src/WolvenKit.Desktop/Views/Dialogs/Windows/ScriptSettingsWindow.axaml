@@ -1,0 +1,45 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.ScriptSettingsWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:exporters="clr-namespace:WolvenKit.Desktop.Views.Exporters"
+    Title="Script Settings"
+    Width="800"
+    Height="450"
+    MinWidth="520"
+    MinHeight="320"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid RowDefinitions="*,Auto">
+        <exporters:ImportExportArgsEditor
+            x:Name="ScriptSettingsPropertyGrid"
+            Grid.Row="0" />
+
+        <Border
+            Grid.Row="1"
+            Padding="10,8"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="OkButton"
+                    MinWidth="84"
+                    Padding="{DynamicResource WolvenKitMarginSmall}"
+                    Classes="wk-accent"
+                    IsDefault="True"
+                    Click="OnOkClick"
+                    Content="Save" />
+
+                <Button
+                    x:Name="CancelButton"
+                    MinWidth="84"
+                    Padding="{DynamicResource WolvenKitMarginSmall}"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,165 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.MaterialsRepositoryDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:DataType="dialogs:MaterialsRepositoryViewModel"
+    Title="Depot Generator"
+    Width="{DynamicResource WolvenKitDialogWidth}"
+    SizeToContent="Height"
+    CanResize="False"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt2}">
+
+    <StackPanel
+        Margin="{DynamicResource WolvenKitMargin}"
+        HorizontalAlignment="Stretch"
+        Spacing="14">
+
+        <!-- Depot Path -->
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Text="Depot Path" />
+
+            <TextBox
+                x:Name="MaterialsTextBox"
+                Grid.Column="1"
+                IsReadOnly="True"
+                Text="{Binding MaterialsDepotPath, Mode=TwoWay}"
+                ToolTip.Tip="The Depot Path is the output folder for extracted files" />
+
+            <Button
+                Grid.Column="2"
+                Height="{DynamicResource WolvenKitButtonHeight}"
+                Padding="12,0"
+                Classes="wk-surface"
+                Click="OnBrowseDepotPathClick"
+                Content="Browse..." />
+        </Grid>
+
+        <!-- Open Depot Folder -->
+        <Button
+            x:Name="OpenMaterialRepositoryButton"
+            Height="{DynamicResource WolvenKitButtonHeight}"
+            HorizontalAlignment="Stretch"
+            Classes="wk-surface"
+            Command="{Binding OpenMaterialRepositoryCommand}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                <templates:IconBox
+                    IconPack="Codicons"
+                    Kind="FolderOpened"
+                    Size="{DynamicResource WolvenKitIconTiny}"
+                    Foreground="{StaticResource WolvenKitTan}" />
+                <TextBlock VerticalAlignment="Center" Text="Open Depot Folder" />
+            </StackPanel>
+        </Button>
+
+        <!-- Generate Materials + Texture Extension + Warning -->
+        <Grid ColumnDefinitions="180,88,*" ColumnSpacing="8">
+            <Button
+                x:Name="GenerateMaterialsButton"
+                Grid.Column="0"
+                Height="{DynamicResource WolvenKitButtonHeight}"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Classes="wk-surface"
+                Command="{Binding GenerateMaterialRepoCommand}"
+                ToolTip.Tip="Extracts all material files from archives and exports textures to selected format">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="FolderImage"
+                        Size="{DynamicResource WolvenKitIconTiny}"
+                        Foreground="{StaticResource WolvenKitPurple}" />
+                    <TextBlock VerticalAlignment="Center" Text="Generate Materials" />
+                </StackPanel>
+            </Button>
+
+            <ComboBox
+                x:Name="MaterialExtensionCombobox"
+                Grid.Column="1"
+                Height="{DynamicResource WolvenKitButtonHeight}"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                ItemsSource="{Binding UncookExtensions}"
+                SelectedItem="{Binding UncookExtension, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="dialogs:MaterialsRepositoryViewModel+UncookExtensionViewModel">
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <Border
+                Grid.Column="2"
+                Padding="10,6"
+                Background="#282315"
+                BorderBrush="{StaticResource WolvenKitYellow}"
+                BorderThickness="1"
+                CornerRadius="3">
+                <TextBlock
+                    Foreground="{StaticResource ForegroundColor}"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    Text="Requires 12.3 GB disk space using PNG, or up to 56.2 GB using other formats. Generating materials is extremely resource intensive!"
+                    TextWrapping="Wrap" />
+            </Border>
+        </Grid>
+
+        <!-- Unbundle Game + Warning -->
+        <Grid ColumnDefinitions="180,*" ColumnSpacing="8">
+            <Button
+                x:Name="UnbundleGameButton"
+                Grid.Column="0"
+                Height="{DynamicResource WolvenKitButtonHeight}"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Classes="wk-surface"
+                Command="{Binding UnbundleGameCommand}"
+                ToolTip.Tip="Extracts all game files from archives">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ArchiveArrowUp"
+                        Size="{DynamicResource WolvenKitIconTiny}"
+                        Foreground="{StaticResource WolvenKitPurple}" />
+                    <TextBlock VerticalAlignment="Center" Text="Unbundle Game" />
+                </StackPanel>
+            </Button>
+
+            <Border
+                Grid.Column="1"
+                Padding="10,6"
+                Background="#282315"
+                BorderBrush="{StaticResource WolvenKitYellow}"
+                BorderThickness="1"
+                CornerRadius="3">
+                <TextBlock
+                    Foreground="{StaticResource ForegroundColor}"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    Text="Requires 71.2 GB disk space and is extremely resource intensive. Not necessary for most modding workflows."
+                    TextWrapping="Wrap" />
+            </Border>
+        </Grid>
+
+        <!-- Migrate Files -->
+        <Button
+            x:Name="MigrateDepotButton"
+            Height="{DynamicResource WolvenKitButtonHeight}"
+            HorizontalAlignment="Stretch"
+            Classes="wk-surface"
+            Command="{Binding MigrateDepotCommand}"
+            ToolTip.Tip="Migrates depot files to the newest version">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                <templates:IconBox
+                    IconPack="Material"
+                    Kind="Check"
+                    Size="{DynamicResource WolvenKitIconTiny}"
+                    Foreground="{StaticResource WolvenKitGreen}" />
+                <TextBlock VerticalAlignment="Center" Text="Migrate Files" />
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</Window>

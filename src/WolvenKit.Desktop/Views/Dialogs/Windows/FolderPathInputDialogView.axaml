@@ -1,0 +1,59 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.FolderPathInputDialogView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:DataType="dialogs:FolderPathInputDialogViewModel"
+    Title="{Binding Title}"
+    Width="{DynamicResource WolvenKitDialogWidthSmall}"
+    MinWidth="{DynamicResource WolvenKitDialogWidthSmall}"
+    SizeToContent="Height"
+    CanResize="False"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}"
+    KeyDown="OnDialogKeyDown">
+
+    <Grid Margin="{DynamicResource WolvenKitMarginSmall}" RowDefinitions="Auto,Auto,Auto">
+        <TextBox
+            x:Name="PathTextBox"
+            Grid.Row="0"
+            Margin="{DynamicResource WolvenKitMarginTiny}"
+            Padding="{DynamicResource WolvenKitMarginTiny}"
+            FontSize="{DynamicResource WolvenKitFontBody}"
+            Text="{Binding Text, Mode=TwoWay}"
+            PlaceholderText="Relative path inside project archive..."
+            TextChanged="OnPathTextChanged" />
+
+        <TextBlock
+            x:Name="ValidationErrorText"
+            Grid.Row="1"
+            Margin="4,2,4,0"
+            Foreground="{StaticResource WolvenKitRed}"
+            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+            Text="Path must stay inside the active project archive folder."
+            IsVisible="{Binding !IsValid}" />
+
+        <Border
+            Grid.Row="2"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            Padding="0,8,0,0"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    MinWidth="84"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+                <Button
+                    MinWidth="84"
+                    Classes="wk-accent"
+                    IsDefault="True"
+                    IsEnabled="{Binding IsValid}"
+                    Click="OnFinishClick"
+                    Content="Finish" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

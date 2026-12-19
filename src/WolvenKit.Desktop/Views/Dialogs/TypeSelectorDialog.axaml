@@ -1,0 +1,145 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Dialogs.TypeSelectorDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:DataType="dialogs:TypeSelectorDialogViewModel"
+    Width="{DynamicResource WolvenKitDialogWidth}"
+    Height="{DynamicResource WolvenKitDialogHeight}"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid
+        Margin="{DynamicResource WolvenKitMarginSmall}"
+        RowDefinitions="*,Auto">
+
+        <TabControl
+            x:Name="ModeTabControl"
+            Grid.Row="0"
+            Margin="{DynamicResource WolvenKitMarginSmallBottom}"
+            SelectedIndex="{Binding SelectedMode, Mode=TwoWay}">
+
+            <!-- Tab 0: Select Existing Type -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock
+                        Padding="{DynamicResource WolvenKitMarginSmallHorizontal}"
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontBody}"
+                        Text="Select Existing Type" />
+                </TabItem.Header>
+
+                <Grid
+                    Margin="{DynamicResource WolvenKitMarginSmallTop}"
+                    RowDefinitions="Auto,*">
+                    <Border
+                        Grid.Row="0"
+                        Background="{StaticResource ContentBackgroundAlt}"
+                        BorderBrush="{StaticResource BorderAlt}"
+                        BorderThickness="1,1,1,0"
+                        Padding="4">
+                        <TextBox
+                            x:Name="FilterTextBox"
+                            MinHeight="24"
+                            Padding="6,3"
+                            PlaceholderText="Filter types by name or description..."
+                            TextChanged="OnFilterTextChanged"
+                            KeyDown="OnDialogKeyDown" />
+                    </Border>
+
+                    <DataGrid
+                        x:Name="TypeDataGrid"
+                        Grid.Row="1"
+                        Classes="wk-grid"
+                        AutoGenerateColumns="False"
+                        IsReadOnly="True"
+                        SelectionMode="Single"
+                        RowHeight="{DynamicResource WolvenKitTreeRowHeight}"
+                        SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                        DoubleTapped="OnTypeGridDoubleTapped">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="*" Header="Name" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="dialogs:TypeEntry">
+                                        <Grid ColumnDefinitions="*,5,*">
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Margin="{DynamicResource WolvenKitMarginTinyHorizontal}"
+                                                VerticalAlignment="Center"
+                                                Text="{Binding Name}" />
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                VerticalAlignment="Center"
+                                                Foreground="{StaticResource ForegroundColor_Grey1}"
+                                                Text="{Binding Description}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 1: Create Custom Type (when AllowCreating == true) -->
+            <TabItem IsVisible="{Binding AllowCreating}">
+                <TabItem.Header>
+                    <TextBlock
+                        Padding="{DynamicResource WolvenKitMarginSmallHorizontal}"
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontBody}"
+                        Text="Create Custom Type" />
+                </TabItem.Header>
+
+                <Grid
+                    Margin="{DynamicResource WolvenKitMarginSmallTop}"
+                    VerticalAlignment="Top"
+                    ColumnDefinitions="Auto,*">
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="Class Name:" />
+
+                    <TextBox
+                        x:Name="CustomNameTextBox"
+                        Grid.Column="1"
+                        Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="{Binding EnteredText, Mode=TwoWay}"
+                        KeyDown="OnDialogKeyDown" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Footer -->
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="Auto,*,Auto,Auto">
+            <controls:RedTypeTemplateDropdown
+                Grid.Column="0"
+                DataContext="{Binding RedTypeTemplateDropdownViewModel}" />
+
+            <Button
+                x:Name="OkButton"
+                Grid.Column="2"
+                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                Padding="{DynamicResource WolvenKitMarginSmall}"
+                MinWidth="84"
+                Classes="wk-accent"
+                Command="{Binding OkCommand}"
+                Content="Create" />
+
+            <Button
+                x:Name="CancelButton"
+                Grid.Column="3"
+                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                Padding="{DynamicResource WolvenKitMarginSmall}"
+                MinWidth="84"
+                Classes="wk-surface"
+                Command="{Binding CancelCommand}"
+                Content="Cancel" />
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,320 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.DialogueImportDialogView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:helpers="clr-namespace:WolvenKit.App.Helpers;assembly=WolvenKit.App"
+    x:DataType="dialogs:DialogueImportDialogViewModel"
+    Title="{Binding Title}"
+    Width="1220"
+    Height="700"
+    MinWidth="{DynamicResource WolvenKitDialogWidth}"
+    MinHeight="{DynamicResource WolvenKitDialogHeightMedium}"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid
+        Margin="{DynamicResource WolvenKitMarginSmall}"
+        RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto">
+
+        <!-- Row 0: Source Actions -->
+        <StackPanel
+            Grid.Row="0"
+            Margin="{DynamicResource WolvenKitMarginTinyBottom}"
+            Orientation="Horizontal"
+            Spacing="6">
+            <Button
+                Classes="wk-surface"
+                Padding="10,4"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Content="Paste from clipboard"
+                ToolTip.Tip="Read an export off the clipboard - the Dialogue Browser puts one there every time you export"
+                Command="{Binding PasteFromClipboardCommand}" />
+
+            <Button
+                Classes="wk-surface"
+                Padding="10,4"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Content="Load file..."
+                ToolTip.Tip="Open a .json export, e.g. from the mod's data/exports folder"
+                Click="OnLoadFileClick" />
+
+            <Button
+                Classes="wk-surface"
+                Padding="10,4"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Content="Clear"
+                IsVisible="{Binding HasEntries}"
+                Command="{Binding ClearCommand}" />
+        </StackPanel>
+
+        <!-- Row 1: Status Line -->
+        <TextBlock
+            x:Name="StatusTextBlock"
+            Grid.Row="1"
+            Margin="{DynamicResource WolvenKitMarginTinyBottom}"
+            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+            Foreground="{StaticResource ForegroundColor_Grey1}"
+            Text="{Binding StatusMessage}"
+            TextWrapping="Wrap" />
+
+        <!-- Row 2: Raw JSON Payload Expander -->
+        <Expander
+            Grid.Row="2"
+            Margin="{DynamicResource WolvenKitMarginTinyBottom}"
+            HorizontalAlignment="Stretch"
+            Header="Payload (JSON)">
+            <StackPanel Margin="{DynamicResource WolvenKitMarginTinyTop}" Spacing="6">
+                <TextBox
+                    Height="90"
+                    FontFamily="Consolas, Menlo, monospace"
+                    FontSize="11"
+                    AcceptsReturn="True"
+                    Text="{Binding JsonText, Mode=TwoWay}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button
+                        Classes="wk-surface"
+                        Padding="8,4"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Content="Read payload"
+                        ToolTip.Tip="Rebuilds the list below from this text. Any speaker, addressee or selection you have set is lost"
+                        Command="{Binding ReadPayloadCommand}" />
+
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Foreground="{StaticResource WolvenKitYellow}"
+                        Text="Edited - press Read payload to rebuild the list below."
+                        IsVisible="{Binding IsPayloadStale}" />
+                </StackPanel>
+            </StackPanel>
+        </Expander>
+
+        <!-- Row 3: Dialogue Browser First-Time Info Box -->
+        <Border
+            Grid.Row="3"
+            Margin="{DynamicResource WolvenKitMarginTinyBottom}"
+            Padding="10,8"
+            Background="{StaticResource BackgroundColor_Frame_Active}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="1"
+            IsVisible="{Binding !HasEntries}">
+            <StackPanel Spacing="4">
+                <TextBlock
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    FontWeight="Bold"
+                    Foreground="{StaticResource WolvenKitCyan}"
+                    Text="What is the Dialogue Browser?" />
+
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                        Text="A Cyber Engine Tweaks mod that lets you browse and export vanilla conversations:" />
+                    <Button
+                        Padding="2,0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="OnOpenDialogueBrowserRepoClick">
+                        <TextBlock
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            Foreground="{StaticResource WolvenKitCyan}"
+                            Text="https://github.com/Akiway/Dialogue-Browser"
+                            TextDecorations="Underline" />
+                    </Button>
+                </StackPanel>
+
+                <TextBlock
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    Foreground="{StaticResource ForegroundColor_Grey1}"
+                    Text="Export from the mod: it puts the JSON on your clipboard, and writes a copy to the folder below."
+                    TextWrapping="Wrap" />
+
+                <TextBlock
+                    FontFamily="Consolas, Menlo, monospace"
+                    FontSize="11"
+                    Foreground="{StaticResource ForegroundColor_Grey1}"
+                    Text="{Binding ExportFolderPath}"
+                    ToolTip.Tip="Where 'Load file...' opens" />
+            </StackPanel>
+        </Border>
+
+        <!-- Row 4: Column Headers -->
+        <Border
+            Grid.Row="4"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            Padding="4,4"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="28,140,175,175,*,180,115" ColumnSpacing="6">
+                <TextBlock Grid.Column="0" Text="" />
+                <TextBlock Grid.Column="1" FontSize="12" Foreground="{StaticResource ForegroundColor_Grey1}" Text="LocString" />
+                <TextBlock Grid.Column="2" FontSize="12" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Speaker" />
+                <TextBlock Grid.Column="3" FontSize="12" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Addressee" />
+                <TextBlock Grid.Column="4" FontSize="12" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Text" />
+                <TextBlock Grid.Column="5" FontSize="12" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Lipsync animation" />
+                <TextBlock Grid.Column="6" FontSize="12" Foreground="{StaticResource ForegroundColor_Grey1}" Text="Status" />
+            </Grid>
+        </Border>
+
+        <!-- Row 5: Dialogue Entries List -->
+        <ListBox
+            Grid.Row="5"
+            Margin="{DynamicResource WolvenKitMarginTinyBottom}"
+            Background="Transparent"
+            BorderThickness="0"
+            ItemsSource="{Binding Entries}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="dialogs:DialogueImportEntryViewModel">
+                    <Grid Margin="2,2" ColumnDefinitions="28,140,175,175,*,180,115" ColumnSpacing="6">
+                        <CheckBox
+                            Grid.Column="0"
+                            MinWidth="0"
+                            Padding="0"
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                            IsEnabled="{Binding CanImport}" />
+
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            FontFamily="Consolas, Menlo, monospace"
+                            FontSize="12"
+                            Text="{Binding LocStringId}"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTip.Tip="{Binding LocStringId}" />
+
+                        <ComboBox
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            FontSize="12"
+                            ItemsSource="{Binding ActorOptions}"
+                            SelectedItem="{Binding SpeakerActor, Mode=TwoWay}"
+                            IsEnabled="{Binding CanSetActors}"
+                            ToolTip.Tip="{Binding SpeakerToolTip}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="helpers:SceneActorOption">
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <ComboBox
+                            Grid.Column="3"
+                            HorizontalAlignment="Stretch"
+                            FontSize="12"
+                            ItemsSource="{Binding ActorOptions}"
+                            SelectedItem="{Binding AddresseeActor, Mode=TwoWay}"
+                            IsEnabled="{Binding CanSetActors}"
+                            ToolTip.Tip="{Binding AddresseeToolTip}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="helpers:SceneActorOption">
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <StackPanel
+                            Grid.Column="4"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Spacing="4"
+                            ToolTip.Tip="{Binding TextToolTip}">
+                            <TextBlock
+                                FontWeight="Bold"
+                                FontSize="12"
+                                Foreground="{StaticResource WolvenKitYellow}"
+                                Text="F/M"
+                                IsVisible="{Binding HasGenderedText}" />
+                            <TextBlock
+                                FontSize="12"
+                                Text="{Binding Text}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <TextBlock
+                            Grid.Column="5"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{StaticResource ForegroundColor_Grey1}"
+                            Text="{Binding LipsyncAnimNames}"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTip.Tip="{Binding LipsyncAnimNames}" />
+
+                        <TextBlock
+                            Grid.Column="6"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Foreground="{StaticResource WolvenKitGreen}"
+                            Text="{Binding Status}"
+                            TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Row 6: Selection + Options Bar -->
+        <Grid Grid.Row="6" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <StackPanel
+                Grid.Column="0"
+                Orientation="Horizontal"
+                Spacing="6"
+                IsVisible="{Binding HasEntries}">
+                <Button
+                    Classes="wk-surface"
+                    Padding="8,4"
+                    FontSize="12"
+                    Content="Select all"
+                    Command="{Binding SelectAllCommand}" />
+                <Button
+                    Classes="wk-surface"
+                    Padding="8,4"
+                    FontSize="12"
+                    Content="Select none"
+                    Command="{Binding SelectNoneCommand}" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="CountsText"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                IsVisible="{Binding HasEntries}" />
+
+            <CheckBox
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Content="Embed the text into the scene"
+                ToolTip.Tip="Writes each line's subtitle into the scene's locStore, the way the Add Dialogue button does"
+                IsChecked="{Binding CreateEmbeddedText, Mode=TwoWay}" />
+        </Grid>
+
+        <!-- Row 7: Wizard Footer -->
+        <Border
+            Grid.Row="7"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            Padding="0,8,0,0"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    MinWidth="84"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+                <Button
+                    MinWidth="84"
+                    Classes="wk-accent"
+                    IsDefault="True"
+                    IsEnabled="{Binding CanImport}"
+                    Click="OnFinishClick"
+                    Content="Finish" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

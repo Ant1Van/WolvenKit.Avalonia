@@ -1,0 +1,65 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.RenameDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:DataType="dialogs:RenameDialogViewModel"
+    Title="Rename"
+    Width="{DynamicResource WolvenKitDialogWidthSmall}"
+    MinWidth="{DynamicResource WolvenKitDialogWidthSmall}"
+    SizeToContent="Height"
+    CanResize="False"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}"
+    KeyDown="OnDialogKeyDown"
+    KeyUp="OnDialogKeyUp">
+
+    <Grid Margin="{DynamicResource WolvenKitMarginSmall}" RowDefinitions="Auto,Auto">
+        <StackPanel Grid.Row="0" Margin="{DynamicResource WolvenKitMarginTiny}" Spacing="10">
+            <TextBox
+                x:Name="NameTextBox"
+                Text="{Binding Text, Mode=TwoWay}"
+                TextChanged="OnNameTextChanged"
+                KeyDown="OnDialogKeyDown"
+                KeyUp="OnDialogKeyUp" />
+
+            <StackPanel
+                x:Name="RefactoringPanel"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                Spacing="8">
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Text="Update in project files?" />
+
+                <CheckBox
+                    x:Name="EnableRefactoringCheckbox"
+                    IsChecked="{Binding EnableRefactoring, Mode=TwoWay}"
+                    IsCheckedChanged="OnRefactoringCheckboxChanged"
+                    ToolTip.Tip="Try updating references to this file? This will edit other files in your project." />
+            </StackPanel>
+        </StackPanel>
+
+        <Border
+            Grid.Row="1"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            Padding="0,8,0,0"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    MinWidth="84"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+                <Button
+                    MinWidth="84"
+                    Classes="wk-accent"
+                    IsDefault="True"
+                    Click="OnFinishClick"
+                    Content="Finish" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

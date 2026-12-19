@@ -1,0 +1,152 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.ChooseCollectionView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:DataType="dialogs:ChooseCollectionViewModel"
+    Title="{Binding Title}"
+    Width="{DynamicResource WolvenKitDialogWidthLarge}"
+    Height="{DynamicResource WolvenKitDialogHeightMedium}"
+    MinWidth="760"
+    MinHeight="460"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid Margin="{DynamicResource WolvenKitMarginSmall}" RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
+            <!-- Left: Available Items -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                <Border
+                    Grid.Row="0"
+                    Background="{StaticResource ContentBackgroundAlt}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1,1,1,0"
+                    Padding="4">
+                    <TextBox
+                        x:Name="AvailableFilterBox"
+                        MinHeight="24"
+                        Padding="6,3"
+                        PlaceholderText="Filter available items..."
+                        TextChanged="OnAvailableFilterChanged" />
+                </Border>
+
+                <DataGrid
+                    x:Name="AvailableDataGrid"
+                    Grid.Row="1"
+                    Classes="wk-grid"
+                    RowHeight="{DynamicResource WolvenKitTreeRowHeight}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    SelectionMode="Extended"
+                    SelectionChanged="OnAvailableSelectionChanged"
+                    DoubleTapped="OnAvailableDoubleTapped">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn
+                            Width="*"
+                            x:DataType="dialogs:IDisplayable"
+                            Binding="{Binding Name}"
+                            Header="Available" />
+                        <DataGridTextColumn
+                            Width="160"
+                            x:DataType="dialogs:IDisplayable"
+                            Binding="{Binding Info}"
+                            Header="Info" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <!-- Center: Add / Remove Buttons -->
+            <StackPanel
+                Grid.Column="1"
+                Margin="{DynamicResource WolvenKitMarginSmallHorizontal}"
+                VerticalAlignment="Center"
+                Spacing="8">
+                <Button
+                    x:Name="AddButton"
+                    Width="36"
+                    Height="32"
+                    Classes="wk-surface"
+                    Command="{Binding AddItemCommand}"
+                    ToolTip.Tip="Add selected items">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ChevronRight"
+                        Size="{DynamicResource WolvenKitIconMicro}" />
+                </Button>
+
+                <Button
+                    x:Name="RemoveButton"
+                    Width="36"
+                    Height="32"
+                    Classes="wk-surface"
+                    Command="{Binding RemoveItemCommand}"
+                    ToolTip.Tip="Remove selected items">
+                    <templates:IconBox
+                        IconPack="Material"
+                        Kind="ChevronLeft"
+                        Size="{DynamicResource WolvenKitIconMicro}" />
+                </Button>
+            </StackPanel>
+
+            <!-- Right: Selected Items -->
+            <Grid Grid.Column="2" RowDefinitions="Auto,*">
+                <Border
+                    Grid.Row="0"
+                    Background="{StaticResource ContentBackgroundAlt}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1,1,1,0"
+                    Padding="4">
+                    <TextBox
+                        x:Name="SelectedFilterBox"
+                        MinHeight="24"
+                        Padding="6,3"
+                        PlaceholderText="Filter selected items..."
+                        TextChanged="OnSelectedFilterChanged" />
+                </Border>
+
+                <DataGrid
+                    x:Name="SelectedDataGrid"
+                    Grid.Row="1"
+                    Classes="wk-grid"
+                    RowHeight="{DynamicResource WolvenKitTreeRowHeight}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    SelectionMode="Extended"
+                    SelectionChanged="OnSelectedSelectionChanged"
+                    DoubleTapped="OnSelectedDoubleTapped">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn
+                            Width="*"
+                            x:DataType="dialogs:IDisplayable"
+                            Binding="{Binding Name}"
+                            Header="Selected" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+
+        <!-- Wizard Footer -->
+        <Border
+            Grid.Row="1"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            Padding="0,8,0,0"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    MinWidth="84"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+                <Button
+                    MinWidth="84"
+                    Classes="wk-accent"
+                    IsDefault="True"
+                    Click="OnFinishClick"
+                    Content="Finish" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

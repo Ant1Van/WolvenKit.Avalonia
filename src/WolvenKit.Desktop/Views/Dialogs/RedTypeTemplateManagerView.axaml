@@ -1,0 +1,232 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Dialogs.RedTypeTemplateManagerView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="clr-namespace:WolvenKit.Common.Model;assembly=WolvenKit.Common"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:DataType="dialogs:RedTypeTemplateManagerViewModel"
+    Width="{DynamicResource WolvenKitDialogWidthMedium}"
+    Height="600"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid
+        Margin="{DynamicResource WolvenKitMarginSmall}"
+        RowDefinitions="Auto,*,Auto">
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="{DynamicResource WolvenKitMarginBottom}">
+            <Button
+                x:Name="CloseButton"
+                DockPanel.Dock="Right"
+                Background="Transparent"
+                BorderThickness="0"
+                Command="{Binding CancelCommand}">
+                <templates:IconBox
+                    IconPack="Material"
+                    Kind="Close"
+                    Size="{DynamicResource WolvenKitIconMicro}" />
+            </Button>
+
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontHuge}"
+                Text="Template Manager" />
+        </DockPanel>
+
+        <!-- Main Split: Templates Grid (3*) | Metadata Editor (*) -->
+        <Grid
+            Grid.Row="1"
+            Margin="{DynamicResource WolvenKitMarginBottom}"
+            ColumnDefinitions="3*,*">
+
+            <DataGrid
+                x:Name="TemplateDataGrid"
+                Grid.Column="0"
+                Classes="wk-grid"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                RowHeight="{DynamicResource WolvenKitTreeRowHeight}"
+                AutoGenerateColumns="False"
+                IsReadOnly="True"
+                SelectionMode="Single"
+                Background="{StaticResource ContentBackground}"
+                BorderBrush="#373737"
+                BorderThickness="1"
+                ItemsSource="{Binding Templates}"
+                SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
+                DoubleTapped="OnTemplateGridDoubleTapped">
+                <DataGrid.Columns>
+                    <DataGridTextColumn
+                        Width="72"
+                        x:DataType="common:RedTypeTemplateManagerOption"
+                        Binding="{Binding Source}"
+                        Header="Source" />
+
+                    <DataGridTextColumn
+                        Width="*"
+                        x:DataType="common:RedTypeTemplateManagerOption"
+                        Binding="{Binding Name}"
+                        Header="Name" />
+
+                    <DataGridTextColumn
+                        Width="160"
+                        x:DataType="common:RedTypeTemplateManagerOption"
+                        Binding="{Binding TypeName}"
+                        Header="Type" />
+
+                    <DataGridTemplateColumn Width="82" Header="Action" CanUserSort="False">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="common:RedTypeTemplateManagerOption">
+                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="4,0">
+                                    <Button
+                                        Padding="4,2"
+                                        Classes="wk-surface"
+                                        Click="OnEditClick"
+                                        ToolTip.Tip="Edit">
+                                        <templates:IconBox
+                                            IconPack="Material"
+                                            Kind="FileEdit"
+                                            Size="{DynamicResource WolvenKitIconMicro}"
+                                            Foreground="{StaticResource WolvenKitGreen}" />
+                                    </Button>
+
+                                    <Button
+                                        Padding="4,2"
+                                        Classes="wk-surface"
+                                        IsVisible="{Binding CanEdit}"
+                                        Click="OnDeleteClick"
+                                        ToolTip.Tip="Delete">
+                                        <templates:IconBox
+                                            IconPack="Material"
+                                            Kind="Delete"
+                                            Size="{DynamicResource WolvenKitIconMicro}"
+                                            Foreground="{StaticResource WolvenKitRed}" />
+                                    </Button>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Right: Metadata Panel -->
+            <Border
+                Grid.Column="1"
+                BorderBrush="#373737"
+                BorderThickness="0,1,1,1"
+                Padding="{DynamicResource WolvenKitMarginSmall}"
+                Background="{StaticResource ContentBackground}">
+                <Grid
+                    ColumnDefinitions="Auto,*"
+                    RowDefinitions="Auto,Auto,*"
+                    RowSpacing="6">
+
+                    <TextBlock
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Margin="{DynamicResource WolvenKitMarginSmallRight}"
+                        VerticalAlignment="Center"
+                        Text="Version" />
+                    <TextBox
+                        x:Name="VersionTextBox"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Text="{Binding SelectedTemplate.Version, Mode=TwoWay, TargetNullValue=''}"
+                        IsReadOnly="{Binding !SelectedTemplate.CanEdit, FallbackValue=True}"
+                        TextChanged="OnMetadataTextChanged" />
+
+                    <TextBlock
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Margin="{DynamicResource WolvenKitMarginSmallRight}"
+                        VerticalAlignment="Center"
+                        Text="Author" />
+                    <TextBox
+                        x:Name="AuthorTextBox"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Text="{Binding SelectedTemplate.Author, Mode=TwoWay, TargetNullValue=''}"
+                        IsReadOnly="{Binding !SelectedTemplate.CanEdit, FallbackValue=True}"
+                        TextChanged="OnMetadataTextChanged" />
+
+                    <TextBlock
+                        Grid.Row="2"
+                        Grid.Column="0"
+                        Margin="{DynamicResource WolvenKitMarginSmallRight}"
+                        VerticalAlignment="Top"
+                        Text="Description" />
+                    <TextBox
+                        x:Name="DescriptionTextBox"
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        VerticalAlignment="Stretch"
+                        Text="{Binding SelectedTemplate.Description, Mode=TwoWay, TargetNullValue=''}"
+                        IsReadOnly="{Binding !SelectedTemplate.CanEdit, FallbackValue=True}"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                        TextChanged="OnMetadataTextChanged" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Footer: Add New Template Bar -->
+        <StackPanel Grid.Row="2" Spacing="4">
+            <Grid ColumnDefinitions="Auto,160,8,*,8,Auto,8,Auto">
+                <TextBlock
+                    Grid.Column="0"
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    Text="Name:" />
+
+                <TextBox
+                    x:Name="FileNameTextBox"
+                    Grid.Column="1"
+                    VerticalContentAlignment="Center"
+                    Text="{Binding TemplateName, Mode=TwoWay}"
+                    TextChanged="OnFileNameTextChanged" />
+
+                <AutoCompleteBox
+                    x:Name="TypeSelectorBox"
+                    Grid.Column="3"
+                    VerticalAlignment="Center"
+                    FilterMode="Contains"
+                    MinimumPrefixLength="0"
+                    PlaceholderText="Select RED type..."
+                    ItemsSource="{Binding ValidNewTypes}"
+                    SelectedItem="{Binding SelectedType, Mode=TwoWay}"
+                    ValueMemberBinding="{Binding TypeName}" />
+
+                <controls:RedTypeTemplateDropdown
+                    Grid.Column="5"
+                    DataContext="{Binding RedTypeTemplateDropdownViewModel}" />
+
+                <Button
+                    Grid.Column="7"
+                    Classes="wk-surface"
+                    Click="OnAddClick"
+                    IsEnabled="{Binding IsTemplateNameValid}">
+                    <StackPanel
+                        Margin="{DynamicResource WolvenKitMarginSmallHorizontal}"
+                        Orientation="Horizontal"
+                        Spacing="6">
+                        <templates:IconBox
+                            IconPack="Codicons"
+                            Kind="NewFile"
+                            Size="{DynamicResource WolvenKitIconTiny}"
+                            Foreground="{StaticResource WolvenKitYellow}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Text="Add" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <TextBlock
+                x:Name="TemplateNameErrorTextBlock"
+                Foreground="{StaticResource WolvenKitRed}"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                IsVisible="False" />
+        </StackPanel>
+    </Grid>
+</UserControl>

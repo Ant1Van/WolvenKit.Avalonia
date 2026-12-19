@@ -1,0 +1,103 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.SaveGameSelectionDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:local="clr-namespace:WolvenKit.Desktop.Views.Dialogs.Windows"
+    x:DataType="dialogs:SaveGameSelectionDialogModel"
+    Title="Select Save Game"
+    Width="520"
+    Height="460"
+    MinWidth="460"
+    MinHeight="{DynamicResource WolvenKitDialogHeight}"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}"
+    KeyDown="OnDialogKeyDown">
+
+    <Grid Margin="{DynamicResource WolvenKitMarginSmall}" RowDefinitions="Auto,*,Auto">
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource ContentBackgroundAlt}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="1,1,1,0"
+            Padding="4">
+            <TextBox
+                x:Name="FilterTextBox"
+                MinHeight="24"
+                Padding="6,3"
+                PlaceholderText="Filter save games..."
+                TextChanged="OnFilterTextChanged" />
+        </Border>
+
+        <DataGrid
+            x:Name="SaveDataGrid"
+            Grid.Row="1"
+            Classes="wk-grid"
+            RowHeight="{DynamicResource WolvenKitSaveGameSelectionRowHeight}"
+            AutoGenerateColumns="False"
+            IsReadOnly="True"
+            SelectionMode="Single"
+            SelectionChanged="OnSaveSelectionChanged"
+            DoubleTapped="OnSaveDoubleTapped">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="112" Header="Preview" CanUserSort="False">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="local:SaveGameRow">
+                            <Image
+                                Width="100"
+                                Height="56"
+                                Margin="4"
+                                Stretch="UniformToFill"
+                                Source="{Binding Thumbnail}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Width="*" Header="Name" SortMemberPath="DirName">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="local:SaveGameRow">
+                            <TextBlock
+                                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                                VerticalAlignment="Center"
+                                Text="{Binding DirName}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Width="150" Header="Last Modified" SortMemberPath="LastModified">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="local:SaveGameRow">
+                            <TextBlock
+                                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource ForegroundColor_Grey1}"
+                                Text="{Binding LastModifiedDisplay}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border
+            Grid.Row="2"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            Padding="0,8,0,0"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    MinWidth="84"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+                <Button
+                    MinWidth="84"
+                    Classes="wk-accent"
+                    IsDefault="True"
+                    Click="OnFinishClick"
+                    Content="Finish" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,235 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Dialogs.SoundModdingView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:sounds="clr-namespace:WolvenKit.Modkit.RED4.Sounds;assembly=WolvenKit.Modkit"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:DataType="dialogs:SoundModdingViewModel"
+    Width="{DynamicResource WolvenKitDialogWidthMedium}"
+    Height="{DynamicResource WolvenKitDialogHeightMedium}"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid
+        Margin="{DynamicResource WolvenKitMarginSmall}"
+        RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- Header -->
+        <TextBlock
+            Grid.Row="0"
+            FontSize="{DynamicResource WolvenKitFontHuge}"
+            Text="Sound Modding Tool" />
+
+        <!-- Separator -->
+        <Border
+            Grid.Row="1"
+            Height="1"
+            Margin="{DynamicResource WolvenKitMarginSmallVertical}"
+            Background="{StaticResource BorderAlt}" />
+
+        <!-- Main Split: Left Sound Events | Right Custom Events + Properties -->
+        <Grid
+            Grid.Row="2"
+            Margin="{DynamicResource WolvenKitMarginSmallBottom}"
+            ColumnDefinitions="*,5,*">
+
+            <!-- Left Column: Tag Filter + Events DataGrid + Add Selected -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*,Auto">
+                <Grid Grid.Row="0" Margin="{DynamicResource WolvenKitMarginTinyBottom}" ColumnDefinitions="Auto,*">
+                    <TextBlock
+                        Grid.Column="0"
+                        Margin="0,0,6,0"
+                        VerticalAlignment="Center"
+                        Text="Filter by tag:" />
+                    <ComboBox
+                        x:Name="TagFilterComboBox"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        SelectionChanged="OnTagFilterChanged" />
+                </Grid>
+
+                <TextBox
+                    x:Name="EventSearchBox"
+                    Grid.Row="1"
+                    Margin="{DynamicResource WolvenKitMarginTinyBottom}"
+                    PlaceholderText="Filter sound events..."
+                    TextChanged="OnEventSearchChanged" />
+
+                <DataGrid
+                    x:Name="DataGridEvents"
+                    Grid.Row="2"
+                    Margin="{DynamicResource WolvenKitMarginSmallBottom}"
+                    Classes="wk-grid"
+                    RowHeight="{DynamicResource WolvenKitTreeRowHeight}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    SelectionMode="Extended">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="*" Header="Name" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="sounds:SoundEvent">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock
+                                            Grid.Column="0"
+                                            Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                                            VerticalAlignment="Center"
+                                            Text="{Binding Name}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <Button
+                                            Grid.Column="1"
+                                            Margin="{DynamicResource WolvenKitMarginTinyRight}"
+                                            Padding="{DynamicResource WolvenKitMarginTiny}"
+                                            Background="Transparent"
+                                            BorderBrush="Transparent"
+                                            Click="OnAddSingleEventClick">
+                                            <templates:IconBox
+                                                IconPack="Material"
+                                                Kind="Plus"
+                                                Size="{DynamicResource WolvenKitIconMicro}"
+                                                Foreground="{StaticResource WolvenKitGreen}" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Button
+                    Grid.Row="3"
+                    HorizontalAlignment="Stretch"
+                    Classes="wk-surface"
+                    Padding="{DynamicResource WolvenKitMarginSmallVertical}"
+                    Click="OnAddSelectedEventsClick">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
+                        <templates:IconBox
+                            IconPack="Material"
+                            Kind="Plus"
+                            Size="{DynamicResource WolvenKitIconMicro}"
+                            Foreground="{StaticResource WolvenKitGreen}" />
+                        <TextBlock VerticalAlignment="Center" Text="Add selected events" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- Right Column: Custom Events Grid + Property Form -->
+            <Grid Grid.Column="2" RowDefinitions="*,Auto">
+                <DataGrid
+                    x:Name="CustomEventsGrid"
+                    Grid.Row="0"
+                    Margin="{DynamicResource WolvenKitMarginSmallBottom}"
+                    Classes="wk-grid"
+                    RowHeight="{DynamicResource WolvenKitTreeRowHeight}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    SelectionMode="Single"
+                    ItemsSource="{Binding CustomEvents}"
+                    SelectedItem="{Binding SelectedObject, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="*" Header="Name" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="sounds:CustomSoundsModel">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock
+                                            Grid.Column="0"
+                                            Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                                            VerticalAlignment="Center"
+                                            Text="{Binding Name}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <Button
+                                            Grid.Column="1"
+                                            Margin="{DynamicResource WolvenKitMarginTinyRight}"
+                                            Padding="{DynamicResource WolvenKitMarginTiny}"
+                                            Background="Transparent"
+                                            BorderBrush="Transparent"
+                                            Click="OnDeleteCustomEventClick">
+                                            <templates:IconBox
+                                                IconPack="Material"
+                                                Kind="Delete"
+                                                Size="{DynamicResource WolvenKitIconMicro}"
+                                                Foreground="{StaticResource WolvenKitRed}" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Property Editor for Selected Custom Sound -->
+                <Grid
+                    Grid.Row="1"
+                    Margin="{DynamicResource WolvenKitMarginTinyHorizontal}"
+                    ColumnDefinitions="64,*"
+                    RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                    RowSpacing="5">
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Name:" />
+                    <TextBox
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        IsReadOnly="True"
+                        Text="{Binding SelectedObject.Name, FallbackValue=''}" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Type:" />
+                    <ComboBox
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding Types}"
+                        SelectedItem="{Binding SelectedObject.Type, Mode=TwoWay}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="File:" />
+                    <ComboBox
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        IsEnabled="{Binding SelectedObject.IsEnabled, FallbackValue=False}"
+                        ItemsSource="{Binding Files}"
+                        SelectedItem="{Binding SelectedObject.File, Mode=TwoWay}" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="Gain:" />
+                    <NumericUpDown
+                        Grid.Row="3"
+                        Grid.Column="1"
+                        IsEnabled="{Binding SelectedObject.IsEnabled, FallbackValue=False}"
+                        Increment="0.10"
+                        FormatString="0.00"
+                        Value="{Binding SelectedObject.Gain, Mode=TwoWay}" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="Pitch:" />
+                    <NumericUpDown
+                        Grid.Row="4"
+                        Grid.Column="1"
+                        IsEnabled="{Binding SelectedObject.IsEnabled, FallbackValue=False}"
+                        Increment="0.10"
+                        FormatString="0.00"
+                        Value="{Binding SelectedObject.Pitch, Mode=TwoWay}" />
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Footer -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto">
+            <Button
+                x:Name="OkButton"
+                Grid.Column="1"
+                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                Padding="{DynamicResource WolvenKitMarginSmall}"
+                MinWidth="84"
+                Classes="wk-accent"
+                Command="{Binding OkCommand}"
+                Content="Save" />
+
+            <Button
+                x:Name="CancelButton"
+                Grid.Column="2"
+                Margin="{DynamicResource WolvenKitMarginSmallLeft}"
+                Padding="{DynamicResource WolvenKitMarginSmall}"
+                MinWidth="84"
+                Classes="wk-surface"
+                Command="{Binding CancelCommand}"
+                Content="Cancel" />
+        </Grid>
+    </Grid>
+</UserControl>

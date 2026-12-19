@@ -1,0 +1,103 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.SearchAndReplaceDialogView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:DataType="dialogs:SearchAndReplaceDialogViewModel"
+    Title="Replace in Selection"
+    Width="{DynamicResource WolvenKitDialogWidthSmall}"
+    MinWidth="{DynamicResource WolvenKitDialogWidthSmall}"
+    SizeToContent="Height"
+    CanResize="False"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource ContentBackgroundAlt3}"
+    KeyDown="OnDialogKeyDown">
+
+    <Grid Margin="{DynamicResource WolvenKitMarginSmall}" RowDefinitions="Auto,Auto">
+        <Grid
+            Grid.Row="0"
+            Margin="{DynamicResource WolvenKitMarginTiny}"
+            ColumnDefinitions="100,*,Auto"
+            RowDefinitions="Auto,5,Auto,5,Auto,5,Auto,5,Auto">
+
+            <!-- Search -->
+            <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Search:" />
+            <TextBox
+                x:Name="SearchTextBox"
+                Grid.Row="0"
+                Grid.Column="1"
+                Text="{Binding SearchText, Mode=TwoWay}" />
+
+            <Button
+                Grid.Row="0"
+                Grid.RowSpan="3"
+                Grid.Column="2"
+                Margin="{DynamicResource WolvenKitMarginTinyLeft}"
+                Background="Transparent"
+                BorderThickness="0"
+                Click="OnSwapFieldsClick"
+                ToolTip.Tip="Swap search and replace fields">
+                <templates:IconBox
+                    IconPack="Material"
+                    Kind="SwapVertical"
+                    Size="{DynamicResource WolvenKitIconTiny}" />
+            </Button>
+
+            <!-- Replace -->
+            <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Replace:" />
+            <TextBox
+                x:Name="ReplaceTextBox"
+                Grid.Row="2"
+                Grid.Column="1"
+                Text="{Binding ReplaceText, Mode=TwoWay}" />
+
+            <!-- Whole word -->
+            <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="Whole word:" />
+            <CheckBox
+                x:Name="IsWholeWordCheckbox"
+                Grid.Row="4"
+                Grid.Column="1"
+                IsChecked="{Binding IsWholeWord, Mode=TwoWay}" />
+
+            <!-- As regex -->
+            <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Text="As regex:" />
+            <CheckBox
+                x:Name="IsRegexCheckbox"
+                Grid.Row="6"
+                Grid.Column="1"
+                IsChecked="{Binding IsRegex, Mode=TwoWay}" />
+
+            <!-- Remember selection -->
+            <TextBlock Grid.Row="8" Grid.Column="0" VerticalAlignment="Center" Text="Remember:" />
+            <CheckBox
+                x:Name="RememberValuesCheckBox"
+                Grid.Row="8"
+                Grid.Column="1"
+                IsChecked="{Binding RememberValues, Mode=TwoWay}" />
+        </Grid>
+
+        <!-- Wizard Footer -->
+        <Border
+            Grid.Row="1"
+            Margin="{DynamicResource WolvenKitMarginSmallTop}"
+            Padding="0,8,0,0"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                <Button
+                    MinWidth="84"
+                    Classes="wk-surface"
+                    IsCancel="True"
+                    Click="OnCancelClick"
+                    Content="Cancel" />
+                <Button
+                    MinWidth="84"
+                    Classes="wk-accent"
+                    IsDefault="True"
+                    Click="OnFinishClick"
+                    Content="Finish" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

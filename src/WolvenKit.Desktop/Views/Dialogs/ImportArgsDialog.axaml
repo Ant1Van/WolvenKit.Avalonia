@@ -1,0 +1,47 @@
+<UserControl
+    x:Class="WolvenKit.Desktop.Views.Dialogs.ImportArgsDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:exporters="clr-namespace:WolvenKit.Desktop.Views.Exporters"
+    x:DataType="dialogs:ImportArgsDialogViewModel"
+    Width="600"
+    MaxHeight="700"
+    Background="{StaticResource ContentBackgroundAlt3}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource BackgroundColor_Frame_Background}"
+            Padding="{DynamicResource WolvenKitMarginSmall}">
+            <TextBlock
+                FontSize="{DynamicResource WolvenKitFontHeader}"
+                FontWeight="Bold"
+                Text="Import Configuration" />
+        </Border>
+
+        <exporters:ImportExportArgsEditor
+            x:Name="OverlayPropertyGrid"
+            Grid.Row="1"
+            MinHeight="280"
+            MaxHeight="520" />
+
+        <StackPanel
+            Grid.Row="2"
+            Margin="10"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="8">
+            <Button
+                MinWidth="80"
+                Classes="wk-surface"
+                Click="OnCancelClick"
+                Content="Cancel" />
+            <Button
+                MinWidth="80"
+                Classes="wk-accent"
+                Click="OnOkClick"
+                Content="OK" />
+        </StackPanel>
+    </Grid>
+</UserControl>
