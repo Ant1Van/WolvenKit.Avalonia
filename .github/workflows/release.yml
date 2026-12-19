@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   macos-arm64:
-    name: Package macOS (arm64 DMG)
+    name: Test & Package macOS (arm64 DMG)
     runs-on: macos-latest
     steps:
       - name: Checkout
@@ -41,16 +41,17 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "asm_version=${ASM_VERSION}" >> "$GITHUB_OUTPUT"
 
-      - name: Ensure Ninja is installed
+      - name: Install build tools (ninja, create-dmg)
         run: |
-          if ! command -v ninja >/dev/null 2>&1; then
-            brew install ninja
-          fi
+          brew install ninja create-dmg
 
       - name: Build native codecs (libwkcodec + libwwtools)
         run: |
           cmake -S native -B artifacts/build/native -G Ninja -DCMAKE_BUILD_TYPE=Release -DWK_ASAN=OFF
           cmake --build artifacts/build/native --parallel 2
+
+      - name: Run unit tests
+        run: dotnet test tests/WolvenKit.Tests/WolvenKit.Tests.csproj -c Release
 
       - name: Publish self-contained WolvenKit (osx-arm64)
         run: |
@@ -61,9 +62,10 @@ jobs:
             -p:Version="${{ steps.ver.outputs.asm_version }}" \
             -o artifacts/release/macos-arm64/app
 
-      - name: Assemble WolvenKit.app bundle & DMG
+      - name: Assemble WolvenKit.app bundle & stylized DMG
         run: |
-          APP_DIR="artifacts/release/macos-arm64/dmg-stage/WolvenKit.app"
+          STAGE_DIR="artifacts/release/macos-arm64/dmg-stage"
+          APP_DIR="${STAGE_DIR}/WolvenKit.app"
           MAC_DIR="${APP_DIR}/Contents/MacOS"
           RES_DIR="${APP_DIR}/Contents/Resources"
           mkdir -p "${MAC_DIR}/native/osx-arm64" "${RES_DIR}"
@@ -105,14 +107,29 @@ jobs:
           EOF
 
           codesign --force --deep --sign - "${APP_DIR}"
-          ln -s /Applications "artifacts/release/macos-arm64/dmg-stage/Applications"
+          cp "scripts/dmg/README - macOS First Launch.txt" "${STAGE_DIR}/"
 
           mkdir -p artifacts/release-assets
-          hdiutil create \
-            -volname "WolvenKit" \
-            -srcfolder "artifacts/release/macos-arm64/dmg-stage" \
-            -ov -format UDZO \
-            "artifacts/release-assets/WolvenKit-${{ steps.ver.outputs.version }}-macos-arm64.dmg"
+          DMG_OUT="artifacts/release-assets/WolvenKit-${{ steps.ver.outputs.version }}-macos-arm64.dmg"
+
+          if ! create-dmg \
+            --volname "WolvenKit" \
+            --volicon "${RES_DIR}/AppIcon.icns" \
+            --background "scripts/dmg/background.png" \
+            --window-pos 200 120 \
+            --window-size 660 420 \
+            --icon-size 96 \
+            --icon "WolvenKit.app" 175 198 \
+            --hide-extension "WolvenKit.app" \
+            --app-drop-link 485 198 \
+            --icon "README - macOS First Launch.txt" 330 330 \
+            --no-internet-enable \
+            "${DMG_OUT}" \
+            "${STAGE_DIR}"; then
+            echo "create-dmg failed in headless environment; falling back to hdiutil"
+            ln -sf /Applications "${STAGE_DIR}/Applications"
+            hdiutil create -volname "WolvenKit" -srcfolder "${STAGE_DIR}" -ov -format UDZO "${DMG_OUT}"
+          fi
 
       - name: Upload macOS release asset
         uses: actions/upload-artifact@v4
@@ -121,7 +138,7 @@ jobs:
           path: artifacts/release-assets/*.dmg
 
   windows-x64:
-    name: Package Windows (x64 ZIP)
+    name: Test & Package Windows (x64 ZIP)
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -143,6 +160,9 @@ jobs:
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$version" >> $env:GITHUB_OUTPUT
           "asm_version=$asmVersion" >> $env:GITHUB_OUTPUT
+
+      - name: Run unit tests
+        run: dotnet test tests/WolvenKit.Tests/WolvenKit.Tests.csproj -c Release
 
       - name: Publish self-contained WolvenKit (win-x64)
         shell: pwsh
@@ -167,7 +187,7 @@ jobs:
           path: artifacts/release-assets/*.zip
 
   linux:
-    name: Package Linux (x64 & arm64 tar.gz)
+    name: Test & Package Linux (x64 & arm64 tar.gz)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -192,6 +212,9 @@ jobs:
         run: |
           cmake -S native -B artifacts/build/native -DCMAKE_BUILD_TYPE=Release -DWK_ASAN=OFF
           cmake --build artifacts/build/native --target wkcodec --parallel 2
+
+      - name: Run unit tests
+        run: dotnet test tests/WolvenKit.Tests/WolvenKit.Tests.csproj -c Release
 
       - name: Publish self-contained WolvenKit (linux-x64 & linux-arm64)
         run: |
@@ -246,12 +269,25 @@ jobs:
             PRERELEASE_FLAG="--prerelease"
           fi
 
+          cat > release-notes.md <<'NOTES'
+          ### Downloads
+          - **macOS (Apple Silicon):** `WolvenKit-*-macos-arm64.dmg` — drag `WolvenKit.app` to `Applications`.
+          - **Windows (x64):** `WolvenKit-*-win-x64.zip` — extract and run `WolvenKit.exe`.
+          - **Linux (x64 / arm64):** `WolvenKit-*-linux-*.tar.gz` — extract and run `./WolvenKit`.
+
+          > **macOS First Launch (Gatekeeper):** Because this open-source build is not yet signed with a paid Apple Developer ID, open **System Settings → Privacy & Security → Open Anyway** once, or run:
+          > ```bash
+          > xattr -dr com.apple.quarantine /Applications/WolvenKit.app
+          > ```
+          NOTES
+
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file release-notes.md --repo "${{ github.repository }}"
             gh release upload "$TAG" release-assets/* --clobber --repo "${{ github.repository }}"
           else
             gh release create "$TAG" release-assets/* \
               --repo "${{ github.repository }}" \
               --title "WolvenKit ${TAG}" \
-              --generate-notes \
+              --notes-file release-notes.md \
               $PRERELEASE_FLAG
           fi
