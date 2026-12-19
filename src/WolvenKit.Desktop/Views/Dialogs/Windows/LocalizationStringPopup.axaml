@@ -1,0 +1,91 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.LocalizationStringPopup"
+    x:DataType="dialogs:LocalizationStringViewModel"
+    Title="Add Localization String Entry"
+    Width="560"
+    Height="340"
+    MinWidth="480"
+    MinHeight="300"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Create Translation / Localization Entry"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Enter a secondary key and at least one variant (Female or Male) to generate a localizationString entry."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource BackgroundColor_Control}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="1"
+            Padding="12">
+            <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,*,*" RowSpacing="10">
+                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Secondary key *" />
+                <TextBox
+                    x:Name="SecondaryKeyBox"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Text="{Binding SecondaryKey, Mode=TwoWay}"
+                    PlaceholderText="e.g. my_mod_item_name" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0" Text="Female variant" />
+                <TextBox
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                    Text="{Binding FemaleVariant, Mode=TwoWay}"
+                    PlaceholderText="Default / Female localized text" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0" Text="Male variant" />
+                <TextBox
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                    Text="{Binding MaleVariant, Mode=TwoWay}"
+                    PlaceholderText="Optional male-specific localized text" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                Text="Secondary key and at least one variant are required." />
+
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Finish"
+                IsDefault="True"
+                IsEnabled="{Binding IsValid}"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

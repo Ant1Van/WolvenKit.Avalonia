@@ -1,0 +1,191 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.AddPropFileDialog"
+    x:DataType="dialogs:AddPropFileDialogViewModel"
+    Title="Add Prop (WorldBuilder / AMM)"
+    Width="780"
+    Height="680"
+    MinWidth="680"
+    MinHeight="560"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Generate Decoration Prop (.ent / .app)"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Creates prop entity and appearance files for WorldBuilder and Appearance Menu Mod (AMM)."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10" Margin="0,0,8,0">
+                <!-- General settings -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Parent folder *" />
+                        <controls:FilterableDropdownControl
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            FilterPlaceholder="Filter project folders..."
+                            Options="{Binding ProjectFolders}"
+                            SelectedOption="{Binding ParentFolder, Mode=TwoWay}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Parent folder path" />
+                        <TextBox
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Text="{Binding ParentFolder, Mode=TwoWay}"
+                            PlaceholderText="e.g. mymod\props\chair" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Prop name *" />
+                        <TextBox
+                            x:Name="PropNameBox"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Text="{Binding PropName, Mode=TwoWay}"
+                            PlaceholderText="e.g. cyber_chair" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="Appearances (comma-separated)" />
+                        <TextBox
+                            x:Name="AppearancesBox"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            PlaceholderText="e.g. default, red, blue"
+                            TextChanged="AppearancesBox_OnTextChanged" />
+                    </Grid>
+                </Border>
+
+                <!-- Mesh slots 1..4 -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <StackPanel Spacing="10">
+                        <TextBlock
+                            Text="Prop Meshes (select up to 4 .mesh files)"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource ForegroundColor}" />
+
+                        <!-- Mesh 1 -->
+                        <StackPanel Spacing="4">
+                            <controls:FilterableDropdownControl
+                                Label="Mesh 1"
+                                ShowLabelColumn="True"
+                                FilterPlaceholder="Filter project .mesh files..."
+                                Options="{Binding ProjectMeshes}"
+                                SelectedOption="{Binding MeshFile1, Mode=TwoWay}" />
+                            <StackPanel Orientation="Horizontal" Margin="180,0,0,0" Spacing="16">
+                                <CheckBox Content="Use appearances" IsChecked="{Binding MeshFile1UseAppearances, Mode=TwoWay}" />
+                                <CheckBox Content="Read appearances from mesh" IsChecked="{Binding MeshFile1ReadFromMesh, Mode=TwoWay}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Mesh 2 -->
+                        <StackPanel Spacing="4">
+                            <controls:FilterableDropdownControl
+                                Label="Mesh 2"
+                                ShowLabelColumn="True"
+                                FilterPlaceholder="Filter project .mesh files..."
+                                Options="{Binding ProjectMeshes}"
+                                SelectedOption="{Binding MeshFile2, Mode=TwoWay}" />
+                            <StackPanel Orientation="Horizontal" Margin="180,0,0,0" Spacing="16">
+                                <CheckBox Content="Use appearances" IsChecked="{Binding MeshFile2UseAppearances, Mode=TwoWay}" />
+                                <CheckBox Content="Read appearances from mesh" IsChecked="{Binding MeshFile2ReadFromMesh, Mode=TwoWay}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Mesh 3 -->
+                        <StackPanel Spacing="4">
+                            <controls:FilterableDropdownControl
+                                Label="Mesh 3"
+                                ShowLabelColumn="True"
+                                FilterPlaceholder="Filter project .mesh files..."
+                                Options="{Binding ProjectMeshes}"
+                                SelectedOption="{Binding MeshFile3, Mode=TwoWay}" />
+                            <StackPanel Orientation="Horizontal" Margin="180,0,0,0" Spacing="16">
+                                <CheckBox Content="Use appearances" IsChecked="{Binding MeshFile3UseAppearances, Mode=TwoWay}" />
+                                <CheckBox Content="Read appearances from mesh" IsChecked="{Binding MeshFile3ReadFromMesh, Mode=TwoWay}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Mesh 4 -->
+                        <StackPanel Spacing="4">
+                            <controls:FilterableDropdownControl
+                                Label="Mesh 4"
+                                ShowLabelColumn="True"
+                                FilterPlaceholder="Filter project .mesh files..."
+                                Options="{Binding ProjectMeshes}"
+                                SelectedOption="{Binding MeshFile4, Mode=TwoWay}" />
+                            <StackPanel Orientation="Horizontal" Margin="180,0,0,0" Spacing="16">
+                                <CheckBox Content="Use appearances" IsChecked="{Binding MeshFile4UseAppearances, Mode=TwoWay}" />
+                                <CheckBox Content="Read appearances from mesh" IsChecked="{Binding MeshFile4ReadFromMesh, Mode=TwoWay}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Options -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <StackPanel Spacing="6">
+                        <CheckBox
+                            x:Name="MoveMeshesCheckBox"
+                            Content="Move selected mesh files into parent folder"
+                            IsChecked="{Binding MoveMeshesToFolder, Mode=TwoWay}"
+                            Click="MoveMeshesCheckBox_OnClick" />
+                        <CheckBox
+                            Content="Clean up invalid mesh/appearance entries"
+                            IsChecked="{Binding CleanupInvalidEntries, Mode=TwoWay}" />
+                        <CheckBox
+                            Content="Remember selection for next time"
+                            IsChecked="{Binding RememberSelection, Mode=TwoWay}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                Text="Select a parent folder, prop name, and at least one mesh." />
+
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Finish"
+                IsDefault="True"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,88 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.SelectFacialAnimationPathDialog"
+    x:DataType="dialogs:SelectAnimationPathViewModel"
+    Title="Change Facial Animations"
+    Width="700"
+    Height="430"
+    MinWidth="600"
+    MinHeight="380"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Select Facial Animation Graph, Setup &amp; Entries"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Updates facial .animgraph, .facialsetup rig, and facial animation entry lists across all appearances in this .app."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource BackgroundColor_Control}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="1"
+            Padding="12">
+            <StackPanel Spacing="12">
+                <controls:FilterableDropdownControl
+                    x:Name="FacialAnimDropdown"
+                    Label="Facial .animgraph"
+                    ShowLabelColumn="True"
+                    FilterPlaceholder="Filter facial animgraph presets..."
+                    Options="{Binding FacialAnimOptions}"
+                    SelectedOption="{Binding SelectedFacialAnim, Mode=TwoWay}" />
+
+                <controls:FilterableDropdownControl
+                    x:Name="AnimGraphDropdown"
+                    Label="Facial rig (.facialsetup)"
+                    ShowLabelColumn="True"
+                    FilterPlaceholder="Filter facial setups..."
+                    Options="{Binding AnimGraphOptions}"
+                    SelectedOption="{Binding SelectedGraph, Mode=TwoWay}" />
+
+                <Grid ColumnDefinitions="180,*">
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Animation entries preset" />
+                    <ComboBox
+                        x:Name="AnimEntriesComboBox"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        SelectionChanged="AnimEntriesComboBox_OnSelectionChanged" />
+                </Grid>
+
+                <TextBlock
+                    x:Name="EntriesSummaryText"
+                    Margin="180,0,0,0"
+                    FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                    Foreground="{StaticResource WolvenKitCyan}" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Apply"
+                IsDefault="True"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

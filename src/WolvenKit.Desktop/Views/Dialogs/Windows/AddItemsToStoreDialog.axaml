@@ -1,0 +1,108 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.AddItemsToStoreDialog"
+    x:DataType="dialogs:AddItemsToStoreDialogViewModel"
+    Title="Add Items to Store / Vendor"
+    Width="700"
+    Height="540"
+    MinWidth="600"
+    MinHeight="460"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Add Item Codes to Virtual Atelier / Vendor Files"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Paste item codes or Game.AddToInventory(...) commands below. All Items.* identifiers will be extracted automatically."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource BackgroundColor_Control}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="1"
+            Padding="12">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+                <controls:FilterableDropdownControl
+                    x:Name="YamlDropdown"
+                    Grid.Row="0"
+                    Label="Target .yaml file"
+                    ShowLabelColumn="True"
+                    FilterPlaceholder="Filter .yaml files..."
+                    Options="{Binding YamlFiles}"
+                    SelectedOption="{Binding YamlPath, Mode=TwoWay}" />
+
+                <controls:FilterableDropdownControl
+                    x:Name="RedsDropdown"
+                    Grid.Row="1"
+                    Label="Target .reds file"
+                    ShowLabelColumn="True"
+                    FilterPlaceholder="Filter .reds files..."
+                    Options="{Binding RedsFiles}"
+                    SelectedOption="{Binding RedsPath, Mode=TwoWay}" />
+
+                <Grid Grid.Row="2" RowDefinitions="Auto,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                        <TextBlock Grid.Column="0" Text="Item codes (paste CET commands or Items.xxx lines):" />
+                        <TextBlock
+                            x:Name="ParsedCountText"
+                            Grid.Column="1"
+                            Foreground="{StaticResource WolvenKitCyan}"
+                            Text="0 item codes detected" />
+                    </Grid>
+                    <TextBox
+                        x:Name="ItemCodesBox"
+                        Grid.Row="1"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                        FontFamily="Consolas, Menlo, monospace"
+                        PlaceholderText="Items.my_cool_jacket_black&#x0a;Game.AddToInventory(&quot;Items.my_cool_jacket_red&quot;, 1)"
+                        TextChanged="ItemCodesBox_OnTextChanged" />
+                </Grid>
+
+                <CheckBox
+                    Grid.Row="3"
+                    Content="Remember selected .yaml / .reds files"
+                    IsChecked="{Binding RememberValues, Mode=TwoWay}" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                Text="Select at least one target file (.yaml or .reds) and enter item codes." />
+
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Finish"
+                IsDefault="True"
+                IsEnabled="{Binding IsFinishEnabled}"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

@@ -7,9 +7,11 @@ using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using Microsoft.Extensions.DependencyInjection;
+using WolvenKit.App.Helpers;
 using WolvenKit.App.Interaction;
 using WolvenKit.App.Services;
 using WolvenKit.App.ViewModels.Dialogs;
+using WolvenKit.App.ViewModels.Shell;
 using WolvenKit.Common.Services;
 using WolvenKit.Core.Interfaces;
 using WolvenKit.Desktop.Views.Dialogs.Windows;
@@ -24,9 +26,6 @@ public static class DesktopInteractionsRegistrar
 {
     public static void Register(Window ownerWindow, IServiceProvider services)
     {
-        var notifications = services.GetService<INotificationService>();
-        var logger = services.GetService<ILoggerService>();
-
         // Clipboard
         Interactions.SetClipboardText = text =>
         {
@@ -170,27 +169,146 @@ public static class DesktopInteractionsRegistrar
             }, fallback: string.Empty, preferredOwner: ownerWindow);
 
         Interactions.Rename = originalName =>
-            Interactions.AskForTextInput(("Rename", originalName));
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return string.Empty;
+                }
+
+                var vm = services.GetRequiredService<RenameDialogViewModel>();
+                vm.Text = originalName;
+                var settings = services.GetService<ISettingsManager>();
+                var dlg = new RenameDialog(vm, showRefactorCheckbox: false, settings);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel.Text ?? string.Empty : string.Empty;
+            }, fallback: string.Empty, preferredOwner: ownerWindow);
 
         Interactions.RenameAndRefactor = args =>
             AvaloniaModalBridge.RunSync(async owner =>
             {
-                var dlg = new InputDialogWindow(
-                    "Rename",
-                    "Enter new name or relative path:",
-                    args.currentPath,
-                    showRefactorCheckbox: args.showCheckbox);
                 if (owner is null)
                 {
                     return Tuple.Create(string.Empty, false);
                 }
 
-                var res = await dlg.ShowDialog<Tuple<string, bool>?>(owner);
-                return res ?? Tuple.Create(string.Empty, false);
+                var vm = services.GetRequiredService<RenameDialogViewModel>();
+                vm.Text = args.currentPath;
+                var settings = services.GetService<ISettingsManager>();
+                var dlg = new RenameDialog(vm, showRefactorCheckbox: args.showCheckbox, settings);
+                if (!await dlg.ShowDialog<bool>(owner))
+                {
+                    return Tuple.Create(string.Empty, false);
+                }
+
+                return Tuple.Create(dlg.ViewModel.Text ?? string.Empty, dlg.ViewModel.EnableRefactoring == true);
             }, fallback: Tuple.Create(string.Empty, false), preferredOwner: ownerWindow);
 
         Interactions.AskForFolderPathInput = args =>
-            Interactions.AskForTextInput((string.IsNullOrWhiteSpace(args.Item1) ? "Enter folder path" : args.Item1, string.Empty));
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return string.Empty;
+                }
+
+                var dlg = new FolderPathInputDialogView(args.Item2, args.Item1);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel?.Text ?? string.Empty : string.Empty;
+            }, fallback: string.Empty, preferredOwner: ownerWindow);
+
+        Interactions.ShowDeleteOrMoveFilesList = args =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return (new List<string>(), (string?)null);
+                }
+
+                var dlg = new DeleteOrMoveFilesListDialogView(args.title, args.files, args.currentProject);
+                if (!await dlg.ShowDialog<bool>(owner))
+                {
+                    return (new List<string>(), (string?)null);
+                }
+
+                return (dlg.ViewModel.Files, dlg.ViewModel.MoveToPath);
+            }, fallback: (new List<string>(), (string?)null), preferredOwner: ownerWindow);
+
+        Interactions.AskForSceneInput = options =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return ((string?)null, false, (string?)null, (string?)null);
+                }
+
+                var dlg = new SceneInputDialogView(options);
+                if (!await dlg.ShowDialog<bool>(owner))
+                {
+                    return ((string?)null, false, (string?)null, (string?)null);
+                }
+
+                return (dlg.PrimaryInput, dlg.EnableSecondaryInput, dlg.SecondaryInput, dlg.DropdownValue);
+            }, fallback: ((string?)null, false, (string?)null, (string?)null), preferredOwner: ownerWindow);
+
+        Interactions.ShowDialogueImport = options =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null;
+                }
+
+                var settings = services.GetService<ISettingsManager>();
+                var dlg = new DialogueImportDialogView(options, settings);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null;
+            }, fallback: null, preferredOwner: ownerWindow);
+
+        Interactions.ShowScriptSettingsView = scriptSettings =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return false;
+                }
+
+                var dlg = new ScriptSettingsWindow(scriptSettings);
+                return await dlg.ShowDialog<bool>(owner);
+            }, fallback: false, preferredOwner: ownerWindow);
+
+        Interactions.ShowCollectionView = input =>
+            AvaloniaModalBridge.RunSync<IEnumerable<IDisplayable>>(async owner =>
+            {
+                if (owner is null)
+                {
+                    return input.selectedItems ?? [];
+                }
+
+                var vm = services.GetRequiredService<ChooseCollectionViewModel>();
+                if (input.availableItems is not null)
+                {
+                    vm.SetAvailableItems(input.availableItems);
+                }
+
+                if (input.selectedItems is not null)
+                {
+                    vm.SetSelectedItems(input.selectedItems);
+                }
+
+                var dlg = new ChooseCollectionView(vm);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel.SelectedItems : [];
+            }, fallback: input.selectedItems ?? [], preferredOwner: ownerWindow);
+
+        Interactions.ShowSelectSaveView = currentSaveGame =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null;
+                }
+
+                var vm = services.GetRequiredService<SaveGameSelectionDialogModel>();
+                var dlg = new SaveGameSelectionDialog(vm, currentSaveGame);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel.SelectedEntry?.DirName : null;
+            }, fallback: null, preferredOwner: ownerWindow);
 
         Interactions.DeleteFiles = files =>
         {
@@ -252,18 +370,176 @@ public static class DesktopInteractionsRegistrar
                     : null;
             }, fallback: null, preferredOwner: ownerWindow);
 
-        // Sprint 5 specialized wizards: log friendly notice instead of failing silently
-        void NotifyNotYetPorted(string wizardName)
-        {
-            logger?.Info($"{wizardName} UI wizard is scheduled for UI Sprint 5.");
-            notifications?.Info($"{wizardName} wizard will be available in UI Sprint 5.");
-        }
+        Interactions.ShowLaunchProfilesView = () =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return false;
+                }
 
-        Interactions.ShowLaunchProfilesView = () => { NotifyNotYetPorted("Launch Profiles"); return false; };
-        Interactions.ShowMaterialRepositoryView = () => { NotifyNotYetPorted("Depot Generator"); return false; };
-        Interactions.ShowArchiveXlFilesView = _ => { NotifyNotYetPorted("ArchiveXL Clothing"); return null; };
-        Interactions.ShowPhotoModeDialogue = _ => { NotifyNotYetPorted("Photo Mode"); return null; };
-        Interactions.ShowCopyMeshAppearancesDialogue = _ => { NotifyNotYetPorted("Copy Mesh Appearances"); return null; };
+                var vm = services.GetRequiredService<LaunchProfilesViewModel>();
+                var dlg = new LaunchProfilesView(vm);
+                if (await dlg.ShowDialog<bool>(owner))
+                {
+                    var appVm = services.GetService<AppViewModel>();
+                    appVm?.SetLaunchProfiles(vm.LaunchProfiles);
+                }
+
+                return true;
+            }, fallback: false, preferredOwner: ownerWindow);
+
+        Interactions.ShowMaterialRepositoryView = () =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return false;
+                }
+
+                var settings = services.GetRequiredService<ISettingsManager>();
+                settings.MaterialRepositoryPath ??= string.Empty;
+                var vm = services.GetRequiredService<MaterialsRepositoryViewModel>();
+                var dlg = new MaterialsRepositoryDialog(vm, settings);
+                await dlg.ShowDialog<bool>(owner);
+                return true;
+            }, fallback: false, preferredOwner: ownerWindow);
+
+        // Batch 4B specialized modding wizards & generators (30/30 upstream Interactions live)
+        Interactions.ShowArchiveXlFilesView = currentProject =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null;
+                }
+
+                var dlg = new AddArchiveXlFilesDialog(currentProject);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel.CollectItemInfo() : null;
+            }, fallback: null, preferredOwner: ownerWindow);
+
+        Interactions.ShowPhotoModeDialogue = args =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null;
+                }
+
+                var projectResourceTools = services.GetRequiredService<ProjectResourceTools>();
+                var dlg = new CreatePhotoModeAppDialog(args.activeProject, args.settingsManager, projectResourceTools);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null;
+            }, fallback: null, preferredOwner: ownerWindow);
+
+        Interactions.ShowCopyMeshAppearancesDialogue = args =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null;
+                }
+
+                var dlg = new CopyMeshAppearancesDialog(args.options, args.filterDefaultValue);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null;
+            }, fallback: null, preferredOwner: ownerWindow);
+
+        Interactions.ShowGenerateInkatlasDialogue = activeProject =>
+            AvaloniaModalBridge.RunSync<AddInkatlasDialogViewModel>(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null!;
+                }
+
+                var dlg = new AddInkatlasDialog(activeProject);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null!;
+            }, fallback: null!, preferredOwner: ownerWindow);
+
+        Interactions.ShowGeneratePropFileModel = activeProject =>
+            AvaloniaModalBridge.RunSync<AddPropFileDialogViewModel>(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null!;
+                }
+
+                var dlg = new AddPropFileDialog(activeProject);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null!;
+            }, fallback: null!, preferredOwner: ownerWindow);
+
+        Interactions.ShowGenerateQuestDialogue = activeProject =>
+            AvaloniaModalBridge.RunSync<AddQuestDialogViewModel>(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null!;
+                }
+
+                var dlg = new AddQuestDialog(activeProject);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null!;
+            }, fallback: null!, preferredOwner: ownerWindow);
+
+        Interactions.ShowGenerateTranslationEntry = _ =>
+            AvaloniaModalBridge.RunSync<LocalizationStringViewModel>(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null!;
+                }
+
+                var dlg = new LocalizationStringPopup();
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null!;
+            }, fallback: null!, preferredOwner: ownerWindow);
+
+        Interactions.AddItemsToStore = activeProject =>
+            AvaloniaModalBridge.RunSync<AddItemsToStoreDialogViewModel>(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null!;
+                }
+
+                var dlg = new AddItemsToStoreDialog(activeProject);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null!;
+            }, fallback: null!, preferredOwner: ownerWindow);
+
+        Interactions.ShowNewPlayerHeadView = () =>
+            AvaloniaModalBridge.RunSync<PlayerHeadDialogViewModel>(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null!;
+                }
+
+                var dlg = new ShowNewPlayerHeadDialog();
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null!;
+            }, fallback: null!, preferredOwner: ownerWindow);
+
+        Interactions.CreateOrEditRadioDialog = activeProject =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null;
+                }
+
+                var templateFileTools = services.GetService<TemplateFileTools>()
+                    ?? services.GetRequiredService<AppViewModel>().TemplateFileTools;
+                var dlg = new AddRadioExtFilesDialogView(activeProject, templateFileTools);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null;
+            }, fallback: null, preferredOwner: ownerWindow);
+
+        Interactions.ShowDeleteOrDuplicateComponentDialogue = args =>
+            AvaloniaModalBridge.RunSync(async owner =>
+            {
+                if (owner is null)
+                {
+                    return null;
+                }
+
+                var dlg = new DeleteOrDuplicateComponentDialog(args.componentNames, args.isDeleting);
+                return await dlg.ShowDialog<bool>(owner) ? dlg.ViewModel : null;
+            }, fallback: null, preferredOwner: ownerWindow);
     }
 
     public static IReadOnlyList<FilePickerFileType> ParseFilterString(string? filter)

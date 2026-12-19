@@ -1,0 +1,171 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:templates="clr-namespace:WolvenKit.Desktop.Views.Templates"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.AddRadioExtFilesDialogView"
+    x:DataType="dialogs:AddRadioExtFilesDialogViewModel"
+    Title="Add / Edit RadioEXT Station"
+    Width="720"
+    Height="560"
+    MinWidth="620"
+    MinHeight="480"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Configure RadioEXT Custom Station"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Configure your station metadata, icon, frequency, and audio tracks or stream URL."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource BackgroundColor_Control}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="1"
+            Padding="12">
+            <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10">
+                <!-- Station Name -->
+                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Station name *" />
+                <TextBox
+                    x:Name="StationNameBox"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Text="{Binding StationName, Mode=TwoWay}"
+                    PlaceholderText="e.g. Night City Synthwave FM" />
+
+                <!-- Frequency -->
+                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Frequency (FM)" />
+                <NumericUpDown
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Minimum="1"
+                    Maximum="999"
+                    Increment="0.1"
+                    FormatString="0.0"
+                    Value="{Binding Frequency, Mode=TwoWay}" />
+
+                <!-- Icon file -->
+                <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Station icon (.png)" />
+                <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto">
+                    <TextBox
+                        Grid.Column="0"
+                        Text="{Binding IconFilePath, Mode=TwoWay}"
+                        PlaceholderText="Optional PNG icon file" />
+                    <Button
+                        Grid.Column="1"
+                        Margin="6,0,0,0"
+                        Padding="10,4"
+                        Content="Browse..."
+                        Click="BrowseIcon_OnClick" />
+                </Grid>
+
+                <!-- Stream toggle -->
+                <CheckBox
+                    x:Name="UseStreamCheckBox"
+                    Grid.Row="3"
+                    Grid.Column="1"
+                    Content="Use online audio stream URL instead of local song files"
+                    IsChecked="{Binding UseStream, Mode=TwoWay}"
+                    IsCheckedChanged="UseStreamCheckBox_OnIsCheckedChanged" />
+
+                <!-- Songs or Stream URL -->
+                <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Top" Margin="0,4,0,0" Text="{Binding LastRowLabel}" />
+
+                <!-- Stream URL input -->
+                <TextBox
+                    x:Name="StreamUrlBox"
+                    Grid.Row="4"
+                    Grid.Column="1"
+                    VerticalAlignment="Top"
+                    IsVisible="False"
+                    Text="{Binding StreamPath, Mode=TwoWay}"
+                    PlaceholderText="https://stream.example.com/radio.mp3" />
+
+                <!-- Songs list + controls -->
+                <Grid
+                    x:Name="SongsPanel"
+                    Grid.Row="4"
+                    Grid.Column="1"
+                    RowDefinitions="Auto,*">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                        <Button Padding="10,4" Click="AddSongs_OnClick">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <templates:IconBox IconPack="Material" Kind="MusicNotePlus" Size="14" Foreground="{StaticResource WolvenKitGreen}" />
+                                <TextBlock Text="Add Songs..." VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Padding="8,4" Content="Move Up" Click="MoveUp_OnClick" />
+                        <Button Padding="8,4" Content="Move Down" Click="MoveDown_OnClick" />
+                        <Button Padding="8,4" Click="RemoveSong_OnClick">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <templates:IconBox IconPack="Material" Kind="Delete" Size="14" Foreground="{StaticResource WolvenKitRed}" />
+                                <TextBlock Text="Remove" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <ListBox
+                        x:Name="SongsListBox"
+                        Grid.Row="1"
+                        Background="{StaticResource BackgroundColor_Frame_Background}"
+                        BorderBrush="{StaticResource BorderAlt}"
+                        BorderThickness="1"
+                        ItemsSource="{Binding SongItems}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="dialogs:RadioSongItem">
+                                <Grid ColumnDefinitions="36,*" Margin="2">
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        Text="{Binding Index, StringFormat='{}{0:D2}'}"
+                                        Foreground="{StaticResource WolvenKitCyan}"
+                                        FontFamily="Consolas, Menlo, monospace" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Text="{Binding DisplayName}"
+                                        ToolTip.Tip="{Binding FilePath}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                Text="Supported audio formats: .mp3, .wav, .ogg, .flac, .mp2" />
+
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Finish"
+                IsDefault="True"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

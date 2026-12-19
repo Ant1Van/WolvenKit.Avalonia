@@ -1,0 +1,205 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.CreatePhotoModeAppDialog"
+    x:DataType="dialogs:CreatePhotoModeAppViewModel"
+    Title="Add Photo Mode Files"
+    Width="760"
+    Height="640"
+    MinWidth="660"
+    MinHeight="540"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Generate Photo Mode NPC / NPV Files"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Creates photo mode .app, .ent, .json, .inkatlas, .yaml, and .archive.xl entries linked to your selected character."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10" Margin="0,0,8,0">
+                <!-- Source Character -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="NPC / Character name" />
+                        <TextBox
+                            x:Name="NpcNameBox"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Text="{Binding NpcName, Mode=TwoWay}"
+                            PlaceholderText="Character display name"
+                            LostFocus="NpcNameBox_OnLostFocus" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Body gender" />
+                        <ComboBox
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding BodyGenderOptions}"
+                            SelectedItem="{Binding SelectedBodyGender, Mode=TwoWay}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Source .app file *" />
+                        <ComboBox
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding PhotomodeAppOptions}"
+                            SelectedItem="{Binding SelectedApp, Mode=TwoWay}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="Source .ent file *" />
+                        <ComboBox
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding PhotomodeEntOptions}"
+                            SelectedItem="{Binding SelectedEnt, Mode=TwoWay}" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="Photomode relative folder" />
+                        <TextBox
+                            x:Name="PhotomodeFolderBox"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Text="{Binding PhotomodeRelativeFolder, Mode=TwoWay}"
+                            LostFocus="PhotomodeFolderBox_OnLostFocus" />
+                    </Grid>
+                </Border>
+
+                <!-- Generated Files -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <CheckBox
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Content="Create .app file"
+                            IsChecked="{Binding IsCreateAppFile, Mode=TwoWay}" />
+                        <TextBox
+                            x:Name="AppFileNameBox"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsCreateAppFile}"
+                            Text="{Binding AppFileName, Mode=TwoWay}"
+                            LostFocus="AppFileNameBox_OnLostFocus" />
+
+                        <CheckBox
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Content="Create .ent file"
+                            IsChecked="{Binding IsCreateEntFile, Mode=TwoWay}" />
+                        <TextBox
+                            x:Name="EntFileNameBox"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsCreateEntFile}"
+                            Text="{Binding EntFileName, Mode=TwoWay}"
+                            LostFocus="EntFileNameBox_OnLostFocus" />
+
+                        <CheckBox
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Content="Create .json (i18n)"
+                            IsChecked="{Binding IsCreateJsonFile, Mode=TwoWay}" />
+                        <TextBox
+                            x:Name="JsonFileNameBox"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsCreateJsonFile}"
+                            Text="{Binding JsonFileName, Mode=TwoWay}"
+                            LostFocus="JsonFileNameBox_OnLostFocus" />
+
+                        <CheckBox
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Content="Create .inkatlas (icon)"
+                            IsChecked="{Binding IsCreateInkatlasFile, Mode=TwoWay}" />
+                        <TextBox
+                            x:Name="InkatlasFileNameBox"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsCreateInkatlasFile}"
+                            Text="{Binding InkatlasFileName, Mode=TwoWay}"
+                            LostFocus="InkatlasFileNameBox_OnLostFocus" />
+
+                        <CheckBox
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Content="Create .yaml (TweakXL)"
+                            IsChecked="{Binding IsCreateYamlFile, Mode=TwoWay}" />
+                        <TextBox
+                            x:Name="YamlFileNameBox"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsCreateYamlFile}"
+                            Text="{Binding YamlFileName, Mode=TwoWay}"
+                            LostFocus="YamlFileNameBox_OnLostFocus" />
+
+                        <CheckBox
+                            Grid.Row="5"
+                            Grid.Column="0"
+                            Content="Create .archive.xl"
+                            IsChecked="{Binding IsCreateXlFile, Mode=TwoWay}" />
+                        <TextBox
+                            x:Name="XlFileNameBox"
+                            Grid.Row="5"
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsCreateXlFile}"
+                            Text="{Binding XlFileName, Mode=TwoWay}"
+                            LostFocus="XlFileNameBox_OnLostFocus" />
+
+                        <CheckBox
+                            Grid.Row="6"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Margin="0,6,0,0"
+                            Content="Overwrite existing files if they already exist"
+                            IsChecked="{Binding IsOverwrite, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                Text="Select source .app and .ent files from your project." />
+
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Finish"
+                IsDefault="True"
+                IsEnabled="{Binding CanSave}"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

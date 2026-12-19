@@ -24,7 +24,9 @@ using WolvenKit.Common.Services;
 using WolvenKit.Core.Exceptions;
 using WolvenKit.Core.Interfaces;
 using WolvenKit.Core.Services;
+using WolvenKit.Desktop.Views.Dialogs.Windows;
 using WolvenKit.RED4.Types;
+using Window = Avalonia.Controls.Window;
 
 namespace WolvenKit.Desktop.Views.Documents;
 
@@ -220,16 +222,21 @@ public partial class RedDocumentViewMenuBar : UserControl
         DeleteDuplicateEntriesItem.IsVisible = isJson && vm.DeleteDuplicateEntriesCommand.CanExecute(null);
 
         // ArchiveXL items
+        ExpandMeshAppearancesItem.IsVisible = isMesh;
+        UnDynamifyMaterialsItem.IsVisible = isMesh;
         ClearChunkMaterialsAxlItem.IsVisible = isMesh && vm.ClearChunkMaterialsCommand.CanExecute(null);
         SelectTemplateAppearanceItem.IsVisible = isMesh && vm.SelectTemplateAppearanceCommand.CanExecute(null);
+        ConvertHairToCCXLItem.IsVisible = isMesh && vm.ConvertHairToCCXLCommand.CanExecute(null);
 
         // Appearances / Components items
         RegenerateAllCruidsItem.IsVisible = vm.RegenerateAllCRUIDsCommand.CanExecute(null);
         RegenerateVisualControllersItem.IsVisible = isApp;
         RegenerateResolvedDepsItem.IsVisible = isApp || isEnt;
+        EditComponentsSubmenuItem.IsVisible = isApp;
         AppDeleteSubmenuItem.IsVisible = isApp;
         ConnectToEntItem.IsVisible = isApp;
         ForceLodZeroItem.IsVisible = vm.ForceLodLevelZeroCommand.CanExecute(null);
+        ChangeFacialAnimationsItem.IsVisible = isApp && vm.ChangeAnimationComponentCommand.CanExecute(null);
     }
 
     private void OnEditorModeClick_Easy(object? sender, RoutedEventArgs e) => SetEditorLevel(EditorDifficultyLevel.Easy);
@@ -270,23 +277,386 @@ public partial class RedDocumentViewMenuBar : UserControl
     private void OnGenerateNewCruidClick(object? sender, RoutedEventArgs e) => ViewModel?.GenerateNewCruidCommand.Execute(null);
     private void OnRegenerateIdsClick(object? sender, RoutedEventArgs e) => ViewModel?.RegenerateIdsCommand.Execute(null);
 
-    private async void OnGenerateMissingMaterialsClick(object? sender, RoutedEventArgs e)
+    private static readonly List<string> s_facialSetups = [];
+
+    private Window? OwnerWindow => TopLevel.GetTopLevel(this) as Window;
+
+    private void OnExpandMeshAppearancesClick(object? sender, RoutedEventArgs e)
     {
         if (ViewModel?.RootChunk is not { } cvm || _cvmTools is null)
         {
             return;
         }
 
-        var baseMaterial = await Interactions.ShowInputBoxAsync(
-            "Generate missing materials — enter base material depot path (leave empty for default):",
-            "");
-        if (baseMaterial is null)
+        _cvmTools.ExpandMeshAppearances(cvm, true);
+        ViewModel.DeleteUnusedMaterialsCommand.NotifyCanExecuteChanged();
+        _notificationService?.Success("Mesh appearances expanded");
+    }
+
+    private void OnUnDynamifyMaterialsClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.RootChunk is not { } cvm || _cvmTools is null)
         {
             return;
         }
 
-        _cvmTools.GenerateMissingMaterials(cvm, baseMaterial, isLocal: true, resolveSubstitutions: true);
+        _cvmTools.UnDynamifyMaterials(cvm);
+        ViewModel.DeleteUnusedMaterialsCommand.NotifyCanExecuteChanged();
+        _notificationService?.Success("Dynamic materials resolved");
+    }
+
+    private async void OnGenerateMissingMaterialsClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.RootChunk is not { } cvm || _cvmTools is null || OwnerWindow is not { } owner)
+        {
+            return;
+        }
+
+        var dialog = new CreateMaterialsDialog();
+        if (!await dialog.ShowDialog<bool>(owner))
+        {
+            return;
+        }
+
+        var baseMaterial = dialog.ViewModel.BaseMaterial ?? string.Empty;
+        var isLocal = dialog.ViewModel.IsLocalMaterial;
+        var resolveSubstitutions = dialog.ViewModel.ResolveSubstitutions;
+
+        _cvmTools.GenerateMissingMaterials(cvm, baseMaterial, isLocal, resolveSubstitutions);
         cvm.Tab?.Parent.SetIsDirty(true);
+    }
+
+    private async void OnConvertHairToCCXLMaterialsClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.RootChunk is not { ResolvedData: CMesh mesh } cvm
+            || _projectManager?.ActiveProject is not Cp77Project activeProject
+            || OwnerWindow is not { } owner)
+        {
+            return;
+        }
+
+        var dialog = new ConvertHairToCCXLMaterialsDialog(activeProject);
+        if (!await dialog.ShowDialog<bool>(owner))
+        {
+            return;
+        }
+
+        if (mesh.Appearances.Count == 0)
+        {
+            _loggerService?.Info("No appearance found for CCXL, adding an appearance");
+            mesh.Appearances.Add(new meshMeshAppearance { Name = "black_carbon" });
+        }
+
+        var app = mesh.Appearances.First();
+        var appName = ((meshMeshAppearance)app!).Name;
+        var mainHairMiFile = dialog.ViewModel.SelectedMiFile;
+        var mainHairMiType = dialog.ViewModel.SelectedMiType;
+
+        if (string.IsNullOrEmpty(mainHairMiType) || string.IsNullOrEmpty(mainHairMiFile))
+        {
+            _loggerService?.Info("Main hair information not selected, aborting conversion");
+            return;
+        }
+
+        var mainMiPath = (CName)mainHairMiFile;
+        if (mainHairMiType is "Cap01")
+        {
+            mainHairMiType = "Cap";
+        }
+
+        cvm.GetPropertyChild("appearances")?.CalculateProperties();
+        cvm.GetPropertyChild("materialEntries")?.CalculateProperties();
+        cvm.GetPropertyChild("externalMaterials")?.CalculateProperties();
+
+        ViewModel.ClearMaterialsCommand.Execute(true);
+        mesh.Appearances.Clear();
+
+        app.Chunk!.ChunkMaterials = [appName + "@" + mainHairMiType.ToLowerInvariant()];
+
+        mesh.MaterialEntries.Add(new CMeshMaterialEntry
+        {
+            Name = "@context",
+            Index = (CUInt16)0,
+            IsLocalInstance = true,
+        });
+
+        mesh.MaterialEntries.Add(new CMeshMaterialEntry
+        {
+            Name = "@" + mainHairMiType.ToLowerInvariant(),
+            Index = (CUInt16)1,
+            IsLocalInstance = true,
+        });
+
+        var mainMiValue = new CResourceReference<CHairProfile>(
+            @"*base\characters\common\hair\textures\hair_profiles\{material}.hp",
+            InternalEnums.EImportFlags.Soft);
+
+        mesh.LocalMaterialBuffer.Materials.Add(new CMaterialInstance
+        {
+            Values = [new CKeyValuePair(mainHairMiType + "BaseMaterial", mainMiPath)],
+        });
+
+        mesh.LocalMaterialBuffer.Materials.Add(new CMaterialInstance
+        {
+            BaseMaterial = new CResourceReference<IMaterial>(mainHairMiFile, InternalEnums.EImportFlags.Default),
+            Values = [new CKeyValuePair("HairProfile", mainMiValue)],
+        });
+
+        if (dialog.ViewModel.IsCap && !string.IsNullOrEmpty(dialog.ViewModel.SelectedCapMiFile))
+        {
+            app.Chunk!.ChunkMaterials =
+            [
+                appName + "@" + mainHairMiType.ToLowerInvariant(),
+                appName + "@cap",
+            ];
+
+            var capHairMiFile = dialog.ViewModel.SelectedCapMiFile;
+            const string capMiNameType = "Cap";
+            var capMiPath = (CName)capHairMiFile;
+
+            mesh.LocalMaterialBuffer.Materials.RemoveAt(0);
+            mesh.LocalMaterialBuffer.Materials.Insert(0, new CMaterialInstance
+            {
+                Values =
+                [
+                    new CKeyValuePair(mainHairMiType + "BaseMaterial", mainMiPath),
+                    new CKeyValuePair(capMiNameType + "BaseMaterial", capMiPath),
+                ],
+            });
+
+            mesh.MaterialEntries.Add(new CMeshMaterialEntry
+            {
+                Name = "@" + capMiNameType.ToLowerInvariant(),
+                Index = (CUInt16)2,
+                IsLocalInstance = true,
+            });
+
+            var capValues = new CResourceReference<ITexture>(
+                @"*base\characters\common\hair\textures\cap_gradiants\hh_cap_grad__{material}.xbm",
+                InternalEnums.EImportFlags.Soft);
+
+            mesh.LocalMaterialBuffer.Materials.Add(new CMaterialInstance
+            {
+                BaseMaterial = new CResourceReference<IMaterial>(capHairMiFile, InternalEnums.EImportFlags.Default),
+                Values = [new CKeyValuePair("GradientMap", capValues)],
+            });
+        }
+
+        mesh.Appearances.Add(app);
+        cvm.AdjustSubmeshCountCommand.Execute(true);
+
+        cvm.GetPropertyChild("appearances")?.RecalculateProperties();
+        cvm.GetPropertyChild("materialEntries")?.RecalculateProperties();
+        cvm.GetPropertyChild("externalMaterials")?.RecalculateProperties();
+
+        _loggerService?.Success("Hair mesh converted to CCXL!");
+        cvm.Tab?.Parent.SetIsDirty(true);
+    }
+
+    private List<appearanceAppearanceDefinition> GetAppearancesFromSelectionOrRoot()
+    {
+        if (ViewModel?.RootChunk?.ResolvedData is not appearanceAppearanceResource appResource)
+        {
+            return [];
+        }
+
+        var ret = (ViewModel.SelectedChunks ?? [])
+            .Where(chunk => chunk.ResolvedData is appearanceAppearanceDefinition)
+            .Select(chunk => (appearanceAppearanceDefinition)chunk.ResolvedData!)
+            .ToList();
+
+        if (ret.Count == 0)
+        {
+            ret.AddRange(appResource.Appearances
+                .Select(appHandle => appHandle.Chunk)
+                .Where(app => app is not null)
+                .Cast<appearanceAppearanceDefinition>());
+        }
+
+        return ret;
+    }
+
+    private List<ChunkViewModel> GetSelectedChunks(Type type)
+    {
+        var selectedChunks = (ViewModel?.SelectedChunks ?? []).ToList();
+        if (!selectedChunks.All(c => c.PropertyType.IsAssignableTo(type)))
+        {
+            selectedChunks.Clear();
+        }
+
+        if (selectedChunks.Count == 0 && ViewModel?.RootChunk is not null)
+        {
+            selectedChunks.Add(ViewModel.RootChunk);
+        }
+
+        return selectedChunks;
+    }
+
+    private static List<ChunkViewModel> GetComponentsByName(ChunkViewModel cvm, string componentName)
+    {
+        List<ChunkViewModel> ret = [];
+        cvm.CalculateProperties();
+        switch (cvm.ResolvedData)
+        {
+            case appearanceAppearanceDefinition:
+                if (cvm.GetPropertyChild("components") is { } child)
+                {
+                    child.CalculateProperties();
+                    foreach (var grandChild in child.TVProperties)
+                    {
+                        grandChild.CalculateProperties();
+                    }
+
+                    ret.AddRange(child.TVProperties.Where(c =>
+                        c.ResolvedData is entIComponent component && component.Name == componentName));
+                }
+                break;
+            case appearanceAppearanceResource
+                when cvm.GetPropertyChild("appearances") is { } appearances:
+                appearances.CalculateProperties();
+                ret.AddRange(appearances.TVProperties.SelectMany(a => GetComponentsByName(a, componentName)));
+                break;
+            case CArray<CHandle<appearanceAppearanceDefinition>>:
+                ret.AddRange(cvm.GetPropertyChild("appearances")?.TVProperties
+                    .SelectMany(h => GetComponentsByName(h, componentName)) ?? []);
+                break;
+        }
+
+        return ret;
+    }
+
+    private async void OnChangeComponentPropertiesClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.RootChunk is not { ResolvedData: appearanceAppearanceResource } rootChunk
+            || OwnerWindow is not { } owner)
+        {
+            return;
+        }
+
+        rootChunk.CalculatePropertiesRecursive();
+        var componentNames = DocumentTools.GetAllComponentNames(GetAppearancesFromSelectionOrRoot());
+
+        var dialog = new ChangeComponentPropertiesDialog(componentNames);
+        if (!await dialog.ShowDialog<bool>(owner) || string.IsNullOrEmpty(dialog.ViewModel.ComponentName))
+        {
+            return;
+        }
+
+        var selectedChunks = GetSelectedChunks(typeof(appearanceAppearanceDefinition));
+        ViewModel.ClearSelection();
+        foreach (var chunkViewModel in selectedChunks)
+        {
+            chunkViewModel.ReplaceEntIComponentProperties(
+                dialog.ViewModel.ComponentName!,
+                dialog.ViewModel.ChunkMask,
+                dialog.ViewModel.DepotPath,
+                dialog.ViewModel.MeshAppearance,
+                dialog.ViewModel.NewComponentName);
+        }
+    }
+
+    private void OnDuplicateComponentAsNewClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.RootChunk is not { ResolvedData: appearanceAppearanceResource })
+        {
+            return;
+        }
+
+        var componentNames = DocumentTools.GetAllComponentNames(GetAppearancesFromSelectionOrRoot());
+        var componentModel = Interactions.ShowDeleteOrDuplicateComponentDialogue((componentNames, false));
+        if (componentModel is null
+            || string.IsNullOrEmpty(componentModel.ComponentName)
+            || string.IsNullOrEmpty(componentModel.NewComponentName))
+        {
+            return;
+        }
+
+        var selectedChunks = GetSelectedChunks(typeof(appearanceAppearanceDefinition));
+        ViewModel.ClearSelection();
+
+        foreach (var chunkViewModel in selectedChunks.SelectMany(cvm =>
+                     GetComponentsByName(cvm, componentModel.ComponentName)).ToList())
+        {
+            var newNode = chunkViewModel.DuplicateChunk(chunkViewModel.NodeIdxInParent + 1);
+            if (newNode?.Data is not entIComponent component)
+            {
+                continue;
+            }
+
+            component.Name = componentModel.NewComponentName;
+            newNode.RecalculateProperties();
+            newNode.Parent?.RecalculateProperties();
+        }
+
+        ViewModel.ClearSelection();
+    }
+
+    private void OnDeleteComponentByNameClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.RootChunk is not { ResolvedData: appearanceAppearanceResource })
+        {
+            return;
+        }
+
+        var componentNames = DocumentTools.GetAllComponentNames(GetAppearancesFromSelectionOrRoot());
+        var componentModel = Interactions.ShowDeleteOrDuplicateComponentDialogue((componentNames, true));
+        if (componentModel is null || string.IsNullOrEmpty(componentModel.ComponentName))
+        {
+            return;
+        }
+
+        var selectedChunks = GetSelectedChunks(typeof(appearanceAppearanceDefinition));
+        ViewModel.ClearSelection();
+
+        foreach (var chunkViewModel in selectedChunks.SelectMany(cvm =>
+                     GetComponentsByName(cvm, componentModel.ComponentName)).ToList())
+        {
+            chunkViewModel.DeleteNodesInParent([chunkViewModel]);
+        }
+    }
+
+    private async void OnChangeAnimationClick(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.RootChunk is not { ResolvedData: appearanceAppearanceResource, Tab: { } tab } rootChunk
+            || !File.Exists(tab.FilePath)
+            || _documentTools is null
+            || OwnerWindow is not { } owner)
+        {
+            return;
+        }
+
+        if (tab.Parent.IsDirty)
+        {
+            _loggerService?.Error("Please save the file before changing animations!");
+            return;
+        }
+
+        if (s_facialSetups.Count == 0 && _archiveManager is not null)
+        {
+            s_facialSetups.AddRange(_archiveManager
+                .Search(".facialsetup", ArchiveManagerScope.Basegame)
+                .Select(f => f.FileName));
+        }
+
+        var dialog = new SelectFacialAnimationPathDialog(s_facialSetups);
+        if (!await dialog.ShowDialog<bool>(owner))
+        {
+            return;
+        }
+
+        _documentTools.SetFacialAnimations(
+            tab.FilePath,
+            dialog.ViewModel.SelectedFacialAnim,
+            dialog.ViewModel.SelectedGraph,
+            dialog.ViewModel.SelectedAnimEntries ?? []);
+
+        foreach (var cvm in (rootChunk.GetPropertyChild("appearances")?.TVProperties ?? [])
+                     .SelectMany(a => a.GetPropertyChild("components")?.TVProperties ?? [])
+                     .SelectMany(c => c.TVProperties)
+                     .Where(c => c.ResolvedData is IRedRef))
+        {
+            cvm.RecalculateProperties();
+        }
     }
 
     private void OnCopyMaterialsFromMeshClick(object? sender, RoutedEventArgs e)

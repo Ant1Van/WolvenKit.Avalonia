@@ -291,6 +291,26 @@
                     </MenuItem.Icon>
 
                     <MenuItem
+                        x:Name="ExpandMeshAppearancesItem"
+                        Header="Expand mesh appearances"
+                        Click="OnExpandMeshAppearancesClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ArrowUpBox" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="UnDynamifyMaterialsItem"
+                        Header="Un-dynamify materials"
+                        Click="OnUnDynamifyMaterialsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ArrowUpBox" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <Separator />
+
+                    <MenuItem
                         x:Name="ClearChunkMaterialsAxlItem"
                         Header="Clear chunk materials"
                         ToolTip.Tip="Clear chunk materials (for dynamic expansion)"
@@ -306,6 +326,18 @@
                         Click="OnSelectTemplateAppearanceClick">
                         <MenuItem.Icon>
                             <templates:IconBox IconPack="Material" Kind="TagPlus" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <Separator />
+
+                    <MenuItem
+                        x:Name="ConvertHairToCCXLItem"
+                        Header="Convert hair to CCXL material"
+                        ToolTip.Tip="This will run adjust submesh counts first"
+                        Click="OnConvertHairToCCXLMaterialsClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="MaterialDesign" Kind="SwitchAccessShortcut" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
                         </MenuItem.Icon>
                     </MenuItem>
                 </MenuItem>
@@ -353,10 +385,37 @@
                         </MenuItem>
                     </MenuItem>
 
+                    <MenuItem x:Name="EditComponentsSubmenuItem" Header="Edit components">
+                        <MenuItem
+                            x:Name="ChangeComponentPropertiesItem"
+                            Header="Change mesh component properties"
+                            Click="OnChangeComponentPropertiesClick">
+                            <MenuItem.Icon>
+                                <templates:IconBox IconPack="Material" Kind="OctagramEditOutline" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem
+                            x:Name="DuplicateComponentItem"
+                            Header="Create new component from existing"
+                            Click="OnDuplicateComponentAsNewClick">
+                            <MenuItem.Icon>
+                                <templates:IconBox IconPack="Material" Kind="ContentCopy" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitCyan}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </MenuItem>
+
                     <MenuItem x:Name="AppDeleteSubmenuItem" Header="Delete...">
                         <MenuItem.Icon>
                             <templates:IconBox IconPack="Material" Kind="DeleteSweep" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
                         </MenuItem.Icon>
+                        <MenuItem
+                            x:Name="DeleteComponentByNameItem"
+                            Header="Delete component by name"
+                            Click="OnDeleteComponentByNameClick">
+                            <MenuItem.Icon>
+                                <templates:IconBox IconPack="Material" Kind="DeleteSweep" Size="{DynamicResource WolvenKitIconMilli}" Foreground="{StaticResource WolvenKitRed}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem
                             Header="Clear PartsOverrides"
                             Click="OnClearPartsOverridesClick">
@@ -389,6 +448,15 @@
                         Click="OnForceLodZeroClick">
                         <MenuItem.Icon>
                             <templates:IconBox IconPack="Material" Kind="Hail" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        x:Name="ChangeFacialAnimationsItem"
+                        Header="Change facial animations"
+                        Click="OnChangeAnimationClick">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="EmoticonHappy" Size="{DynamicResource WolvenKitIconMilli}" Foreground="White" />
                         </MenuItem.Icon>
                     </MenuItem>
                 </MenuItem>

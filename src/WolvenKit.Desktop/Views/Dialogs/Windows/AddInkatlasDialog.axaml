@@ -1,0 +1,153 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.AddInkatlasDialog"
+    x:DataType="dialogs:AddInkatlasDialogViewModel"
+    Title="Generate .inkatlas Icon File"
+    Width="700"
+    Height="560"
+    MinWidth="600"
+    MinHeight="480"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Generate .inkatlas from PNG Folder"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Combines PNG icons from a source folder into an .inkatlas and corresponding .xbm texture atlas."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Border
+                Background="{StaticResource BackgroundColor_Control}"
+                BorderBrush="{StaticResource BorderAlt}"
+                BorderThickness="1"
+                Padding="12">
+                <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+                    <!-- PNG Source Folder -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Source PNG folder *" />
+                    <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto">
+                        <TextBox
+                            x:Name="PngSourceDirBox"
+                            Grid.Column="0"
+                            Text="{Binding PngSourceDir, Mode=TwoWay}"
+                            PlaceholderText="Folder containing .png icon tiles" />
+                        <Button
+                            Grid.Column="1"
+                            Margin="6,0,0,0"
+                            Padding="10,4"
+                            Content="Browse..."
+                            Click="BrowsePngFolder_OnClick" />
+                    </Grid>
+
+                    <!-- Existing Inkatlas Dropdown -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Existing .inkatlas (optional)" />
+                    <controls:FilterableDropdownControl
+                        x:Name="ExistingFilesDropdown"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        FilterPlaceholder="Filter existing .inkatlas files..."
+                        Options="{Binding ExistingFiles}"
+                        SelectedOption="{Binding ExistingFile, Mode=TwoWay}" />
+
+                    <!-- Target Project Folder -->
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Target folder" />
+                    <controls:FilterableDropdownControl
+                        x:Name="ProjectFoldersDropdown"
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        FilterPlaceholder="Filter project folders..."
+                        Options="{Binding ProjectFolders}"
+                        SelectedOption="{Binding RelativePath, Mode=TwoWay}" />
+
+                    <!-- Relative Path manual edit -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="Relative archive path" />
+                    <TextBox
+                        Grid.Row="3"
+                        Grid.Column="1"
+                        Text="{Binding RelativePath, Mode=TwoWay}"
+                        PlaceholderText="e.g. mymod\icons" />
+
+                    <!-- Inkatlas File Name -->
+                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="Inkatlas file name *" />
+                    <TextBox
+                        x:Name="InkatlasFileNameBox"
+                        Grid.Row="4"
+                        Grid.Column="1"
+                        Text="{Binding InkatlasFileName, Mode=TwoWay}"
+                        PlaceholderText="e.g. my_icons" />
+
+                    <!-- Preset Icon Sizes -->
+                    <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Text="Tile size preset" />
+                    <ComboBox
+                        x:Name="SizePresetComboBox"
+                        Grid.Row="5"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        SelectionChanged="SizePresetComboBox_OnSelectionChanged" />
+
+                    <!-- Tile Width / Height -->
+                    <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Text="Tile width / height (px)" />
+                    <Grid Grid.Row="6" Grid.Column="1" ColumnDefinitions="*,16,*">
+                        <TextBox
+                            Grid.Column="0"
+                            Text="{Binding TileWidth, Mode=TwoWay}"
+                            PlaceholderText="Width (0 = auto)" />
+                        <TextBlock
+                            Grid.Column="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Text="×" />
+                        <TextBox
+                            Grid.Column="2"
+                            Text="{Binding TileHeight, Mode=TwoWay}"
+                            PlaceholderText="Height (0 = auto)" />
+                    </Grid>
+
+                    <!-- Remember Values -->
+                    <CheckBox
+                        Grid.Row="7"
+                        Grid.Column="1"
+                        Content="Remember these values for next time"
+                        IsChecked="{Binding RememberValues, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                Text="Leave width/height at 0 to detect tile dimensions automatically." />
+
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Finish"
+                IsDefault="True"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

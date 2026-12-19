@@ -1,0 +1,43 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="WolvenKit.Desktop.Views.Controls.FilterableChecklistControl">
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,6">
+            <TextBox
+                x:Name="FilterBox"
+                Grid.Column="0"
+                PlaceholderText="Filter items..."
+                TextChanged="FilterBox_OnTextChanged" />
+
+            <Button
+                x:Name="SelectAllButton"
+                Grid.Column="1"
+                Margin="6,0,0,0"
+                Padding="8,4"
+                Content="All"
+                ToolTip.Tip="Select all visible items"
+                Click="SelectAllButton_OnClick" />
+
+            <Button
+                x:Name="SelectNoneButton"
+                Grid.Column="2"
+                Margin="4,0,0,0"
+                Padding="8,4"
+                Content="None"
+                ToolTip.Tip="Deselect all visible items"
+                Click="SelectNoneButton_OnClick" />
+        </Grid>
+
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource BackgroundColor_Frame_Background}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ItemsHost" Margin="4" Spacing="2" />
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

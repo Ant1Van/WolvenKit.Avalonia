@@ -1,0 +1,135 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.ChangeComponentPropertiesDialog"
+    x:DataType="dialogs:ChangeComponentPropertiesDialogViewModel"
+    Title="Change Mesh Component Properties"
+    Width="680"
+    Height="520"
+    MinWidth="600"
+    MinHeight="460"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Change Component Properties Across Appearances"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Leave any field empty to keep its existing value. Select 'All' (*) to update all matching components."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Border
+                Background="{StaticResource BackgroundColor_Control}"
+                BorderBrush="{StaticResource BorderAlt}"
+                BorderThickness="1"
+                Padding="12">
+                <StackPanel Spacing="10">
+                    <controls:FilterableDropdownControl
+                        x:Name="ComponentDropdown"
+                        Label="Target component *"
+                        ShowLabelColumn="True"
+                        FilterPlaceholder="Filter components..."
+                        Options="{Binding ComponentNames}"
+                        SelectedOption="{Binding ComponentName, Mode=TwoWay}" />
+
+                    <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="New component name" />
+                        <TextBox
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Text="{Binding NewComponentName, Mode=TwoWay}"
+                            PlaceholderText="Optional: rename component" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Mesh depot path" />
+                        <TextBox
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Text="{Binding DepotPath, Mode=TwoWay}"
+                            PlaceholderText="Optional: e.g. base\...\example.mesh" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Mesh appearance" />
+                        <TextBox
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Text="{Binding MeshAppearance, Mode=TwoWay}"
+                            PlaceholderText="Optional: mesh appearance name" />
+
+                        <CheckBox
+                            x:Name="EnableChunkMaskCheckBox"
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Content="Set chunkMask"
+                            IsCheckedChanged="EnableChunkMaskCheckBox_OnChanged" />
+                        <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,Auto,Auto">
+                            <TextBox
+                                x:Name="ChunkMaskBox"
+                                Grid.Column="0"
+                                IsEnabled="False"
+                                PlaceholderText="Decimal or 0xHex (e.g. 18446744073709551615)"
+                                TextChanged="ChunkMaskBox_OnTextChanged" />
+                            <Button
+                                x:Name="ChunkMaskAllButton"
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                Padding="8,4"
+                                IsEnabled="False"
+                                Content="All (Max)"
+                                Click="ChunkMaskAllButton_OnClick" />
+                            <Button
+                                x:Name="ChunkMaskNoneButton"
+                                Grid.Column="2"
+                                Margin="4,0,0,0"
+                                Padding="8,4"
+                                IsEnabled="False"
+                                Content="None (0)"
+                                Click="ChunkMaskNoneButton_OnClick" />
+                        </Grid>
+                    </Grid>
+
+                    <!-- Quick submesh bit toggles 0..15 -->
+                    <StackPanel x:Name="ChunkBitsSection" IsVisible="False" Spacing="4">
+                        <TextBlock
+                            Text="Submesh visibility bits (0–15):"
+                            FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                            Foreground="{StaticResource ForegroundColor_Grey1}" />
+                        <WrapPanel x:Name="ChunkBitsPanel" Orientation="Horizontal" />
+                    </StackPanel>
+
+                    <CheckBox
+                        Margin="180,4,0,0"
+                        Content="Remember values"
+                        IsChecked="{Binding RememberValues, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Apply"
+                IsDefault="True"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

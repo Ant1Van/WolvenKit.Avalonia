@@ -1,0 +1,40 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    x:Class="WolvenKit.Desktop.Views.Controls.FilterableDropdownControl">
+
+    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="180,*">
+        <TextBlock
+            x:Name="LabelTextBlock"
+            Grid.Row="0"
+            Grid.Column="0"
+            Grid.RowSpan="2"
+            VerticalAlignment="Center"
+            Margin="0,0,8,0"
+            Foreground="{StaticResource ForegroundColor}"
+            TextWrapping="Wrap"
+            IsVisible="False" />
+
+        <TextBox
+            x:Name="FilterBox"
+            Grid.Row="0"
+            Grid.Column="1"
+            Margin="0,0,0,4"
+            PlaceholderText="Filter..."
+            TextChanged="FilterBox_OnTextChanged" />
+
+        <ComboBox
+            x:Name="OptionsComboBox"
+            Grid.Row="1"
+            Grid.Column="1"
+            HorizontalAlignment="Stretch"
+            SelectionChanged="OptionsComboBox_OnSelectionChanged">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="controls:FilterableDropdownOption">
+                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+    </Grid>
+</UserControl>

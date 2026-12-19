@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Avalonia.Controls;
 using WolvenKit.App.Interaction;
+using WolvenKit.App.Interaction.Options;
+using WolvenKit.App.Models.ProjectManagement.Project;
 using WolvenKit.App.ViewModels.Shell;
 using WolvenKit.Desktop.Services;
 
@@ -14,6 +16,9 @@ public partial class MenuBarView : UserControl
         InitializeComponent();
 
         MenuItemOpenProject.Click += (_, _) => OpenProjectPicker();
+        MenuItemDepotGenerator.Click += (_, _) => Interactions.ShowMaterialRepositoryView();
+        MenuItemGenerateItemCodes.Click += (_, _) => GenerateItemCodes();
+        MenuItemAddItemsToVendor.Click += (_, _) => AddItemsToVendor();
         MenuItemSaveDefaultLayout.Click += (_, _) => SaveDefaultLayoutRequested?.Invoke(this, EventArgs.Empty);
         MenuItemResetDefaultLayout.Click += (_, _) => ResetDefaultLayoutRequested?.Invoke(this, EventArgs.Empty);
         MenuItemSaveProjectLayout.Click += (_, _) => SaveProjectLayoutRequested?.Invoke(this, EventArgs.Empty);
@@ -45,6 +50,34 @@ public partial class MenuBarView : UserControl
         {
             vm.MainViewModel.OpenProjectCommand.Execute(files[0]);
         }
+    }
+
+    private void GenerateItemCodes()
+    {
+        if (DataContext is not MenuBarViewModel vm)
+        {
+            return;
+        }
+
+        var itemCodes = vm.GenerateItemCodesFromYaml();
+        if (itemCodes.Count == 0)
+        {
+            return;
+        }
+
+        Interactions.ShowDictionaryAsCopyableList(
+            new ShowDictAsCopyableListDialogOptions("Item codes:", "These are your item codes", itemCodes));
+    }
+
+    private void AddItemsToVendor()
+    {
+        if (DataContext is not MenuBarViewModel vm || vm.MainViewModel.ActiveProject is not Cp77Project project)
+        {
+            return;
+        }
+
+        var dialogVm = Interactions.AddItemsToStore(project);
+        vm.AddItemCodesToFiles(dialogVm);
     }
 
     /// <summary>

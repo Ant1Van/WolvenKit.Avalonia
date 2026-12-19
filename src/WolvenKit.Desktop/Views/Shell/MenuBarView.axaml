@@ -34,11 +34,98 @@
                 </MenuItem>
 
                 <MenuItem Header="Generate files">
-                    <MenuItem Header="ArchiveXL Clothing / Control Files..." Command="{Binding MainViewModel.AddAXlItemFilesCommand}" />
+                    <MenuItem
+                        Header="Add Photo Mode files"
+                        ToolTip.Tip="Adds .app, .ent, .inkatlas, .xbm, and .yaml"
+                        Command="{Binding MainViewModel.NewPhotoModeFilesCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Codicons" Kind="NewFile" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        Header="Icon file (.inkatlas)"
+                        ToolTip.Tip="Adds an .inkatlas file from a folder and generates the textures for it"
+                        Command="{Binding MainViewModel.GenerateInkatlasCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Codicons" Kind="TerminalTmux" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <Separator />
+
+                    <MenuItem
+                        Header="Quest (skeleton files)"
+                        ToolTip.Tip="Adds minimal quest structure and files"
+                        Command="{Binding MainViewModel.GenerateMinimalQuestFilesCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Codicons" Kind="SymbolEvent" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        Header="RadioEXT station"
+                        ToolTip.Tip="Add or edit radio station"
+                        Command="{Binding MainViewModel.AddOrEditRadioCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Radio" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <Separator />
+
+                    <MenuItem
+                        Header="Prop (decoration)"
+                        ToolTip.Tip="Generates a prop for WorldBuilder and AMM"
+                        Command="{Binding MainViewModel.GeneratePropItemCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ToyBrickPlus" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem
+                        Header="WorldBuilder asset file"
+                        ToolTip.Tip="Register existing props with WorldBuilder"
+                        Command="{Binding MainViewModel.RegisterWorldbuilderFilesCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Codicons" Kind="Globe" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <Separator />
+
+                    <MenuItem
+                        Header="Clothing Item (ArchiveXL)"
+                        ToolTip.Tip="Adds all necessary files for a new ArchiveXL item"
+                        Command="{Binding MainViewModel.AddAXlItemFilesCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="TshirtCrew" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <Separator />
+
+                    <MenuItem
+                        Header="Player Head"
+                        ToolTip.Tip="Adds all necessary files for a custom player head sculpt"
+                        Command="{Binding MainViewModel.AddPlayerHeadCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="Head" Size="14" Foreground="{StaticResource WolvenKitYellow}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
                 </MenuItem>
 
                 <MenuItem Header="Import">
-                    <MenuItem Header="Import .archive..." Command="{Binding MainViewModel.ImportArchiveCommand}" />
+                    <MenuItem Header="Import .archive..." Command="{Binding MainViewModel.ImportArchiveCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="ArchivePlusOutline" Size="14" Foreground="{StaticResource WolvenKitTan}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Import WorldBuilder .json" Command="{Binding MainViewModel.ImportFromEntitySpawnerCommand}">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="EarthPlus" Size="14" Foreground="{StaticResource WolvenKitCyan}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
                 </MenuItem>
 
                 <Separator />
@@ -106,9 +193,28 @@
                     <MenuItem Header="Delete empty submeshes" Command="{Binding MainViewModel.DeleteEmptyMeshesCommand}" />
                 </MenuItem>
 
+                <MenuItem Header="Utilities">
+                    <MenuItem x:Name="MenuItemGenerateItemCodes" Header="Generate item codes from .yaml">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="FormatListBulleted" Size="14" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="MenuItemAddItemsToVendor" Header="Add items to store/vendor">
+                        <MenuItem.Icon>
+                            <templates:IconBox IconPack="Material" Kind="FormatListBulleted" Size="14" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
                 <MenuItem Header="Scan project for">
                     <MenuItem Header="Broken file references" Command="{Binding MainViewModel.ScanForBrokenReferencePathsCommand}" />
                     <MenuItem Header="Broken files" Command="{Binding MainViewModel.ScanForBrokenFilesCommand}" />
+                </MenuItem>
+
+                <MenuItem Header="Run File Validation" Command="{Binding MainViewModel.RunFileValidationOnProjectCommand}">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="Material" Kind="TextSearch" Size="14" />
+                    </MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
 
@@ -215,6 +321,14 @@
 
             <!-- Tools -->
             <MenuItem x:Name="MenuItemTools" Header="Tools">
+                <MenuItem x:Name="MenuItemDepotGenerator" Header="Depot Generator">
+                    <MenuItem.Icon>
+                        <templates:IconBox IconPack="ForkAwesome" Kind="List" Size="14" Foreground="{StaticResource WolvenKitTan}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <Separator />
+
                 <MenuItem Header="Import Tool" Command="{Binding MainViewModel.ShowTextureImporterCommand}">
                     <MenuItem.Icon>
                         <templates:IconBox IconPack="Material" Kind="Import" Size="14" Foreground="{StaticResource WolvenKitCyan}" />

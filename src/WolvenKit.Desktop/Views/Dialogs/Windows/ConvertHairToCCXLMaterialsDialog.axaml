@@ -1,0 +1,93 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.ConvertHairToCCXLMaterialsDialog"
+    x:DataType="dialogs:ConvertHairToCCXLMaterialsDialogViewModel"
+    Title="Convert Hair to CCXL Materials"
+    Width="620"
+    Height="330"
+    MinWidth="540"
+    MinHeight="300"
+    CanResize="False"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Convert Hair Mesh to CCXL Materials"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Replaces existing hair materials with ArchiveXL CCXL context and dynamic hair profile bindings."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource BackgroundColor_Control}"
+            BorderBrush="{StaticResource BorderAlt}"
+            BorderThickness="1"
+            Padding="12">
+            <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+                <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Main hair .mi file *" />
+                <ComboBox
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding MiFileOption}"
+                    SelectedItem="{Binding SelectedMiFile, Mode=TwoWay}" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Hair material type *" />
+                <ComboBox
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding MainMiMaterialTypeList}"
+                    SelectedItem="{Binding SelectedMiType, Mode=TwoWay}" />
+
+                <CheckBox
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Content="Include hair cap submesh material"
+                    IsChecked="{Binding IsCap, Mode=TwoWay}" />
+
+                <TextBlock
+                    Grid.Row="3"
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Text="Cap .mi file"
+                    IsVisible="{Binding IsCap}" />
+                <ComboBox
+                    Grid.Row="3"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    IsVisible="{Binding IsCap}"
+                    ItemsSource="{Binding MiFileOption}"
+                    SelectedItem="{Binding SelectedCapMiFile, Mode=TwoWay}" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+            <Button
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Convert"
+                IsDefault="True"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>

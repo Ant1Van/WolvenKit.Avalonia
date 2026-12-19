@@ -1,0 +1,243 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:WolvenKit.App.ViewModels.Dialogs;assembly=WolvenKit.App"
+    xmlns:controls="clr-namespace:WolvenKit.Desktop.Views.Controls"
+    x:Class="WolvenKit.Desktop.Views.Dialogs.Windows.AddArchiveXlFilesDialog"
+    x:DataType="dialogs:AddArchiveXlFilesDialogViewModel"
+    Title="Add ArchiveXL Clothing Files"
+    Width="820"
+    Height="700"
+    MinWidth="700"
+    MinHeight="560"
+    WindowStartupLocation="CenterOwner"
+    Background="{StaticResource BackgroundColor_Frame_Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,10" Spacing="4">
+            <TextBlock
+                Text="Create ArchiveXL Clothing / Control Files"
+                FontSize="{DynamicResource WolvenKitFontTitle}"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource ForegroundColor}" />
+            <TextBlock
+                Text="Generates .yaml, .archive.xl, .json, .ent, .app and optional placeholder .mesh files for your clothing item."
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10" Margin="0,0,8,0">
+                <!-- Basic Item Identity -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Item name *" />
+                        <TextBox
+                            x:Name="ItemNameBox"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Text="{Binding ItemName, Mode=TwoWay}"
+                            PlaceholderText="e.g. my_cool_jacket" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Equipment slot *" />
+                        <ComboBox
+                            x:Name="SlotComboBox"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding EquipmentItemSlots}"
+                            SelectionChanged="SlotComboBox_OnSelectionChanged" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="Item subtype" />
+                        <ComboBox
+                            x:Name="SubSlotComboBox"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding HasSlot}"
+                            ItemsSource="{Binding EquipmentItemSubSlots}"
+                            SelectedItem="{Binding SubSlot, Mode=TwoWay}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="Equipment-EX slot" />
+                        <ComboBox
+                            x:Name="EqExSlotComboBox"
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding HasSlot}"
+                            ItemsSource="{Binding EquipmentExSlots}"
+                            SelectedItem="{Binding EqExSlot, Mode=TwoWay}" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="Garment support tag" />
+                        <ComboBox
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding GarmentSupportTagsSource}"
+                            SelectedItem="{Binding GarmentSupportTag, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+
+                <!-- Flags & Hiding Tags -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <CheckBox
+                                Content="Hide in first-person perspective (FPP)"
+                                IsChecked="{Binding IsHideInFpp, Mode=TwoWay}" />
+                            <CheckBox
+                                Content="Force hair visibility (headgear)"
+                                IsVisible="{Binding IsHeadItem}"
+                                IsChecked="{Binding IsForceHair, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <TextBlock Text="ArchiveXL Hiding Tags (optional):" Foreground="{StaticResource ForegroundColor_Grey1}" />
+                        <controls:FilterableChecklistControl
+                            x:Name="HidingTagsChecklist"
+                            Height="110" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Variants & Toggles -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Variants (comma-separated)" />
+                        <TextBox
+                            x:Name="VariantsBox"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            PlaceholderText="e.g. black, white, red (default if empty)"
+                            TextChanged="VariantsBox_OnTextChanged" />
+
+                        <CheckBox
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Content="Enable secondary variants"
+                            IsChecked="{Binding EnableSecondaryVariants, Mode=TwoWay}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Text="Secondary variants"
+                            IsVisible="{Binding EnableSecondaryVariants}" />
+                        <TextBox
+                            x:Name="SecondaryVariantsBox"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            IsVisible="{Binding EnableSecondaryVariants}"
+                            PlaceholderText="e.g. gold, silver"
+                            TextChanged="SecondaryVariantsBox_OnTextChanged" />
+
+                        <CheckBox
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Content="Enable dynamic toggles"
+                            IsChecked="{Binding EnableToggles, Mode=TwoWay}" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Text="Toggles (comma-separated)"
+                            IsVisible="{Binding EnableToggles}" />
+                        <TextBox
+                            x:Name="TogglesBox"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            IsVisible="{Binding EnableToggles}"
+                            PlaceholderText="e.g. hood_up, collar_open"
+                            TextChanged="TogglesBox_OnTextChanged" />
+                    </Grid>
+                </Border>
+
+                <!-- Existing Meshes & Appearance Collection -->
+                <Border
+                    Background="{StaticResource BackgroundColor_Control}"
+                    BorderBrush="{StaticResource BorderAlt}"
+                    BorderThickness="1"
+                    Padding="12">
+                    <StackPanel Spacing="8">
+                        <CheckBox
+                            Content="Use existing .mesh files from project"
+                            IsChecked="{Binding IsUseExistingMeshes, Mode=TwoWay}" />
+
+                        <controls:FilterableChecklistControl
+                            x:Name="ExistingMeshesChecklist"
+                            Height="120"
+                            IsVisible="{Binding IsUseExistingMeshes}" />
+
+                        <CheckBox
+                            Content="Collect appearance variants from existing mesh files"
+                            IsChecked="{Binding IsCollectMeshAppearances, Mode=TwoWay}" />
+
+                        <Grid
+                            IsVisible="{Binding IsCollectMeshAppearances}"
+                            ColumnDefinitions="190,*"
+                            RowDefinitions="Auto,Auto"
+                            RowSpacing="6">
+                            <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Primary appearance mesh" />
+                            <ComboBox
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding ExistingFilesSource}"
+                                SelectedItem="{Binding PrimaryAppearanceMesh, Mode=TwoWay}" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Secondary appearance mesh" />
+                            <ComboBox
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding ExistingFilesSource}"
+                                SelectedItem="{Binding SecondaryAppearanceMesh, Mode=TwoWay}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource WolvenKitFontSubTitle}"
+                Foreground="{StaticResource ForegroundColor_Grey1}"
+                Text="Item name and equipment slot are required." />
+
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Padding="16,6"
+                Content="Cancel"
+                IsCancel="True"
+                Click="CancelButton_OnClick" />
+
+            <Button
+                x:Name="FinishButton"
+                Grid.Column="2"
+                Padding="18,6"
+                Background="{StaticResource WolvenKitRed}"
+                Foreground="White"
+                Content="Finish"
+                IsDefault="True"
+                IsEnabled="{Binding IsFormValid}"
+                Click="FinishButton_OnClick" />
+        </Grid>
+    </Grid>
+</Window>
