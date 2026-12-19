@@ -111,7 +111,7 @@ public sealed class ReaderArchiveManagerTests
 
             string CopyArchive(string relative)
             {
-                var path = Path.Combine(root.FullName, relative);
+                var path = Path.GetFullPath(Path.Combine(root.FullName, relative));
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 File.Copy(Fixture(), path);
                 return path;

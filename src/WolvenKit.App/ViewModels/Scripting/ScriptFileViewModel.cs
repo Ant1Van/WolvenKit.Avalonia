@@ -62,8 +62,9 @@ public class ScriptFileViewModel : ScriptViewModel
     {
         _scriptFile = scriptFile;
         _settingsManager = settingsManager;
+        _settingsManager.ScriptStatus ??= new();
 
-        if (!_settingsManager.ScriptStatus!.TryGetValue(Path, out _enabled))
+        if (!_settingsManager.ScriptStatus.TryGetValue(Path, out _enabled))
         {
             _enabled = true;
         }
@@ -82,7 +83,8 @@ public class ScriptFileViewModel : ScriptViewModel
 
         if (propertyName == nameof(Enabled))
         {
-            if (!_settingsManager.ScriptStatus!.TryAdd(Path, Enabled))
+            _settingsManager.ScriptStatus ??= new();
+            if (!_settingsManager.ScriptStatus.TryAdd(Path, Enabled))
             {
                 _settingsManager.ScriptStatus[Path] = Enabled;
             }

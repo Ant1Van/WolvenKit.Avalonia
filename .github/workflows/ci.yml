@@ -89,6 +89,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Build native wkcodec (linux-x64)
+        run: |
+          cmake -S native -B artifacts/build/native -DCMAKE_BUILD_TYPE=Release -DWK_ASAN=OFF
+          cmake --build artifacts/build/native --target wkcodec --parallel 2
+
       - name: Build solution
         run: dotnet build WolvenKit.Avalonia.slnx -c Release
 
@@ -96,7 +101,10 @@ jobs:
         run: dotnet test tests/WolvenKit.Tests/WolvenKit.Tests.csproj -c Release --no-build
 
       - name: Publish linux-x64
-        run: dotnet publish src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release -r linux-x64 --self-contained true -o artifacts/publish/linux-x64
+        run: |
+          dotnet publish src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release -r linux-x64 --self-contained true -o artifacts/publish/linux-x64
+          mkdir -p artifacts/publish/linux-x64/native/linux-x64
+          cp artifacts/build/native/libwkcodec.so artifacts/publish/linux-x64/native/linux-x64/libwkcodec.so
 
       - name: Publish linux-arm64
         run: dotnet publish src/WolvenKit.Desktop/WolvenKit.Desktop.csproj -c Release -r linux-arm64 --self-contained true -o artifacts/publish/linux-arm64

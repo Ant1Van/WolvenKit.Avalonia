@@ -54,9 +54,7 @@ public partial class MaterialsRepositoryViewModel : DialogWindowViewModel
         _modTools = modTools;
         _archiveManagerLoader = archiveManagerLoader;
 
-        ArgumentNullException.ThrowIfNull(_settingsManager.MaterialRepositoryPath);
-
-        _materialsDepotPath = _settingsManager.MaterialRepositoryPath;
+        _materialsDepotPath = _settingsManager.MaterialRepositoryPath ?? string.Empty;
         _uncookExtensions = new();
         foreach (var item in Enum.GetValues<EUncookExtension>())
         {
