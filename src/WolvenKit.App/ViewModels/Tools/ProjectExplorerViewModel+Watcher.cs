@@ -50,8 +50,37 @@ public partial class ProjectExplorerViewModel
         "_tmp", ".bak", ".bkp"
     ];
 
+    private static readonly HashSet<string> s_ignoredSystemFileNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".DS_Store",
+        "Thumbs.db",
+        "desktop.ini",
+    };
+
+    public static bool IsIgnoredSystemFile(string? pathOrName)
+    {
+        if (string.IsNullOrWhiteSpace(pathOrName))
+        {
+            return false;
+        }
+
+        var fileName = Path.GetFileName(pathOrName);
+        if (string.IsNullOrEmpty(fileName))
+        {
+            return false;
+        }
+
+        return s_ignoredSystemFileNames.Contains(fileName)
+            || fileName.StartsWith("._", StringComparison.Ordinal);
+    }
+
     private static bool HasIgnoredExtension(string? fileName)
     {
+        if (IsIgnoredSystemFile(fileName))
+        {
+            return true;
+        }
+
         var fileExtension = Path.GetExtension(fileName)?.ToUpper();
         return fileExtension is not null && s_ignoredExtensions.Any(partial =>
             fileExtension.Contains(partial, StringComparison.OrdinalIgnoreCase));
@@ -148,6 +177,11 @@ public partial class ProjectExplorerViewModel
                 _removedFiles.Clear();
 
                 Thread.Sleep(100);
+                continue;
+            }
+
+            if (IsIgnoredSystemFile(e.Name))
+            {
                 continue;
             }
 
@@ -513,6 +547,7 @@ public partial class ProjectExplorerViewModel
             .ToList();
 
         var entries = allFiles
+            .Where(info => info.Attributes.HasFlag(FileAttributes.Directory) || !IsIgnoredSystemFile(info.Name))
             .Select(info => new Entry(
                 info.FullName[(_projectDirectory.Length + 1)..],
                 info.Attributes.HasFlag(FileAttributes.Directory)))

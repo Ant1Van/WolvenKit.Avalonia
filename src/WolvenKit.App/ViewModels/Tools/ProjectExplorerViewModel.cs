@@ -2205,9 +2205,9 @@ public partial class ProjectExplorerViewModel : ToolViewModel
     ///  Since the previous implementation would sometimes fail silently and claim that perfectly viable files weren't found,
     /// here's an attempt at implementing everything in a more robust way that's also more in line with windows move/copy behaviour.
     /// </summary>
-    public void ProcessFileAction(IReadOnlyList<string> sourceFiles, string targetDirectory)
+    public void ProcessFileAction(IReadOnlyList<string> sourceFiles, string targetDirectory, bool? isCopyOverride = null)
     {
-        var isCopy = ModifierViewStateService.IsCtrlBeingHeld;
+        var isCopy = isCopyOverride ?? ModifierViewStateService.IsCtrlBeingHeld;
 
         // Abort if a directory is dragged on itself or its parent
         if (!isCopy && sourceFiles.Count == 1 &&
