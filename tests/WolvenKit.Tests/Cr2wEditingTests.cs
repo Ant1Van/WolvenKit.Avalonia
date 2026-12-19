@@ -106,9 +106,9 @@ public sealed class Cr2wEditingTests
         Assert.Equal((ResourcePath)"base\\materials\\test.mi", typedRef.DepotPath);
         Assert.Equal(InternalEnums.EImportFlags.Soft, typedRef.Flags);
 
-        var materialSubtypes = MainWindow.GetConcreteSubtypes(typeof(IMaterial));
+        var materialSubtypes = WolvenKit.Desktop.Services.ProjectPackHelper.GetConcreteSubtypes(typeof(IMaterial));
         Assert.Contains(typeof(CMaterialInstance), materialSubtypes);
-        Assert.Contains(typeof(meshMeshParamWaterPatchData), MainWindow.GetConcreteSubtypes(typeof(meshMeshParameter)));
+        Assert.Contains(typeof(meshMeshParamWaterPatchData), WolvenKit.Desktop.Services.ProjectPackHelper.GetConcreteSubtypes(typeof(meshMeshParameter)));
 
         Assert.True(RedPropertyEditor.TryParseEditableValue(new FixedPoint(), "12.5", out var fp));
         Assert.InRange((float)(FixedPoint)fp, 12.49f, 12.51f);
@@ -326,7 +326,7 @@ public sealed class Cr2wEditingTests
             File.WriteAllText(Path.Combine(resourcesDir, "r6", "tweaks", "my_mod.yaml"), "Items.Test: {}\n");
             File.WriteAllText(Path.Combine(resourcesDir, "archive", "pc", "mod", "my_mod.archive.xl"), "factories: []\n");
 
-            var (archivePath, copiedResources) = MainWindow.PackProjectToDirectory(projectRoot, "my_mod", hashService, logger);
+            var (archivePath, copiedResources) = WolvenKit.Desktop.Services.ProjectPackHelper.PackProjectToDirectory(projectRoot, "my_mod", hashService, logger);
             Assert.NotNull(archivePath);
             Assert.True(File.Exists(archivePath!));
             Assert.Equal(2, copiedResources);
@@ -336,7 +336,7 @@ public sealed class Cr2wEditingTests
             // Install into a macOS-layout game root (maps archive/pc/mod -> archive/Mac/mod)
             var macGameRoot = Path.Combine(tempDir.FullName, "mac-game");
             Directory.CreateDirectory(Path.Combine(macGameRoot, "archive", "Mac"));
-            var installedCount = MainWindow.InstallPackedToGame(Path.Combine(projectRoot, "packed"), macGameRoot);
+            var installedCount = WolvenKit.Desktop.Services.ProjectPackHelper.InstallPackedToGame(Path.Combine(projectRoot, "packed"), macGameRoot);
             Assert.Equal(3, installedCount);
             Assert.True(File.Exists(Path.Combine(macGameRoot, "archive", "Mac", "mod", "my_mod.archive")));
             Assert.True(File.Exists(Path.Combine(macGameRoot, "archive", "Mac", "mod", "my_mod.archive.xl")));
