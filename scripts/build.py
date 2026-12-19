@@ -62,6 +62,7 @@ def build_bundle(stage, native):
     desktop_codec = app / "native/osx-arm64/libwkcodec.dylib"
     desktop_codec.parent.mkdir(parents=True)
     shutil.copy2(native / "libwkcodec.dylib", desktop_codec)
+    shutil.copy2(native / "libwwtools.dylib", app / "libwwtools.dylib")
 
     bundle = stage / "WolvenKit.app/Contents"
     mac = bundle / "MacOS"

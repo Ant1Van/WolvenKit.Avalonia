@@ -9,6 +9,9 @@
 | Original WolvenKit (`Core`, `RED4`, `Common`, `Modkit`, `App` sources, lookup `.kark` dictionaries, template files, `TaskBarIcon.ico`) | [WolvenKit/WolvenKit](https://github.com/WolvenKit/WolvenKit) | `8597a211b1d19d25a667489185843fffccd26322` | GPL-3.0 (`WolvenKit.Core` & `WolvenKit.RED4` also carry MIT package metadata) | `src/WolvenKit.Core/`, `src/WolvenKit.RED4/`, `src/WolvenKit.Common/`, `src/WolvenKit.Modkit/`, `src/WolvenKit.App/`, `src/WolvenKit.Desktop/Assets/WolvenKit.ico` |
 | Kraken / Ooz decompressor & compressor (19 C++/H source files, excluding disassembly notes) | [WolvenKit/kraken](https://github.com/WolvenKit/kraken) (derived from Powzix/ooz) | `f75df7ab817d9ffb43ea8ad84a698ad3df9ba4c1` | GPL-3.0-or-later (`Copyright (C) 2016, Powzix`) | `native/third_party/kraken/` |
 | SIMDe (SIMD Everywhere x86/SSE/SSE2 compatibility headers for ARM64) | [simd-everywhere/simde](https://github.com/simd-everywhere/simde) | `e9cc73da14ab6bc2bf7c2bb4f1c2645415515d8b` | MIT (`Copyright (c) 2017 Evan Nemerson`) | `native/third_party/simde/` (includes `COPYING`) |
+| Wwise Audio Tools (`ww2ogg` + `revorb` WEM → Ogg Vorbis converter) | [WolvenKit/wwise-audio-tools](https://github.com/WolvenKit/wwise-audio-tools) | `d02809ac264af49ff5ecf17d4beca278c2b16f71` | MIT (wwise-audio-tools) / BSD-3-Clause (ww2ogg, `Copyright (c) 2009-2016, Adam Gashlin`) / ISC-style (revorb, `Copyright (c) 2008, Jiri Hruska`) | `native/third_party/wwtools/` (`LICENSE`, `LICENSE-ww2ogg`) |
+| Xiph.org `libogg` (Ogg container framing/bitstream library) | [xiph/ogg](https://github.com/xiph/ogg) (submodule of `wwise-audio-tools`) | `06a5e0262cdc28aa4ae6797627a783b5010440f0` | BSD-3-Clause (`Copyright (c) 2002, Xiph.org Foundation`) | `native/third_party/wwtools/libogg/` (`COPYING`) |
+| Xiph.org `libvorbis` (Vorbis codec core for `revorb` packet granule computation) | [xiph/vorbis](https://github.com/xiph/vorbis) (submodule of `wwise-audio-tools`) | `84c023699cdf023a32fa4ded32019f194afcdad0` | BSD-3-Clause (`Copyright (c) 2002-2020 Xiph.org Foundation`) | `native/third_party/wwtools/libvorbis/` (`COPYING`) |
 
 ## Notable Managed NuGet Dependencies
 
@@ -38,4 +41,4 @@ Carried verbatim from pinned `WolvenKit/WolvenKit` (`8597a211b1d19d25a6674891858
 - Windows x64: `kraken.dll`, `wwtools.dll`
 - Linux x64: `libkraken.so`, `libwwtools.so`
 
-On macOS ARM64 and Linux ARM64, the application builds and uses `libwkcodec` from `native/` instead of the x64 binaries above.
+On macOS ARM64 and Linux ARM64, the application builds and uses `libwkcodec` and `libwwtools` from `native/` instead of the x64 binaries above.

@@ -39,10 +39,13 @@ def verify(evidence):
     lines.append('PASS native application host ' + host_info.strip())
     lines.append('PASS final app contains no Windows/Linux runtime assets')
     binary = ROOT / 'artifacts/build/native/libwkcodec.dylib'
+    wwtools_binary = ROOT / 'artifacts/build/native/libwwtools.dylib'
     staged = ROOT / 'artifacts/phase2/macos-arm64/WolvenKit.app/Contents/MacOS'
     codec_path = 'native/osx-arm64/libwkcodec.dylib'
     for copy in [app / codec_path, staged / codec_path]:
         require(sha256(copy) == sha256(binary), 'Staged codec differs from the tested binary')
+    for copy in [app / 'libwwtools.dylib', staged / 'libwwtools.dylib']:
+        require(sha256(copy) == sha256(wwtools_binary), 'Staged wwtools differs from the tested binary')
     require(sha256(staged / "WolvenKit.Desktop") == sha256(app / "WolvenKit.Desktop"), "The staged apphost differs from the build.")
     require(sha256(staged / "WolvenKit.Desktop.dll") == sha256(app / "WolvenKit.Desktop.dll"),
             "The staged Desktop assembly differs from the build.")
@@ -52,7 +55,7 @@ def verify(evidence):
                 and not (deployment / "WolvenKit.Sandbox.dll").exists(),
                 "Reader Worker or sandbox components are present in the Desktop deployment.")
     require('exec "$here/WolvenKit.Desktop"' in (staged / "WolvenKit").read_text(), "The launcher does not invoke the staged apphost.")
-    lines.append('PASS app bundle contains the tested host, Desktop and codec bytes')
+    lines.append('PASS app bundle contains the tested host, Desktop, codec, and wwtools bytes')
     for command in [['file', str(binary)], ['lipo', '-archs', str(binary)], ['nm', '-gU', str(binary)], ['otool', '-L', str(binary)]]:
         output = subprocess.check_output(command, text=True)
         if command[0] in ('file', 'lipo'):
@@ -69,6 +72,16 @@ def verify(evidence):
                     f"Unexpected codec exports: {sorted(symbols)}")
         lines.append('$ ' + ' '.join(command) + '\n' + output.rstrip())
     lines.append(f'PASS native binary SHA256={sha256(binary)}')
+    for command in [['file', str(wwtools_binary)], ['lipo', '-archs', str(wwtools_binary)], ['nm', '-gU', str(wwtools_binary)], ['otool', '-L', str(wwtools_binary)]]:
+        output = subprocess.check_output(command, text=True)
+        if command[0] in ('file', 'lipo'):
+            require("arm64" in output and "x86_64" not in output, "The native wwtools library is not ARM64-only.")
+        if command[0] == 'nm':
+            symbols = {line.split()[-1] for line in output.splitlines() if line.split()}
+            require(symbols == {"_get_wem_to_ogg_size", "_wem_to_ogg"},
+                    f"Unexpected wwtools exports: {sorted(symbols)}")
+        lines.append('$ ' + ' '.join(command) + '\n' + output.rstrip())
+    lines.append(f'PASS native wwtools SHA256={sha256(wwtools_binary)}')
     return "\n".join(lines) + "\nEXIT CODE: 0\n"
 
 

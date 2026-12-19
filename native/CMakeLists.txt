@@ -1,7 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
-project(WolvenKitNativeCodec LANGUAGES CXX)
+project(WolvenKitNativeCodec LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
 if(APPLE)
   set(CMAKE_OSX_ARCHITECTURES arm64)
 endif()
@@ -73,4 +75,59 @@ endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
   find_library(WK_CORPUS_CRYPTO NAMES crypto libcrypto.so.3 REQUIRED)
   target_link_libraries(corpus-tests PRIVATE "${WK_CORPUS_CRYPTO}")
+endif()
+
+# Native Wwise WEM -> Ogg Vorbis converter (ww2ogg + revorb + libogg + libvorbis)
+set(WWTOOLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/wwtools")
+set(WWTOOLS_SOURCES
+  wwtools_boundary.cpp
+  "${WWTOOLS_DIR}/src/ww2ogg/codebook.cpp"
+  "${WWTOOLS_DIR}/src/ww2ogg/crc.c"
+  "${WWTOOLS_DIR}/src/ww2ogg/packed_codebooks_aoTuV_603.cpp"
+  "${WWTOOLS_DIR}/src/ww2ogg/ww2ogg.cpp"
+  "${WWTOOLS_DIR}/src/ww2ogg/wwriff.cpp"
+  "${WWTOOLS_DIR}/src/revorb/revorb.cpp"
+  "${WWTOOLS_DIR}/libogg/src/bitwise.c"
+  "${WWTOOLS_DIR}/libogg/src/framing.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/mdct.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/smallft.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/block.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/envelope.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/window.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/lsp.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/lpc.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/analysis.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/synthesis.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/psy.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/info.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/floor1.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/floor0.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/res0.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/mapping0.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/registry.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/codebook.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/sharedbook.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/lookup.c"
+  "${WWTOOLS_DIR}/libvorbis/lib/bitrate.c")
+add_library(wwtools SHARED ${WWTOOLS_SOURCES})
+target_include_directories(wwtools PRIVATE
+  "${WWTOOLS_DIR}/include"
+  "${WWTOOLS_DIR}/libogg/include"
+  "${WWTOOLS_DIR}/libvorbis/include"
+  "${WWTOOLS_DIR}/libvorbis/lib")
+set_target_properties(wwtools PROPERTIES OUTPUT_NAME wwtools POSITION_INDEPENDENT_CODE ON)
+if(WIN32)
+  set_target_properties(wwtools PROPERTIES PREFIX "" MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+if(MSVC)
+  target_compile_definitions(wwtools PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_SECURE_NO_DEPRECATE _CRT_NONSTDC_NO_DEPRECATE)
+else()
+  target_compile_options(wwtools PRIVATE -fvisibility=hidden -Wno-unused-parameter -Wno-unused-variable -Wno-unused-but-set-variable -Wno-sign-compare -Wno-deprecated-declarations -Wno-shift-negative-value -Wno-implicit-fallthrough)
+endif()
+if(UNIX AND NOT APPLE)
+  target_link_libraries(wwtools PRIVATE m)
+endif()
+if(WK_ASAN)
+  target_compile_options(wwtools PRIVATE -fsanitize=address -fno-omit-frame-pointer -g)
+  target_link_options(wwtools PRIVATE -fsanitize=address)
 endif()
