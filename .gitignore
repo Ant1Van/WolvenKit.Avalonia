@@ -73,7 +73,7 @@ secrets/
 *.dSYM/
 *.crash
 *.archive
-!/tests/WindowsCoreRed4Smoke/Fixtures/windows-smoke.archive
+!/tests/WolvenKit.Tests/Fixtures/windows-smoke.archive
 *.cpmodproj
 
 # Nested test output and runtime diagnostics.
