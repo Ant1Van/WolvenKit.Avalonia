@@ -1,6 +1,8 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Splat.Microsoft.Extensions.DependencyInjection;
 using System.Runtime.InteropServices;
@@ -8,6 +10,7 @@ using WolvenKit.App.Services;
 using WolvenKit.Codec;
 using WolvenKit.Common.Services;
 using WolvenKit.Core.Compression;
+using WolvenKit.Desktop.Views.Shell;
 namespace WolvenKit.Desktop;
 
 public partial class App(IServiceProvider services) : Avalonia.Application
@@ -17,14 +20,39 @@ public partial class App(IServiceProvider services) : Avalonia.Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
         {
-            services.UseMicrosoftDependencyResolver();
-            InitializeReaderCodec();
-            lifetime.MainWindow = services.GetRequiredService<Views.Shell.MainView>();
-            if (services.GetRequiredService<IHashService>() is HashServiceExt hashService)
-                hashService.LoadGlobalCache();
-            StartDeferredServiceLoad();
+            lifetime.ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+            var splash = new SplashScreenWindow();
+            splash.Show();
+
+            Dispatcher.UIThread.Post(() => InitializeMainWindow(lifetime, splash), DispatcherPriority.Background);
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void InitializeMainWindow(IClassicDesktopStyleApplicationLifetime lifetime, SplashScreenWindow splash)
+    {
+        try
+        {
+            services.UseMicrosoftDependencyResolver();
+            InitializeReaderCodec();
+
+            var mainWindow = services.GetRequiredService<MainView>();
+            lifetime.MainWindow = mainWindow;
+
+            if (services.GetRequiredService<IHashService>() is HashServiceExt hashService)
+                hashService.LoadGlobalCache();
+
+            StartDeferredServiceLoad();
+
+            mainWindow.Show();
+            _ = splash.FadeOutAndCloseAsync();
+        }
+        catch
+        {
+            splash.Close();
+            throw;
+        }
     }
 
     private void InitializeReaderCodec()

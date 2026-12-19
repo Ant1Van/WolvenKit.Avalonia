@@ -1,0 +1,21 @@
+<Window
+    x:Class="WolvenKit.Desktop.Views.Shell.SplashScreenWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="WolvenKit"
+    Width="640"
+    Height="260"
+    Background="Transparent"
+    CanResize="False"
+    ShowInTaskbar="False"
+    Topmost="True"
+    TransparencyLevelHint="Transparent"
+    WindowDecorations="None"
+    WindowStartupLocation="CenterScreen">
+    <Image
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        RenderOptions.BitmapInterpolationMode="HighQuality"
+        Source="avares://WolvenKit.Desktop/Assets/SplashScreen1.png"
+        Stretch="Uniform" />
+</Window>
