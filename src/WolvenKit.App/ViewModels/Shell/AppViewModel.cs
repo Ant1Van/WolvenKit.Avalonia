@@ -2186,7 +2186,7 @@ public partial class AppViewModel : ObservableObject/*, IAppViewModel*/
     [NotifyCanExecuteChangedFor(nameof(SaveAllCommand))]
     private ObservableCollection<IDockElement> _dockedViews = new();
 
-    private double _uiScalePercentage => SettingsManager.UiScale / 100.0;
+    private double _uiScalePercentage => Math.Clamp(SettingsManager.UiScale, 100, 900) / 100.0;
 
     #endregion properties
 

@@ -212,6 +212,13 @@ public class DesktopToolPanesTests
             {
                 ProjectExplorerSortOrder = ProjectExplorerSortOrder.Alphabetical,
             };
+            // Fresh SettingsManager / SettingsDto must never report UiScale = 0 (prevents FontSize = 0 crash on first launch)
+            Assert.Equal(100, settings.UiScale);
+            Assert.Equal(1.0, ((WolvenKit.App.Services.ISettingsDto)settings).UiScalePercentage);
+            Assert.Equal(100, new WolvenKit.App.Services.SettingsDto().UiScale);
+            settings.UiScale = 0;
+            Assert.Equal(100, settings.UiScale);
+
             var dto = new WolvenKit.App.Services.SettingsDto(settings);
             Assert.Equal(ProjectExplorerSortOrder.Alphabetical, dto.ProjectExplorerSortOrder);
             var restored = dto.ToSettingsManager();

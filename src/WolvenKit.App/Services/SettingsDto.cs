@@ -153,7 +153,7 @@ public class SettingsDto : ISettingsDto
     #region Interface
 
     // Default to 0 to automatically scale on first launch
-    public int UiScale { get; set; }
+    public int UiScale { get; set; } = 100;
     public bool ShowFilePreview { get; set; }
     public ProjectExplorerSortOrder ProjectExplorerSortOrder { get; set; }
     public bool ShowAdvancedOptions { get; set; }

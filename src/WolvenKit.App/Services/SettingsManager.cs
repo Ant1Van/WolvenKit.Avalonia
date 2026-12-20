@@ -358,14 +358,14 @@ public partial class SettingsManager : ObservableObject, ISettingsManager
 
     #region Interface
 
-    private int _uiScale;
+    private int _uiScale = 100;
 
     [Display(Name = "Scale UI (%)",
         Description = "Resize fonts/icons to improve interface for your screen resolution.",
         GroupName = "Interface")]
     public int UiScale
     {
-        get => _uiScale;
+        get => _uiScale is < 100 or > 900 ? 100 : _uiScale;
         set
         {
             if (value is < 100 or > 900)
